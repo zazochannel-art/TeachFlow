@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/Logo";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -62,7 +63,7 @@ export function RegisterForm({ next = "/dashboard" }: { next?: string }) {
 
   return (
     <form onSubmit={submit} className="mx-auto w-full max-w-[380px]">
-      <Link href="/" className="text-[20px] font-extrabold text-primary md:hidden">TeachFlow</Link>
+      <Link href="/" aria-label="TeachFlow" className="block w-fit md:hidden"><Logo variant="wordmark" height={36} /></Link>
       <h1 className="mt-6 text-[22px] font-display font-bold tracking-tight text-ink md:mt-0">{asParent ? t("Creează contul de părinte") : asStudent ? t("Creează contul de elev") : t("Creează cont de profesor")}</h1>
       <p className="mb-7 mt-1.5 text-[13px] text-muted">{asStudent || asParent ? t("După confirmare, revii la invitație și o accepți.") : t("Începe să-ți organizezi lecțiile într-un singur loc.")}</p>
       <label className="tf-label" htmlFor="name">{t("Nume complet")}</label>

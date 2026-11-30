@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarCheck, GraduationCap, MapPin, Phone, Users } from "lucide-react";
+import { CalendarCheck, MapPin, Phone, Users } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { Avatar, Card, SubjectIcon } from "@/components/ui";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { loadPublicPage } from "@/lib/data/public-page";
@@ -35,7 +36,7 @@ export default async function PublicTeacherPage({ params, searchParams }: Props)
     <div className="min-h-dvh bg-canvas">
       <header className="tf-grad">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 md:px-8">
-          <Link href="/" className="flex items-center gap-2 text-[13px] font-extrabold"><GraduationCap className="h-6 w-6 text-white" fill="rgba(255,255,255,.2)" strokeWidth={1.8} /> TeachFlow</Link>
+          <Link href="/" aria-label="TeachFlow" className="flex items-center"><span className="tf-solid-white inline-flex items-center rounded-full px-3 py-1.5 shadow-sm"><Logo variant="wordmark" height={22} tone="onLight" /></span></Link>
           <LanguageSwitcher dark />
         </div>
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-10 pt-6 md:flex-row md:items-center md:px-8 md:pb-14 md:pt-8">
