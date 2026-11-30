@@ -1526,5 +1526,11 @@ export const en: Record<string, string> = {
   "Ai folosit toate cererile AI incluse azi \u00een planul t\u0103u. \u00cencearc\u0103 din nou m\u00e2ine sau treci la un plan superior din pagina Abonament.": "You have used all the AI requests included in your plan today. Try again tomorrow or move to a higher plan on the Subscription page.",
   "Limita AI nu este configurat\u0103: aplic\u0103 migrarea supabase/migrations/0023_ai_quota.sql.": "The AI limit is not set up: apply the migration supabase/migrations/0023_ai_quota.sql.",
   "Nu am putut verifica limita AI. \u00cencearc\u0103 din nou.": "Could not check the AI limit. Try again.",
-  "{n} cerere AI pe zi|{n} cereri AI pe zi|{n} de cereri AI pe zi": "{n} AI request a day|{n} AI requests a day"
+  "{n} cerere AI pe zi|{n} cereri AI pe zi|{n} de cereri AI pe zi": "{n} AI request a day|{n} AI requests a day",
+  "TeachFlow pe ecran": "TeachFlow on your screen",
+  "TeachFlow este un site: îl poți pune pe ecranul telefonului sau al calculatorului și se deschide ca o aplicație, pe tot ecranul.": "TeachFlow is a website: add it to your phone or computer screen and it opens like an app, full screen.",
+  "TeachFlow este deja pe acest dispozitiv.": "TeachFlow is already on this device.",
+  "Adaugă TeachFlow pe ecran": "Add TeachFlow to your screen",
+  "Pe iPhone: deschide TeachFlow în Safari, apasă „Partajează”, apoi „Adaugă pe ecranul principal”.": "On iPhone: open TeachFlow in Safari, tap “Share”, then “Add to Home Screen”.",
+  "În Chrome sau Edge: deschide meniul browserului și alege „Instalează aplicația” sau „Adaugă pe ecranul principal”.": "In Chrome or Edge: open the browser menu and choose “Install app” or “Add to Home screen”."
 };

@@ -15,7 +15,7 @@ import { FILE_ACCEPT, FILES_BUCKET, MAX_FILE_BYTES, isImage, storageName, upload
 import { LessonFiles, type LessonFile } from "./LessonFiles";
 import { useT } from "@/lib/i18n/client";
 import type { BoardAccess } from "@/lib/data/board";
-import { saveBlob } from "@/lib/native";
+import { saveBlob } from "@/lib/download";
 
 import {
   BoardAccessPanel, COLORS, DrawControls, IconButton, PeersBadge, SIZES, StatusDot, TOOL_BUTTONS,

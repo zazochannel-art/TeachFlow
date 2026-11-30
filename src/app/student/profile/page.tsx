@@ -8,6 +8,7 @@ import { colorOf } from "@/lib/data/derive";
 import { formatDate } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
 import { PushToggle } from "@/components/PushToggle";
+import { InstallApp } from "@/components/InstallApp";
 import { vapidPublicKey } from "@/lib/push/server";
 import { AccountData } from "@/components/AccountData";
 
@@ -76,6 +77,8 @@ export default async function StudentProfile() {
 
         <div className="mt-8"><SectionTitle>{t("Notificări pe telefon")}</SectionTitle></div>
         <Card className="p-5"><PushToggle publicKey={p.mode === "live" ? vapidPublicKey() : null} /></Card>
+        <div className="mt-8"><SectionTitle>{t("TeachFlow pe ecran")}</SectionTitle></div>
+        <Card className="p-5"><InstallApp /></Card>
 
         <div className="mt-8"><SectionTitle>{t("Profesorii mei")}</SectionTitle></div>
         <Card className="divide-y divide-line">
