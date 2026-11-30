@@ -28,3 +28,20 @@ export async function deleteReward(formData: FormData) {
   await ctx.supabase.from("student_rewards").delete().eq("id", id).eq("teacher_id", ctx.userId);
   refresh();
 }
+
+/** Leaderboard on/off for the teacher's students (migration 0028). */
+export async function setLeaderboard(formData: FormData) {
+  const ctx = await teacherCtx();
+  if (!ctx) return;
+  await ctx.supabase.from("teacher_profiles").update({ leaderboard: formData.get("on") === "1" }).eq("user_id", ctx.userId);
+  refresh();
+}
+
+/** Keeps one student off the leaderboard, or puts them back (migration 0028). */
+export async function setLeaderboardHidden(formData: FormData) {
+  const ctx = await teacherCtx();
+  const id = String(formData.get("student_id") ?? "");
+  if (!ctx || !/^[0-9a-f-]{36}$/i.test(id)) return;
+  await ctx.supabase.from("students").update({ leaderboard_hidden: formData.get("hidden") === "1" }).eq("id", id).eq("teacher_id", ctx.userId);
+  refresh();
+}

@@ -152,6 +152,26 @@ test.describe("portals (demo)", () => {
       await healthy(page, errors);
     });
   }
+
+  test("student sees the class leaderboard with their own place", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/student/achievements");
+    const board = page.getByTestId("leaderboard");
+    await expect(board).toBeVisible();
+    await expect(board.locator("[aria-current=true]")).toContainText("Daniel P.");
+    await page.getByRole("link", { name: "Tot timpul" }).click();
+    await expect(page).toHaveURL(/p=all/);
+    await healthy(page, errors);
+  });
+
+  test("teacher opens the leaderboard from the students page", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/students");
+    await page.getByRole("link", { name: "Clasament" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Clasament" })).toBeVisible();
+    await expect(page.getByTestId("leaderboard")).toContainText("Maria Ciobanu");
+    await healthy(page, errors);
+  });
 });
 
 test.describe("endpoints", () => {
