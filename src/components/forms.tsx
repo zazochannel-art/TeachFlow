@@ -1,5 +1,6 @@
 "use client";
 
+import { useToastOnOk } from "@/components/fx/Toaster";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/lib/actions/common";
@@ -17,6 +18,7 @@ export function ActionForm({
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (resetOnOk && state.ok) ref.current?.reset(); }, [state, resetOnOk]);
+  useToastOnOk(state);
 
   return (
     <form ref={ref} action={formAction} className={className}>
@@ -30,7 +32,6 @@ export function ActionForm({
           </label>
         </div>
       )}
-      {state.ok && state.ok !== "sent" && <p role="status" className="text-[12px] font-semibold text-[#1b8a5a] sm:col-span-2">{t(state.ok)}</p>}
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <button className="tf-btn" disabled={pending || demo}>{pending ? t("Se salvează…") : submitLabel ?? t("Salvează")}</button>
         {extra}

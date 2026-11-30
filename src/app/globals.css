@@ -247,3 +247,38 @@
   .tf-shimmer, .tf-badge, .tf-badge::after, .tf-blob, .tf-grow-y, .tf-grow-x, .tf-ring, .tf-sway, .tf-ping, .tf-twinkle { animation: none !important; }
   .tf-badge::after { display: none; }
 }
+
+/* ---------- Accent sets (Settings → Aspect; html.accent-* from the tf-accent cookie) ---------- */
+.accent-ocean {
+  --color-coral: #22c3e6; --color-magenta: #3b5bfd;
+  --color-primary: #2563eb; --color-primary-2: #1e40af; --color-tint: #e4edfc;
+  --shadow-lift: 0 10px 28px -6px rgba(37, 99, 235, 0.4);
+}
+.dark.accent-ocean { --color-primary: #5b8cff; --color-primary-2: #a8c4ff; --color-tint: #2d3648; --shadow-lift: 0 10px 28px -6px rgba(91, 140, 255, 0.35); }
+.accent-lime {
+  --color-coral: #84cc16; --color-magenta: #059669;
+  --color-primary: #0b8a5f; --color-primary-2: #04664a; --color-tint: #e3f4e8;
+  --shadow-lift: 0 10px 28px -6px rgba(11, 138, 95, 0.4);
+}
+.dark.accent-lime { --color-primary: #34d399; --color-primary-2: #a7f3d0; --color-tint: #2b3a32; --shadow-lift: 0 10px 28px -6px rgba(52, 211, 153, 0.3); }
+.accent-ocean .bg-\[\#f1d6e8\], .accent-ocean .hover\:bg-\[\#f1d6e8\]:hover,
+.accent-lime .bg-\[\#f1d6e8\], .accent-lime .hover\:bg-\[\#f1d6e8\]:hover { background-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-panel)); }
+
+/* ---------- Toasts, welcome steps, focus mode ---------- */
+@keyframes tf-toast-in { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+.tf-toast { animation: tf-toast-in .32s cubic-bezier(.2,.8,.2,1.1) backwards; }
+@keyframes tf-toast-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.tf-toast-timer { animation: tf-toast-timer 4.2s linear forwards; }
+@keyframes tf-pop-in { 0% { transform: scale(.3) rotate(-20deg); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: none; } }
+.tf-pop-in { animation: tf-pop-in .45s cubic-bezier(.2,.8,.3,1.2) .08s backwards; }
+@keyframes tf-step { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.tf-step { animation: tf-step .35s cubic-bezier(.2,.7,.2,1) backwards; }
+@keyframes tf-draw { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+.tf-draw { stroke-dasharray: 260; animation: tf-draw 1.6s ease-out .2s backwards; }
+/* Focus mode: only the lesson stays on screen. */
+.tf-focus [data-shell], .tf-focus [data-focus-hide] { display: none !important; }
+.tf-focus [data-shell-main] { padding-top: 16px; padding-bottom: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-toast, .tf-toast-timer, .tf-pop-in, .tf-step, .tf-draw { animation: none !important; }
+}

@@ -46,7 +46,7 @@ export function WeekPulse({ ws, now, t, greeting }: { ws: Workspace; now: Date; 
               <circle cx="24" cy="24" r={r} fill="none" strokeWidth="5" className="stroke-line" />
               <circle cx="24" cy="24" r={r} fill="none" strokeWidth="5" strokeLinecap="round" stroke="url(#tfwp)" strokeDasharray={c}
                 className="tf-ring" style={{ ["--ring-to" as string]: `${c * (1 - pct / 100)}`, strokeDashoffset: c * (1 - pct / 100) }} />
-              <defs><linearGradient id="tfwp" x1="0" y1="0" x2="48" y2="48"><stop stopColor="#ff7b7d" /><stop offset="1" stopColor="#c21cf0" /></linearGradient></defs>
+              <defs><linearGradient id="tfwp" x1="0" y1="0" x2="48" y2="48"><stop style={{ stopColor: "var(--color-coral)" }} /><stop offset="1" style={{ stopColor: "var(--color-magenta)" }} /></linearGradient></defs>
             </svg>
             <span className="absolute inset-0 grid place-items-center text-[11px] font-extrabold text-ink">{pct}%</span>
           </div>
