@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import { BookOpen, CalendarClock, CalendarPlus, Pencil, Plus } from "lucide-react";
 import { Avatar, Card, DemoNotice, EmptyState, PageHeader, Panel, Pill, SubjectIcon } from "@/components/ui";
 import { ConfirmSubmit, SubmitButton } from "@/components/forms";
@@ -73,7 +74,8 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
               const enrolled = ws.enrollments.filter(e => e.course_id === course.id && e.status === "active");
               const next = ws.lessons.find(l => l.course_id === course.id && l.status === "scheduled" && new Date(l.starts_at) > now);
               return (
-                <Card key={course.id} className="tf-rise scroll-mt-6 overflow-hidden p-5">
+                <ViewTransition key={course.id} name={`course-${course.id}`} share="tf-morph" default="none">
+                <Card className="scroll-mt-6 overflow-hidden p-5">
                   <div className="tf-c-dot -mx-5 -mt-5 mb-4 h-1.5" style={colorVar(card.color)} />
                   <div id={course.id} className="flex items-start gap-3">
                     <span className="tf-c-soft tf-c-ink grid h-11 w-11 shrink-0 place-items-center rounded-full" style={colorVar(card.color)}><SubjectIcon kind={card.subject} className="h-5 w-5" /></span>
@@ -112,6 +114,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
                     </div>
                   )}
                 </Card>
+                </ViewTransition>
               );
             })}
           </div>

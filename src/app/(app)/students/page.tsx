@@ -1,3 +1,5 @@
+import { ActivityHeatmap } from "@/components/ActivityHeatmap";
+import { studentActivity } from "@/lib/data/activity";
 import Link from "next/link";
 import { AvatarUpload } from "@/components/AvatarUpload";
 import { CalendarDays, ClipboardList, Mail, MessageCircle, Pencil, Phone, Plus, Search, Users, Wallet, Download } from "lucide-react";
@@ -239,6 +241,7 @@ function StudentSummary({ ws, student, pays, t }: { ws: Workspace; student: Stud
         <Link href={`/calendar?new=1`} className={action}><CalendarDays className="h-3.5 w-3.5" /> {t("Lecție nouă")}</Link>
         <Link href={`/messages?student=${student.id}`} className={action}><MessageCircle className="h-3.5 w-3.5" /> {t("Mesaje")}</Link>
       </div>
+      <ActivityHeatmap grid={studentActivity(lessons, hw, now, ws.timezone)} t={t} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { Sparkles } from "lucide-react";
+import { DashboardStats } from "@/components/DashboardStats";
 import Link from "next/link";
 import { CourseTile, CreateCourseTile, DemoNotice, EmptyNote, FeedCard, SectionTitle } from "@/components/ui";
 import { Timetable } from "@/components/Timetable";
@@ -69,6 +70,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
         )}
         <WeekPulse ws={ws} now={now} t={t} greeting={hello} />
+        <DashboardStats ws={ws} now={now} t={t} />
         <NextLessonHero lesson={hero} greeting="" />
         <SectionTitle action={cards.length > 4 ? <Link href="/courses" className="text-[11px] font-bold text-primary">{t("Vezi toate")}</Link> : undefined}>
           {t("Cursurile și grupele tale")}
