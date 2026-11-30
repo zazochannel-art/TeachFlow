@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AvatarUpload } from "@/components/AvatarUpload";
-import { CalendarDays, ClipboardList, Mail, MessageCircle, Pencil, Phone, Plus, Search, Users, Wallet, Download } from "lucide-react";
+import { CalendarDays, ClipboardList, Mail, MessageCircle, Pencil, Phone, Plus, Search, Users, Wallet, Download, FileDown } from "lucide-react";
 import { Avatar, Card, DemoNotice, EmptyState, Field, PageHeader, Panel, Pill, Tabs } from "@/components/ui";
 import { ActionForm, ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { loadStudentPayments, loadWorkspace, type Workspace } from "@/lib/data/workspace";
@@ -72,13 +72,14 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           <StudentAccess studentId={editing.id} studentName={editing.full_name} linked={Boolean(editing.user_id)} demo={demo} />
           {extras?.gamification && <StudentPoints studentId={editing.id} timezone={ws.timezone} t={t} />}
           <ParentAccess studentId={editing.id} parents={parents} demo={demo} />
-          {!demo && (
-            <div className="mt-6 border-t border-line pt-5">
-              <h3 className="mb-1 text-[13px] font-extrabold">{t("Raport lunar pentru părinți")}</h3>
-              <p className="mb-3 text-[12px] text-muted">{t("Pe 1 ale fiecărei luni, părinții primesc pe email lecțiile, absențele, notele și rezultatele la teste din luna trecută. Se trimite părinților cu cont și la emailul părintelui din fișă.")}</p>
-              <a href={`/students/report?student=${editing.id}`} target="_blank" rel="noopener noreferrer" className="tf-btn-ghost py-2 text-[12px]">{t("Previzualizează raportul")}</a>
+          <div className="mt-6 border-t border-line pt-5">
+            <h3 className="mb-1 text-[13px] font-extrabold">{t("Raport lunar pentru părinți")}</h3>
+            <p className="mb-3 text-[12px] text-muted">{t("Pe 1 ale fiecărei luni, părinții primesc pe email lecțiile, absențele, notele și rezultatele la teste din luna trecută, cu raportul atașat în PDF. Se trimite părinților cu cont și la emailul părintelui din fișă.")}</p>
+            <div className="flex flex-wrap gap-2">
+              {!demo && <a href={`/students/report?student=${editing.id}`} target="_blank" rel="noopener noreferrer" className="tf-btn-ghost py-2 text-[12px]">{t("Previzualizează emailul")}</a>}
+              <a href={`/students/report?student=${editing.id}&format=pdf`} download className="tf-btn-ghost py-2 text-[12px]"><FileDown className="h-3.5 w-3.5" /> {t("Descarcă PDF")}</a>
             </div>
-          )}
+          </div>
         </Panel>
       )}
 

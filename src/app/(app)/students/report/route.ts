@@ -3,6 +3,11 @@ import { loadStudentLessons, loadStudentPayments, loadWorkspace } from "@/lib/da
 import { loadTeacherQuizzes } from "@/lib/data/quizzes";
 import { buildMonthlyReport, isMonthKey, monthRange, previousMonth, renderReportEmail } from "@/lib/reports/monthly";
 import { getT } from "@/lib/i18n/server";
+import { buildReportPdf, reportFileName } from "@/lib/reports/pdf";
+import { demoProgress, loadProgress } from "@/lib/data/progress";
+import { loadTeacherExtras } from "@/lib/data/teacher-extras";
+import { requireTeacher } from "@/lib/data/workspace";
+import { pdfResponse, progressSummary } from "@/lib/reports/response";
 
 /** The teacher's preview of the monthly parent report of one student (same e-mail the parents get). */
 export async function GET(request: NextRequest) {
@@ -26,6 +31,14 @@ export async function GET(request: NextRequest) {
     payments,
     nextMonthLessons: lessons.filter(l => l.status === "scheduled" && new Date(l.starts_at) >= end && new Date(l.starts_at) < nextEnd).length
   }, t);
+  if (request.nextUrl.searchParams.get("format") === "pdf") {
+    const [extras, { supabase }] = await Promise.all([loadTeacherExtras(), requireTeacher()]);
+    const progress = ws.mode === "demo"
+      ? demoProgress({ homework: ws.homework.filter(h => h.student_id === s.id), lessons }, ws.timezone)
+      : supabase && extras?.gamification ? (await loadProgress(supabase, [s.id], ws.timezone)).progress : null;
+    const bytes = await buildReportPdf(report, t, { studentName: s.full_name, teacherName: ws.profile?.full_name || t("Profesor"), progress: progressSummary(progress) });
+    return pdfResponse(bytes, reportFileName(report, s.full_name, t));
+  }
   const { html } = renderReportEmail(report, t, { studentName: s.full_name, teacherName: ws.profile?.full_name || t("Profesor"), appUrl: request.nextUrl.origin, hasAccount: true });
   const banner = `<div style="font-family:Arial,sans-serif;background:#1d1b4b;color:#fff;padding:10px 16px;font-size:13px">${t("Previzualizare · așa arată emailul pe care îl primesc părinții la începutul lunii.")}${report.hasContent ? "" : ` ${t("Luna aceasta nu are nimic de raportat, deci nu se trimite.")}`}</div>`;
   return new Response(html.replace(/(<body[^>]*>)/, `$1${banner}`), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });

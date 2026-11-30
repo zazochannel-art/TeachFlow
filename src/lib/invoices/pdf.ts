@@ -55,7 +55,7 @@ export function invoiceDate(d: InvoiceData) {
 
 let fontCache: Promise<{ regular: Uint8Array; bold: Uint8Array } | null> | null = null;
 /** Liberation Sans (SIL OFL) covers Romanian and Russian letters. Null if the files are missing. */
-function loadFonts() {
+export function loadFonts() {
   fontCache ??= (async () => {
     const dirs = [join(process.cwd(), "src/lib/invoices/fonts"), join(process.cwd(), ".next/server/fonts")];
     for (const dir of dirs) {
@@ -71,7 +71,7 @@ function loadFonts() {
 }
 
 /** Without the embedded font only Latin-1 can be drawn: drop diacritics, keep the rest readable. */
-const latin = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e\xa0-\xff]/g, "?");
+export const latin = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e\xa0-\xff]/g, "?");
 
 const NAVY = rgb(0.067, 0.063, 0.31);
 const PRIMARY = rgb(0.32, 0.41, 0.91);
@@ -193,13 +193,13 @@ export async function buildInvoicePdf(d: InvoiceData, t: T): Promise<Uint8Array>
   return doc.save();
 }
 
-function footer(page: PDFPage, font: PDFFont, s: string, W: number, M: number) {
+export function footer(page: PDFPage, font: PDFFont, s: string, W: number, M: number) {
   page.drawLine({ start: { x: M, y: 56 }, end: { x: W - M, y: 56 }, thickness: 0.5, color: LINE });
   page.drawText(s, { x: M, y: 40, size: 8, font, color: MUTED });
 }
 
 /** Cuts a single line to `max` points wide, with an ellipsis. */
-function fit(s: string, f: PDFFont, size: number, max: number) {
+export function fit(s: string, f: PDFFont, size: number, max: number) {
   if (f.widthOfTextAtSize(s, size) <= max) return s;
   let out = s;
   while (out.length > 1 && f.widthOfTextAtSize(`${out}…`, size) > max) out = out.slice(0, -1);

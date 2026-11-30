@@ -8,6 +8,9 @@ import { sendEmail } from "@/lib/reminders/email";
 import { buildMonthlyReport, isMonthKey, monthRange, previousMonth, renderReportEmail } from "@/lib/reports/monthly";
 import { isLang, makeT, type Lang } from "@/lib/i18n/core";
 import { DEFAULT_TZ } from "@/lib/time";
+import { buildReportPdf, reportFileName } from "@/lib/reports/pdf";
+import { loadProgress } from "@/lib/data/progress";
+import { progressSummary } from "@/lib/reports/response";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -53,7 +56,10 @@ export async function GET(request: NextRequest) {
   await eachLimit(teachers, 4, async ({ user_id: teacherId }) => {
     if (budget.spent()) { result.deferred++; return; }
     try {
-      const { data: profile } = await db.from("profiles").select("full_name, timezone, preferred_language").eq("id", teacherId).maybeSingle();
+      const [{ data: profile }, { data: tprof }] = await Promise.all([
+        db.from("profiles").select("full_name, timezone, preferred_language").eq("id", teacherId).maybeSingle(),
+        db.from("teacher_profiles").select("gamification").eq("user_id", teacherId).maybeSingle()
+      ]);
       const tz = profile?.timezone || DEFAULT_TZ;
       const teacherLang: Lang = isLang(profile?.preferred_language) ? profile.preferred_language : "ro";
       const month = isMonthKey(forced) ? forced : previousMonth(now, tz);
@@ -105,13 +111,29 @@ export async function GET(request: NextRequest) {
         if (!recipients.size) { result.noParents++; continue; }
 
         if (!buildMonthlyReport(input, makeT(teacherLang)).hasContent) { result.empty++; continue; }
+        // The same report as a PDF attachment, one per language; points only when the teacher uses them.
+        let progress: Parameters<typeof buildReportPdf>[2]["progress"] | undefined;
+        const pdfs = new Map<Lang, { filename: string; content: string }>();
+        const attachment = async (lang: Lang, report: ReturnType<typeof buildMonthlyReport>) => {
+          if (progress === undefined) {
+            progress = progressSummary(tprof?.gamification ? (await loadProgress(db, [s.id as string], tz)).progress : null);
+          }
+          if (!pdfs.has(lang)) {
+            const t = makeT(lang);
+            const bytes = await buildReportPdf(report, t, { studentName: s.full_name, teacherName, progress });
+            pdfs.set(lang, { filename: reportFileName(report, s.full_name, t), content: Buffer.from(bytes).toString("base64") });
+          }
+          return pdfs.get(lang)!;
+        };
         for (const [to, r] of recipients) {
           if (alreadySent.has(`${s.id}|${to}`)) { result.alreadySent++; continue; }
           const t = makeT(r.lang);
           const report = buildMonthlyReport(input, t);
           if (dry) { result.preview.push(`${report.subject} → ${to.replace(/^(.).*@/, "$1…@")}`); continue; }
           if (replyTo === undefined) replyTo = await emailOf(teacherId);
-          await sendEmail({ to, replyTo: replyTo ?? undefined, ...renderReportEmail(report, t, { studentName: s.full_name, teacherName, appUrl, hasAccount: r.hasAccount }) }, { apiKey: resendKey!, from: from! });
+          // A PDF that fails to build must not stop the e-mail itself.
+          const pdf = await attachment(r.lang, report).catch(e => { console.error("report pdf failed", e instanceof Error ? e.message : e); return null; });
+          await sendEmail({ to, replyTo: replyTo ?? undefined, ...renderReportEmail(report, t, { studentName: s.full_name, teacherName, appUrl, hasAccount: r.hasAccount }), ...(pdf ? { attachments: [pdf] } : {}) }, { apiKey: resendKey!, from: from! });
           await db.from("parent_report_log").insert({ student_id: s.id, recipient: to, month: `${month}-01` });
           result.sent++;
         }

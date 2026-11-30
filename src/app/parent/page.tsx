@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, CheckCircle2, ClipboardCheck, ListChecks, MessageCircle, Wallet, XCircle, FileText } from "lucide-react";
+import { CalendarDays, CheckCircle2, ClipboardCheck, ListChecks, MessageCircle, Wallet, XCircle, FileText, FileDown } from "lucide-react";
 import { loadMyQuizAssignments } from "@/lib/data/quizzes";
 import { percent } from "@/lib/quiz";
 import { Avatar, Card, DemoNotice, EmptyNote, Pill, SectionTitle, SubjectIcon } from "@/components/ui";
@@ -11,6 +11,7 @@ import { getT } from "@/lib/i18n/server";
 import { ChildPicker } from "./ChildPicker";
 import { demoProgress, loadPortalProgress } from "@/lib/data/progress";
 import { ProgressSummary } from "@/components/ProgressView";
+import { monthLabel, previousMonth } from "@/lib/reports/monthly";
 
 const hwLabel = { assigned: "De făcut", submitted: "Predată", reviewed: "Verificată" } as const;
 const hwTone = { assigned: "amber", submitted: "blue", reviewed: "green" } as const;
@@ -153,6 +154,22 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
               </div>
             </section>
           )}
+          <section>
+            <SectionTitle>{t("Raport lunar (PDF)")}</SectionTitle>
+            <Card className="divide-y divide-line/70 overflow-hidden">
+              {[previousMonth(now, tz), today.slice(0, 7)].map((m, i) => (
+                <a key={m} href={`/parent/report?c=${child.studentId}&month=${m}`} download className="flex items-center gap-3 px-4 py-3 text-[12px] hover:bg-soft">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-tint text-primary-2"><FileDown className="h-4 w-4" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-extrabold">{monthLabel(m, t.locale)}</span>
+                    <span className="block text-muted">{i === 0 ? t("lecții, teme, teste și prezență") : t("luna în curs, până azi")}</span>
+                  </span>
+                  <span className="text-[11px] font-bold text-primary">PDF</span>
+                </a>
+              ))}
+            </Card>
+          </section>
+
           <section>
             <SectionTitle>{t("Orar")}</SectionTitle>
             <Card className="overflow-hidden">
