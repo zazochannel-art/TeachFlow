@@ -3,6 +3,7 @@ import { Check, ChevronRight } from "lucide-react";
 import type { Workspace } from "@/lib/data/workspace";
 import { totalLessons } from "@/lib/data/lesson-counts";
 import { getT } from "@/lib/i18n/server";
+import { LoadSamplesButton } from "@/components/SampleData";
 
 interface Step { id: string; title: string; text: string; href: string; done: boolean }
 
@@ -18,7 +19,7 @@ export function gettingStartedSteps(ws: Workspace): Step[] {
   ];
 }
 
-export async function GettingStarted({ steps }: { steps: Step[] }) {
+export async function GettingStarted({ steps, offerSamples = false }: { steps: Step[]; offerSamples?: boolean }) {
   const t = await getT();
   const done = steps.filter(s => s.done).length;
   if (done === steps.length) return null;
@@ -32,10 +33,14 @@ export async function GettingStarted({ steps }: { steps: Step[] }) {
           <h2 id="getting-started" className="tf-display text-[18px]">{t("Primii pași în TeachFlow")}</h2>
           <p className="mt-1 text-[12px] text-white/85">{t("{done} din {total} pași gata. Următorul: {next}.", { done, total: steps.length, next: t(next.title).toLowerCase() })}</p>
         </div>
-        <Link href={next.href} className="inline-flex items-center gap-1.5 rounded-full tf-solid-white px-4 py-2 text-[12px] font-extrabold uppercase tracking-wide hover:brightness-95">
-          {t("Continuă")} <ChevronRight className="h-3.5 w-3.5" />
-        </Link>
+        <div className="flex flex-wrap items-start gap-2">
+          {offerSamples && <LoadSamplesButton onGrad />}
+          <Link href={next.href} className="inline-flex items-center gap-1.5 rounded-full tf-solid-white px-4 py-2 text-[12px] font-extrabold uppercase tracking-wide hover:brightness-95">
+            {t("Continuă")} <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
+      {offerSamples && <p className="mt-2 text-[11px] text-white/75">{t("Vrei să vezi mai întâi cum arată? Încarcă câțiva elevi, cursuri și lecții de exemplu. Le ștergi cu un clic.")}</p>}
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("Progres")}>
         <div className="h-full rounded-full bg-white" style={{ width: `${pct}%` }} />
       </div>

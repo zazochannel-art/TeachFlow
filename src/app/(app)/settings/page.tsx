@@ -18,6 +18,8 @@ import { ActionForm } from "@/components/forms";
 import { Field } from "@/components/ui";
 import { saveInvoiceSettings } from "@/lib/actions/settings";
 import { AccountData } from "@/components/AccountData";
+import { LoadSamplesButton, RemoveSamplesButton } from "@/components/SampleData";
+import { hasSampleData } from "@/lib/sample";
 
 const subStatus = { trialing: "Perioadă de probă", active: "Activ", past_due: "Plată restantă", cancelled: "Anulat", expired: "Expirat" } as const;
 
@@ -114,6 +116,13 @@ export default async function SettingsPage() {
         <Card className="p-5"><PushToggle publicKey={ws.mode === "live" ? vapidPublicKey() : null} /></Card>
         <div className="mt-7"><SectionTitle>{t("TeachFlow pe ecran")}</SectionTitle></div>
         <Card className="p-5"><InstallApp /></Card>
+        <div className="mt-7"><SectionTitle>{t("Date de exemplu")}</SectionTitle></div>
+        <Card className="p-5">
+          <p className="mb-3 text-[12px] text-muted">{hasSampleData(ws)
+            ? t("Contul are elevi, cursuri și lecții de exemplu. Ștergerea lor nu atinge datele tale.")
+            : t("Adaugă 4 elevi, 3 cursuri, lecții, teme, mesaje și plăți de exemplu, ca să vezi cum arată TeachFlow plin.")}</p>
+          {hasSampleData(ws) ? <RemoveSamplesButton demo={ws.mode === "demo"} /> : <LoadSamplesButton demo={ws.mode === "demo"} />}
+        </Card>
         <div id="aspect" className="mt-7 scroll-mt-6"><SectionTitle>{t("Aspect")}</SectionTitle></div>
         <Card className="space-y-5 p-5"><ThemePicker /><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Culoarea de accent")}</p><AccentPicker /></div></Card>
         <AccountData demo={ws.mode === "demo"} role="teacher" t={t} />
