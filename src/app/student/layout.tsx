@@ -17,7 +17,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
     <div className="flex min-h-dvh w-full flex-col bg-white">
         <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-3 bg-navy px-4 py-3.5 sm:gap-x-6 sm:px-5 sm:py-4 text-white md:px-8">
           <Link href="/student" className="flex items-center gap-2.5">
-            <GraduationCap className="h-8 w-8 text-primary" fill="rgba(82,105,232,.3)" strokeWidth={1.8} />
+            <GraduationCap className="h-8 w-8 text-primary" fill="rgba(214,51,154,.22)" strokeWidth={1.8} />
             <span className="hidden text-[17px] font-extrabold tracking-tight min-[400px]:inline">TeachFlow</span>
           </Link>
           <PortalNav home="/student" messages="/student/messages" extra={[{ href: "/student/quizzes", label: "Teste" }, { href: "/student/achievements", label: "Realizări" }, { href: "/student/materials", label: "Materiale" }, { href: "/student/profile", label: "Profilul meu" }]} unread={unread} label="Portal elev" />

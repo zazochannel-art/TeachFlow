@@ -32,13 +32,13 @@ export function ForgotPasswordForm() {
       {sent ? (
         <div className="mx-auto w-full max-w-[380px] text-center">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-tint text-primary"><MailCheck className="h-7 w-7" /></span>
-          <h1 className="mt-5 text-[22px] font-extrabold tracking-tight text-ink">{t("Verifică-ți emailul")}</h1>
+          <h1 className="mt-5 text-[20px] font-display font-bold tracking-tight text-ink">{t("Verifică-ți emailul")}</h1>
           <p className="mt-2 text-[13px] text-muted">{t("Dacă există un cont pentru {email}, vei primi un link pentru a seta o parolă nouă.", { email })}</p>
           <Link href="/login" className="tf-btn-ghost mt-6 inline-flex">{t("Înapoi la autentificare")}</Link>
         </div>
       ) : (
         <form onSubmit={submit} className="mx-auto w-full max-w-[380px]">
-          <h1 className="text-[24px] font-extrabold tracking-tight text-ink">{t("Ai uitat parola?")}</h1>
+          <h1 className="text-[22px] font-display font-bold tracking-tight text-ink">{t("Ai uitat parola?")}</h1>
           <p className="mb-7 mt-1.5 text-[13px] text-muted">{t("Introdu emailul contului și îți trimitem un link de resetare.")}</p>
           <label className="tf-label" htmlFor="email">{t("Email")}</label>
           <input id="email" className="tf-input mb-5" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />

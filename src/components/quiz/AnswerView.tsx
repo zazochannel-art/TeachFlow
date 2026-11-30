@@ -26,7 +26,7 @@ export function AnswerView({ questions, answers, scores, feedback = {}, reveal, 
         const Icon = TYPE_ICONS[q.type];
         const given = answerText(q, answers[q.id]);
         return (
-          <li key={q.id} className={`rounded-[18px] border p-4 ${tone}`}>
+          <li key={q.id} className={`rounded-2xl border p-4 ${tone}`}>
             <div className="flex items-start gap-3">
               <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-white ${badge}`}><Mark className="h-4 w-4" /></span>
               <div className="min-w-0 flex-1">

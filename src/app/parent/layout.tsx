@@ -17,7 +17,7 @@ export default async function ParentLayout({ children }: { children: React.React
     <div className="flex min-h-dvh w-full flex-col bg-white">
       <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-3 bg-navy px-4 py-3.5 text-white sm:gap-x-6 sm:px-5 sm:py-4 md:px-8">
         <Link href="/parent" className="flex items-center gap-2.5">
-          <GraduationCap className="h-8 w-8 text-primary" fill="rgba(82,105,232,.3)" strokeWidth={1.8} />
+          <GraduationCap className="h-8 w-8 text-primary" fill="rgba(214,51,154,.22)" strokeWidth={1.8} />
           <span className="hidden text-[17px] font-extrabold tracking-tight min-[400px]:inline">TeachFlow</span>
           <span className="hidden rounded-lg bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white/80 md:inline">{t("Părinte")}</span>
         </Link>

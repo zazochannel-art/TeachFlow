@@ -37,10 +37,10 @@ export function NextLessonHero({ lesson, greeting }: { lesson: HeroLesson | null
 
   if (!lesson) {
     return (
-      <div className="tf-rise mb-7 flex flex-wrap items-center justify-between gap-4 rounded-[24px] bg-tint p-5 sm:p-6">
+      <div className="tf-rise mb-7 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-panel p-5 sm:p-7">
         <div>
-          <p className="text-[12px] font-bold text-muted">{greeting}</p>
-          <h2 className="mt-1 text-[18px] font-extrabold text-ink">{t("Nicio lecție programată în curând")}</h2>
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-muted">{greeting}</p>
+          <h2 className="tf-display mt-2 text-[20px] text-ink sm:text-[24px]">{t("Nicio lecție programată în curând")}</h2>
           <p className="mt-1 text-[12px] text-muted">{t("Programează următoarea lecție și o vei vedea aici.")}</p>
         </div>
         <Link href="/calendar?new=1" className="tf-btn"><CalendarPlus className="h-4 w-4" /> {t("Programează o lecție")}</Link>
@@ -56,33 +56,41 @@ export function NextLessonHero({ lesson, greeting }: { lesson: HeroLesson | null
   const countdown = mins == null ? "" : running ? t("În desfășurare · mai sunt {time}", { time: span(mins) }) : mins === 0 ? t("Începe acum") : t("Începe în {time}", { time: span(mins) });
   const soon = running || (mins != null && mins <= 15);
 
+  // A "ticket": gradient stub with the lesson on the left, perforated edge, actions on the right.
   return (
-    <div style={colorVar(lesson.color)} className="tf-c-tile tf-rise relative mb-7 overflow-hidden rounded-[24px] p-5 shadow-lift sm:p-6">
-      <span aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-white/[0.07]" />
-      <div className="relative flex flex-wrap items-end justify-between gap-5">
-        <div className="min-w-0">
-          <p className="text-[12px] font-bold text-white/80">{greeting} · {running ? t("Lecția de acum") : t("Următoarea lecție")}</p>
-          <h2 className="mt-1 truncate text-[22px] font-extrabold leading-tight sm:text-[26px]">{lesson.title}</h2>
-          <p className="mt-1 truncate text-[13px] text-white/85">{[lesson.when, lesson.subtitle].filter(Boolean).join(" · ")}</p>
+    <div style={colorVar(lesson.color)} className="tf-grad tf-rise relative mb-7 overflow-hidden rounded-card shadow-lift">
+      <span aria-hidden className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
+      <div className="relative flex flex-col sm:flex-row">
+        <div className="min-w-0 flex-1 p-5 sm:p-7">
+          <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-white/85">
+            <span className="tf-c-dot h-2.5 w-2.5 rounded-full ring-2 ring-white/70" />
+            {greeting} · {running ? t("Lecția de acum") : t("Următoarea lecție")}
+          </p>
+          <h2 className="tf-display mt-3 truncate text-[26px] italic sm:text-[36px]">{lesson.title}</h2>
+          <p className="mt-2 truncate text-[13px] font-semibold text-white/90">{[lesson.when, lesson.subtitle].filter(Boolean).join(" · ")}</p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             {lesson.people.length > 0 && (
               <div className="flex -space-x-2">
-                {lesson.people.slice(0, 4).map((p, i) => <Avatar key={i} name={p.name} src={p.src} size={30} className="ring-2 ring-white/40" />)}
+                {lesson.people.slice(0, 4).map((p, i) => <Avatar key={i} name={p.name} src={p.src} size={30} className="ring-2 ring-white/50" />)}
               </div>
             )}
             {countdown && (
-              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-extrabold ${soon ? "bg-white text-ink" : "bg-white/15"}`}>
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wide ${soon ? "tf-solid-white" : "bg-black/20"}`}>
                 <Clock className="h-3.5 w-3.5" /> {countdown}
               </span>
             )}
           </div>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Link href={`/calendar?lesson=${lesson.id}`} className="rounded-xl bg-white/15 px-4 py-2.5 text-[13px] font-bold hover:bg-white/25">{t("Detalii")}</Link>
-          <Link href={`/classroom/${lesson.id}`} className="tf-c-ink inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-extrabold shadow-md hover:brightness-95">
+        {/* Perforation: dashed line with a notch cut out at each end. */}
+        <div aria-hidden className="relative mx-5 border-t-2 border-dashed border-black/25 sm:mx-0 sm:my-5 sm:border-l-2 sm:border-t-0">
+          <span className="absolute -left-[31px] -top-[11px] h-5 w-5 rounded-full bg-canvas sm:-left-[11px] sm:-top-[31px]" />
+          <span className="absolute -right-[31px] -top-[11px] h-5 w-5 rounded-full bg-canvas sm:-bottom-[31px] sm:-left-[11px] sm:right-auto sm:top-auto" />
+        </div>
+        <div className="flex shrink-0 flex-row flex-wrap items-center gap-2 p-5 sm:w-[230px] sm:flex-col sm:items-stretch sm:justify-center sm:p-7">
+          <Link href={`/classroom/${lesson.id}`} className="inline-flex items-center justify-center gap-2 tf-solid-white rounded-full px-5 py-3 text-[12px] font-extrabold uppercase tracking-wide shadow-md hover:brightness-95">
             <Video className="h-4 w-4" fill="currentColor" /> {t("Intră în lecție")}
           </Link>
+          <Link href={`/calendar?lesson=${lesson.id}`} className="inline-flex items-center justify-center rounded-full border-[1.5px] border-white/70 px-5 py-2.5 text-[12px] font-extrabold uppercase tracking-wide hover:bg-white/10">{t("Detalii")}</Link>
         </div>
       </div>
     </div>

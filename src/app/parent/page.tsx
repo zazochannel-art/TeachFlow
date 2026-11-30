@@ -25,7 +25,7 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
   if (p.children.length === 0) {
     return (
       <Card className="mx-auto max-w-lg p-8 text-center">
-        <h1 className="text-[20px] font-extrabold">{t("Bun venit, {name}!", { name: first })}</h1>
+        <h1 className="text-[19px] font-display font-bold">{t("Bun venit, {name}!", { name: first })}</h1>
         <p className="mt-2 text-[13px] text-muted">{t("Contul tău nu este încă legat de niciun copil. Deschide linkul de invitație primit de la profesor.")}</p>
       </Card>
     );
@@ -61,7 +61,7 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
           <div className="flex flex-wrap items-center gap-4">
             <Avatar name={child.name} src={child.avatarUrl} size={56} className="ring-4 ring-tint" />
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-[24px] font-extrabold tracking-tight">{child.name}</h1>
+              <h1 className="truncate text-[22px] font-display font-bold tracking-tight">{child.name}</h1>
               <p className="mt-0.5 text-[13px] text-muted">{[age != null ? t.n("{n} an|{n} ani|{n} de ani", age) : null, child.gradeLevel, t("profesor: {name}", { name: child.teacherName })].filter(Boolean).join(" · ")}</p>
             </div>
             <Link href={`/parent/messages${q}`} className="tf-btn-ghost w-full sm:w-auto"><MessageCircle className="h-4 w-4" /> {t("Scrie profesorului")}{unread > 0 && <span className="ml-1 rounded-full bg-primary px-1.5 text-[10px] font-extrabold text-white">{unread}</span>}</Link>

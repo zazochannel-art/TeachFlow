@@ -628,7 +628,7 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
 
   return (
     <div ref={frameRef} className={`flex flex-col gap-3 ${fullscreen ? "h-screen bg-canvas p-4" : ""}`}>
-      <div className="flex flex-wrap items-center gap-2 rounded-[18px] border border-line/70 bg-white p-2 shadow-card">
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line/70 bg-white p-2 shadow-card">
         {!canDraw && (
           <span className="flex items-center gap-1.5 rounded-xl bg-soft px-3 py-2 text-[12px] font-bold text-muted" data-testid="board-readonly">
             <PencilOff className="h-4 w-4 shrink-0" /> {t("Doar vizualizare: profesorul îți poate da acces la desenare.")}
@@ -645,7 +645,7 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
           {canDraw && <button type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading > 0}
             title={t("Adaugă poză sau fișier (sau Ctrl+V / trage pe tablă)")}
             aria-label={t("Adaugă poză sau fișier")}
-            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-tint px-2.5 text-[12px] font-bold text-primary-2 hover:bg-[#dfe4fb] disabled:cursor-not-allowed disabled:opacity-40">
+            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-tint px-2.5 text-[12px] font-bold text-primary-2 hover:bg-[#f1d6e8] disabled:cursor-not-allowed disabled:opacity-40">
             {uploading > 0 ? <Loader2 className="h-[17px] w-[17px] animate-spin" /> : <ImagePlus className="h-[17px] w-[17px]" />}
             <span className="hidden lg:inline">{t("Adaugă")}</span>
           </button>}
@@ -668,7 +668,7 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
         {isTeacher && enforced && (
           <button type="button" onClick={() => setShowAccess(v => !v)} aria-expanded={showAccess} data-testid="board-access-button"
             title={t("Alege ce elevi pot desena și scrie pe tablă")}
-            className={`flex h-9 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 text-[12px] font-bold ${showAccess ? "bg-primary text-white" : "bg-tint text-primary-2 hover:bg-[#dfe4fb]"}`}>
+            className={`flex h-9 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 text-[12px] font-bold ${showAccess ? "bg-primary text-white" : "bg-tint text-primary-2 hover:bg-[#f1d6e8]"}`}>
             <PencilLine className="h-[17px] w-[17px]" />
             <span>{t("Acces elevi")}</span>
             <span className={`rounded-full px-1.5 text-[11px] ${showAccess ? "bg-white/25" : "bg-white"}`}>{access.students.filter(st => st.userId && writers.includes(st.userId)).length}/{access.students.length}</span>
@@ -707,7 +707,7 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
           setDragOver(false);
           addFiles(e.dataTransfer.files, canvasRef.current ? toBoard(e) : undefined);
         }}>
-        <div className="relative overflow-hidden rounded-[20px] border border-line/70 shadow-card" style={{ width: cssSize.w || "100%", height: cssSize.h || "100%" }}>
+        <div className="relative overflow-hidden rounded-card border border-line/70 shadow-card" style={{ width: cssSize.w || "100%", height: cssSize.h || "100%" }}>
           <canvas
             ref={canvasRef}
             role="img"

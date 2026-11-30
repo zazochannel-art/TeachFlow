@@ -118,11 +118,11 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
                 <div><Pill tone={s.status === "active" ? "green" : "gray"}>{s.status === "active" ? t("Activ") : t("Inactiv")}</Pill></div>
                 <div className="text-right lg:text-left">{due.length ? <Link href="/payments?status=pending" className="inline-flex items-center gap-1.5 font-bold text-[#a2660a]"><Wallet className="h-3.5 w-3.5" />{due.map(p => formatMoney(p.amount, p.currency, t.locale)).join(" + ")}</Link> : <span className="text-muted">{t("La zi")}</span>}</div>
                 <div className="col-start-2 row-start-1 flex items-center gap-2 lg:col-start-auto lg:row-start-auto lg:justify-end">
-                  <Link href={`/messages?student=${s.id}`} aria-label={t("Mesaje · {name}", { name: s.full_name })} className="relative grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#dfe4fb]">
+                  <Link href={`/messages?student=${s.id}`} aria-label={t("Mesaje · {name}", { name: s.full_name })} className="relative grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#f1d6e8]">
                     <MessageCircle className="h-3.5 w-3.5" />
                     {unread > 0 && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-white" />}
                   </Link>
-                  <Link href={`/students?edit=${s.id}`} aria-label={t("Editează · {name}", { name: s.full_name })} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#dfe4fb]"><Pencil className="h-3.5 w-3.5" /></Link>
+                  <Link href={`/students?edit=${s.id}`} aria-label={t("Editează · {name}", { name: s.full_name })} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#f1d6e8]"><Pencil className="h-3.5 w-3.5" /></Link>
                 </div>
               </div>
             );
@@ -206,7 +206,7 @@ function StudentSummary({ ws, student, pays, t }: { ws: Workspace; student: Stud
   const hwOpen = hw.filter(h => h.status !== "reviewed").length;
   const money = (list: typeof pays) => list.length ? currencyTotals(list).map(x => formatMoney(x.amount, x.currency, t.locale)).join(" + ") : "—";
   const tile = "rounded-2xl bg-soft px-4 py-3";
-  const action = "inline-flex items-center gap-1.5 rounded-xl bg-tint px-3 py-2 text-[12px] font-bold text-primary-2 hover:bg-[#dfe4fb]";
+  const action = "inline-flex items-center gap-1.5 rounded-xl bg-tint px-3 py-2 text-[12px] font-bold text-primary-2 hover:bg-[#f1d6e8]";
 
   return (
     <div className="mb-6 border-b border-line pb-6">

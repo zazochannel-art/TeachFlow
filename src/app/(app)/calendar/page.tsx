@@ -98,7 +98,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       <div className="grid gap-3 lg:hidden">
         {week.map(({ key: day, slots, weekday, num, isToday }) => {
           return (
-            <div key={day} className={`min-w-0 rounded-[20px] bg-soft p-3 ${slots.length === 0 ? "flex items-center gap-3" : ""} ${isToday ? "ring-1 ring-primary/25" : ""}`}>
+            <div key={day} className={`min-w-0 rounded-card bg-soft p-3 ${slots.length === 0 ? "flex items-center gap-3" : ""} ${isToday ? "ring-1 ring-primary/25" : ""}`}>
               <div className={`flex items-center justify-between px-1 ${slots.length === 0 ? "flex-1" : "mb-3"}`}>
                 <Link href={`/dashboard?date=${day}`} className={`-my-2 inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg px-1 text-[11px] font-bold hover:bg-soft ${isToday ? "text-primary" : "text-muted"}`}>{weekday}</Link>
                 <span className={`grid h-7 w-7 place-items-center rounded-full text-[12px] font-extrabold ${isToday ? "bg-primary text-white" : "text-ink"}`}>{num}</span>
@@ -121,7 +121,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                           <form action={setLessonStatus}>
                             <input type="hidden" name="id" value={s.id} />
                             <input type="hidden" name="status" value="completed" />
-                            <SubmitButton className="inline-flex items-center gap-1 rounded-lg bg-tint px-2 py-1 font-bold text-primary-2 hover:bg-[#dfe4fb]"><Check className="h-3 w-3" /> {t("Finalizată")}</SubmitButton>
+                            <SubmitButton className="inline-flex items-center gap-1 rounded-lg bg-tint px-2 py-1 font-bold text-primary-2 hover:bg-[#f1d6e8]"><Check className="h-3 w-3" /> {t("Finalizată")}</SubmitButton>
                           </form>
                         )}
                         {needsStatus && !live && <Pill tone="amber">{t("Fără status")}</Pill>}
@@ -130,7 +130,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   );
                 })}
                 <Link href={`/calendar?new=1&date=${day}`} aria-label={t("Adaugă lecție · {day}", { day: `${weekday} ${num}` })}
-                  className="flex items-center justify-center rounded-2xl border border-dashed border-[#d5d9ef] py-2 text-muted hover:border-primary hover:text-primary">
+                  className="flex items-center justify-center rounded-2xl border border-dashed border-line py-2 text-muted hover:border-primary hover:text-primary">
                   <Plus className="h-3.5 w-3.5" />
                 </Link>
               </div>

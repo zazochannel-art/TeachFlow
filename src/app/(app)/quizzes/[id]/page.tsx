@@ -212,7 +212,7 @@ export default async function QuizDetailPage({ params, searchParams }: { params:
                   <div className="max-h-44 space-y-1 overflow-y-auto rounded-xl border border-line p-2">
                     {ws.students.filter(s => s.status === "active").map(s => (
                       <label key={s.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] hover:bg-soft">
-                        <input type="checkbox" name="student_ids" value={s.id} defaultChecked={data.assignments.some(a => a.student_id === s.id)} className="h-4 w-4 accent-[#5269e8]" /> {s.full_name}
+                        <input type="checkbox" name="student_ids" value={s.id} defaultChecked={data.assignments.some(a => a.student_id === s.id)} className="h-4 w-4 accent-primary" /> {s.full_name}
                       </label>
                     ))}
                     {!ws.students.some(s => s.status === "active") && <p className="px-2 py-1 text-[12px] text-muted">{t("Nu ai elevi activi.")}</p>}
@@ -230,7 +230,7 @@ export default async function QuizDetailPage({ params, searchParams }: { params:
                   </select>
                 </Field>
                 <label className="flex cursor-pointer items-center gap-2 self-end pb-2 text-[12px] font-bold text-ink">
-                  <input type="checkbox" name="shuffle" defaultChecked={first?.shuffle ?? quiz.shuffle} className="h-4 w-4 accent-[#5269e8]" /> {t("Ordine aleatorie a întrebărilor")}
+                  <input type="checkbox" name="shuffle" defaultChecked={first?.shuffle ?? quiz.shuffle} className="h-4 w-4 accent-primary" /> {t("Ordine aleatorie a întrebărilor")}
                 </label>
                 <p className="text-[11px] text-muted sm:col-span-2">{t("Cu mai multe încercări, răspunsurile corecte apar după ultima încercare sau după termen.")}</p>
               </ActionForm>

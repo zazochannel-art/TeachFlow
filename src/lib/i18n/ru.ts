@@ -427,6 +427,7 @@ export const ru: Record<string, string> = {
   "Tabelul {table} nu există încă în baza ta de date. Aplică supabase/migrations/0002_homework_messages_payments.sql în Supabase SQL Editor pentru a activa această pagină.": "Таблицы {table} ещё нет в вашей базе данных. Выполните supabase/migrations/0002_homework_messages_payments.sql в Supabase SQL Editor, чтобы включить эту страницу.",
   "Tarif orar": "Почасовая ставка",
   "Tariful trebuie să fie un număr pozitiv.": "Ставка должна быть положительным числом.",
+  "Predă mai simplu": "Преподавайте проще",
   "TeachFlow — Predă mai simplu": "TeachFlow — Преподавайте проще",
   "Telefon": "Телефон",
   "Tema a fost predată. Profesorul a primit-o.": "Задание сдано. Преподаватель его получил.",

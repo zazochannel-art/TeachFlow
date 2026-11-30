@@ -19,7 +19,7 @@ function StartButton({ slot }: { slot: Slot }) {
 export function Timetable({ slots, className = "" }: { slots: Slot[]; className?: string }) {
   const t = useT();
   return (
-    <div className={`flex min-h-0 rounded-[26px] bg-white p-5 shadow-card ${className}`}>
+    <div className={`flex min-h-0 rounded-card bg-white p-5 shadow-card ${className}`}>
       <div className="tf-scroll min-h-0 flex-1 space-y-3.5 overflow-y-auto pr-2">
         {slots.length === 0 && (
           <div className="flex h-full min-h-[240px] flex-col items-center justify-center text-center text-[12px] text-muted">
@@ -34,7 +34,7 @@ export function Timetable({ slots, className = "" }: { slots: Slot[]; className?
           return (
             <div key={slot.id} className="flex items-start gap-3">
               <span className="w-9 shrink-0 pt-2 text-[11px] font-semibold text-muted">{slot.start.replace(/^0/, "").replace(/:\d\d$/, ":00")}</span>
-              <div style={colorVar(slot.color)} className={`min-w-0 flex-1 rounded-[18px] px-4 py-3 ${active ? "tf-c-tile shadow-lift" : "tf-c-soft tf-c-edge text-ink"} ${slot.state === "past" || cancelled ? "opacity-60" : ""}`}>
+              <div style={colorVar(slot.color)} className={`min-w-0 flex-1 rounded-2xl px-4 py-3 ${active ? "tf-c-tile shadow-lift" : "tf-c-soft tf-c-edge text-ink"} ${slot.state === "past" || cancelled ? "opacity-60" : ""}`}>
                 <div className="flex items-center justify-between gap-2">
                   <span className={`truncate text-[13px] font-extrabold ${cancelled ? "line-through" : ""}`}>{slot.title}</span>
                   {active && <span className="shrink-0 text-[10px] font-semibold text-white/80">{slot.state === "now" ? t("Acum") : t("Urmează")}</span>}

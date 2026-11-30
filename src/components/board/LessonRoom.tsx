@@ -25,7 +25,7 @@ export async function LessonRoom({ room, backHref, backLabel, toolbar }: { room:
             <ArrowLeft className="h-4 w-4" />
           </Link>
           <div className="min-w-0">
-            <h1 className="truncate text-[22px] font-extrabold tracking-tight text-ink">{lesson.title}</h1>
+            <h1 className="truncate text-[20px] font-display font-bold tracking-tight text-ink">{lesson.title}</h1>
             <p className="truncate text-[13px] text-muted">
               {formatDate(lesson.starts_at, tz, t.locale)} · {formatTime(lesson.starts_at, tz, t.locale)} - {formatTime(lesson.ends_at, tz, t.locale)}{room.subtitle ? ` · ${room.subtitle}` : ""}
             </p>
@@ -41,7 +41,7 @@ export async function LessonRoom({ room, backHref, backLabel, toolbar }: { room:
       {toolbar}
 
       {room.mode === "live" && !room.boardReady && (
-        <p className="mb-4 rounded-[16px] border border-dashed border-[#f0c46b] bg-[#fff8e8] p-4 text-[12px] text-[#7a5208]">
+        <p className="mb-4 rounded-2xl border border-dashed border-[#f0c46b] bg-[#fff8e8] p-4 text-[12px] text-[#7a5208]">
           {isTeacher
             ? <>{t("Tabla partajată nu este activă încă: aplică migrarea")} <code>supabase/migrations/0006_lesson_whiteboard.sql</code> {t("în Supabase (SQL Editor). Până atunci apelul video, tabla și ecranul partajat funcționează doar la tine.")}</>
             : t("Sala online nu este activă încă: apelul video și tabla nu ajung la profesor. Anunță-l pe profesor.")}

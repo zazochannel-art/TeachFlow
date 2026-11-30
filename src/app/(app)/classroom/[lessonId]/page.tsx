@@ -38,7 +38,7 @@ function LessonBar({ ws, lesson, t }: { ws: Workspace; lesson: Lesson; t: T }) {
   const btn = "inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold";
 
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[20px] border border-line/70 bg-white p-3 pl-4 shadow-card">
+    <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-card border border-line/70 bg-white p-3 pl-4 shadow-card">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <span className="shrink-0 text-[11px] font-bold text-muted">{t("Participanți")}</span>
         {people.length === 0 && <span className="text-[12px] text-muted">{t("Niciun elev înscris")}</span>}

@@ -3,28 +3,36 @@
 /* Dark mode follows the .dark class on <html> (set from the theme cookie / system setting). */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* TeachFlow design tokens — taken from the reference dashboard. */
+/* TeachFlow design tokens — high-contrast "festival" style: black, white and one coral→magenta accent. */
 @theme {
-  --color-navy: #11104f;
-  --color-navy-2: #1c1f6e;
-  --color-canvas: #f1f2ff;
+  --color-navy: #0a0a0a;
+  --color-navy-2: #1a1a1a;
+  --color-canvas: #f4f3f1;
   --color-panel: #ffffff;
-  --color-soft: #f5f6fe;
-  --color-tint: #e9ecfd;
-  --color-primary: #5269e8;
-  --color-primary-2: #354fcb;
-  --color-ink: #20234b;
-  --color-muted: #858ba8;
-  --color-line: #e6e8f3;
+  --color-soft: #f4f3f1;
+  --color-tint: #f8e9f3;
+  --color-primary: #d6339a;
+  --color-primary-2: #a3127a;
+  --color-coral: #ff7b7d;
+  --color-magenta: #c21cf0;
+  --color-ink: #0b0b0c;
+  --color-muted: #6c6c72;
+  --color-line: #e6e3df;
   --color-course-1: #1b2470;
   --color-course-2: #26389b;
   --color-course-3: #354fcb;
   --color-course-4: #5269e8;
 
-  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+  --font-display: var(--font-head), var(--font-body), ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-card: 0 1px 2px rgba(32, 35, 75, 0.04), 0 4px 14px rgba(32, 35, 75, 0.05);
-  --shadow-lift: 0 8px 20px rgba(82, 105, 232, 0.28);
+  /* Sharper corners than before: cards 12px, rows 8–10px, buttons are pills. */
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-card: 12px;
+
+  --shadow-card: 0 1px 2px rgba(10, 10, 10, 0.04), 0 4px 14px rgba(10, 10, 10, 0.05);
+  --shadow-lift: 0 10px 28px -6px rgba(214, 51, 154, 0.45);
 }
 
 @layer base {
@@ -45,34 +53,57 @@
 }
 
 /* Thin scrollbar like the reference timetable. */
-.tf-scroll { scrollbar-width: thin; scrollbar-color: #dfe3f6 transparent; }
+.tf-scroll { scrollbar-width: thin; scrollbar-color: #dcd8d3 transparent; }
 .tf-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-.tf-scroll::-webkit-scrollbar-thumb { background: #dfe3f6; border-radius: 99px; }
-.tf-scroll::-webkit-scrollbar-track { background: #f3f4fc; border-radius: 99px; }
+.tf-scroll::-webkit-scrollbar-thumb { background: #dcd8d3; border-radius: 99px; }
+.tf-scroll::-webkit-scrollbar-track { background: #f1efec; border-radius: 99px; }
 
 @layer components {
   /* Shared form styles (auth, settings, create course). */
   .tf-input {
-    width: 100%; border: 1px solid var(--color-line); border-radius: 12px; padding: 11px 13px;
+    width: 100%; border: 1px solid var(--color-line); border-radius: 8px; padding: 11px 13px;
     outline: none; background: var(--color-panel); font-size: 13px;
   }
-  .tf-input:focus { border-color: #9aa8f2; box-shadow: 0 0 0 3px rgba(82, 105, 232, 0.14); }
-  .tf-label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 7px; }
+  .tf-input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent); }
+  .tf-label { display: block; font-size: 11px; font-weight: 800; margin-bottom: 7px; text-transform: uppercase; letter-spacing: .06em; }
+  /* Main action: gradient pill with uppercase text. */
   .tf-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    background: var(--color-primary); color: #fff; border: 0; cursor: pointer;
-    padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
-    transition: background .15s;
+    background: linear-gradient(90deg, var(--color-coral), var(--color-magenta)); color: #fff; border: 0; cursor: pointer;
+    padding: 10px 18px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .04em; transition: filter .15s, box-shadow .15s;
   }
-  .tf-btn:hover { background: color-mix(in srgb, var(--color-primary) 82%, #000); }
-  .tf-btn:disabled { opacity: .6; cursor: not-allowed; }
+  .tf-btn:hover { filter: brightness(1.06); box-shadow: var(--shadow-lift); }
+  .tf-btn:disabled { opacity: .6; cursor: not-allowed; box-shadow: none; }
+  /* Secondary: outlined pill. */
   .tf-btn-ghost {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    background: var(--color-panel); border: 1px solid var(--color-line); cursor: pointer;
-    padding: 9px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+    background: transparent; border: 1.5px solid color-mix(in srgb, var(--color-ink) 22%, transparent); cursor: pointer;
+    padding: 8.5px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; color: var(--color-ink);
+    text-transform: uppercase; letter-spacing: .04em; transition: border-color .15s, background .15s;
   }
-  .tf-btn-ghost:hover { background: var(--color-soft); }
+  .tf-btn-ghost:hover { border-color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
 }
+
+/* ---------- Festival accents ---------- */
+.tf-grad { background-image: linear-gradient(100deg, var(--color-coral), var(--color-magenta)); color: #fff; }
+.tf-grad-text {
+  background-image: linear-gradient(90deg, var(--color-coral), var(--color-magenta));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+/* Big uppercase display headings, with an italic word for emphasis. */
+.tf-display { font-family: var(--font-display); text-transform: uppercase; letter-spacing: -.01em; font-weight: 800; line-height: 1.02; }
+.tf-display em { font-style: italic; }
+/* Always-white surface (white pill on the gradient), not swapped in dark mode. */
+.tf-solid-white { background-color: #fff; color: #0b0b0c; }
+/* Active chip / tab: solid ink pill (black in light mode, white in dark mode). */
+.tf-chip-on { background: var(--color-ink); color: var(--color-panel); }
+/* Thin gradient underline used under section titles. */
+.tf-rule { display: block; width: 40px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--color-coral), var(--color-magenta)); }
+/* Tilted ribbon with a scrolling line of text (login page). */
+@keyframes tf-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.tf-marquee { display: flex; width: max-content; animation: tf-marquee 28s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .tf-marquee { animation: none; } }
 
 /* ---------- Course colours: an element sets --c (lib/colors.ts colorVar) ---------- */
 .tf-c-bg { background-color: var(--c); color: #fff; }
@@ -81,7 +112,7 @@
 .tf-c-dot { background-color: var(--c); }
 .tf-c-edge { box-shadow: inset 4px 0 0 var(--c); }
 .tf-c-ring { --tw-ring-color: var(--c); }
-.tf-c-tile { background: linear-gradient(140deg, var(--c), color-mix(in srgb, var(--c) 72%, #11104f)); color: #fff; }
+.tf-c-tile { background: linear-gradient(140deg, var(--c), color-mix(in srgb, var(--c) 70%, #0a0a0a)); color: #fff; }
 
 /* Soft entrance for cards and panels. */
 @keyframes tf-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -91,19 +122,19 @@
 /* ---------- Dark theme ---------- */
 .dark {
   color-scheme: dark;
-  --color-navy: #0b0a2b;
-  --color-navy-2: #16174a;
-  --color-canvas: #0e1027;
-  --color-panel: #161935;
-  --color-soft: #1d2042;
-  --color-tint: #262a57;
-  --color-primary: #6377f0;
-  --color-primary-2: #a5b1ff;
-  --color-ink: #e9ebff;
-  --color-muted: #8f95b9;
-  --color-line: #2a2e58;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
-  --shadow-lift: 0 8px 20px rgba(60, 80, 220, 0.35);
+  --color-navy: #000000;
+  --color-navy-2: #141414;
+  --color-canvas: #000000;
+  --color-panel: #121212;
+  --color-soft: #1c1c1c;
+  --color-tint: #2a1d27;
+  --color-primary: #f0509f;
+  --color-primary-2: #ff9bd0;
+  --color-ink: #f5f5f5;
+  --color-muted: #9b9ba1;
+  --color-line: #2a2a2a;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 10px 28px -6px rgba(240, 80, 159, 0.4);
 }
 .dark .bg-white { background-color: var(--color-panel); }
 .dark .bg-ink { background-color: var(--color-tint); }
@@ -111,18 +142,16 @@
 .dark .hover\:bg-white:hover { background-color: var(--color-tint); }
 .dark .ring-white { --tw-ring-color: var(--color-panel); }
 .dark .hover\:bg-primary-2:hover { background-color: color-mix(in srgb, var(--color-primary) 82%, #000); }
-.dark .hover\:bg-\[\#dfe4fb\]:hover, .dark .bg-\[\#dfe4fb\] { background-color: #2f3468; }
-.dark .bg-\[\#eef0fb\] { background-color: var(--color-soft); }
+.dark .hover\:bg-\[\#f1d6e8\]:hover, .dark .bg-\[\#f1d6e8\] { background-color: #3a2734; }
 .dark .bg-\[\#fff8e8\], .dark .bg-\[\#fff4de\] { background-color: #3a2e12; }
 .dark .bg-\[\#fdecec\] { background-color: #3d1c22; }
 .dark .bg-\[\#e7f6ee\], .dark .bg-\[\#e7f7ef\] { background-color: #12352a; }
 .dark .text-\[\#7a5410\], .dark .text-\[\#7a5208\], .dark .text-\[\#a2660a\] { color: #f3c46b; }
 .dark .text-\[\#c03a3a\] { color: #ff8b8b; }
 .dark .text-\[\#1b8a5a\], .dark .text-\[\#11603f\] { color: #5fd3a0; }
-.dark .text-\[\#3b4268\] { color: var(--color-ink); }
 .dark .border-\[\#f3dfb3\], .dark .border-\[\#f0c46b\] { border-color: #6b5420; }
 .dark .border-\[\#f1caca\] { border-color: #6b2a30; }
-.dark .border-\[\#d5d9ef\], .dark .border-\[\#cfd3e6\], .dark .border-\[\#c9cfee\] { border-color: var(--color-line); }
-.dark .tf-scroll { scrollbar-color: #2f3468 transparent; }
-.dark .tf-scroll::-webkit-scrollbar-thumb { background: #2f3468; }
+.dark .border-\[\#e2d6dd\], .dark .border-\[\#d9ccd4\] { border-color: var(--color-line); }
+.dark .tf-scroll { scrollbar-color: #333 transparent; }
+.dark .tf-scroll::-webkit-scrollbar-thumb { background: #333; }
 .dark .tf-scroll::-webkit-scrollbar-track { background: transparent; }

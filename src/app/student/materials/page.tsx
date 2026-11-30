@@ -20,7 +20,7 @@ export default async function StudentMaterials() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <h1 className="text-[24px] font-extrabold tracking-tight">{t("Materiale")}</h1>
+      <h1 className="text-[22px] font-display font-bold tracking-tight">{t("Materiale")}</h1>
       <p className="mt-1 text-[13px] text-muted">{t("Fișele, prezentările și linkurile de la profesori, pe cursuri.")}</p>
       <div className="mt-6">
         {!lib.ready && <PendingMigration />}

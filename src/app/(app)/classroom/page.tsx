@@ -21,7 +21,7 @@ export default async function ClassroomPage() {
       <PageHeader title={t("Lecții online")} subtitle={t("Intră în lecție cu un singur clic.")} action={<Link href="/calendar?new=1&back=/classroom" className="tf-btn"><Plus className="h-4 w-4" /> {t("Lecție nouă")}</Link>} />
 
       {hero ? (
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-5 rounded-[26px] bg-primary p-6 text-white shadow-lift">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-5 rounded-card tf-grad p-6 shadow-lift">
           <div className="flex items-center gap-4">
             <span className="grid h-14 w-14 place-items-center rounded-full bg-white/20"><Video className="h-6 w-6" fill="currentColor" /></span>
             <div>
@@ -46,7 +46,7 @@ export default async function ClassroomPage() {
                 <div className="truncate font-extrabold text-ink">{s.title}</div>
                 <div className="truncate text-muted">{formatDate(s.startsAt, ws.timezone, t.locale)} · {s.start} - {s.end}{s.subtitle ? ` · ${s.subtitle}` : ""}</div>
               </div>
-              <Link href={`/classroom/${s.id}`} className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-tint px-3 py-2 text-[11px] font-bold text-primary-2 hover:bg-[#dfe4fb]"><Video className="h-3.5 w-3.5" /> {t("Intră")}</Link>
+              <Link href={`/classroom/${s.id}`} className="flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl bg-tint px-3 py-2 text-[11px] font-bold text-primary-2 hover:bg-[#f1d6e8]"><Video className="h-3.5 w-3.5" /> {t("Intră")}</Link>
               <Link href={`/calendar?lesson=${s.id}&back=/classroom`} aria-label={t("Editează · {name}", { name: s.title })} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-soft text-muted hover:text-primary"><Pencil className="h-3.5 w-3.5" /></Link>
             </Card>
           ))}

@@ -11,7 +11,7 @@ export { CourseTile, CreateCourseTile, DemoNotice, MigrationNotice, Panel } from
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-3">
-      <h2 className="text-[15px] font-extrabold tracking-tight text-ink">{children}</h2>
+      <h2 className="flex items-center gap-2.5 font-display text-[13px] font-bold uppercase tracking-wide text-ink"><span aria-hidden className="tf-rule" style={{ width: 16 }} />{children}</h2>
       {action}
     </div>
   );
@@ -21,8 +21,9 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[22px] font-extrabold tracking-tight text-ink">{title}</h1>
-        {subtitle && <p className="mt-1 text-[13px] text-muted">{subtitle}</p>}
+        <h1 className="tf-display text-[24px] text-ink sm:text-[30px]">{title}</h1>
+        <span aria-hidden className="tf-rule mt-3" />
+        {subtitle && <p className="mt-3 text-[13px] text-muted">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -49,7 +50,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
     : <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />;
 
   const inner = item.highlight ? (
-    <div className="flex items-center gap-4 rounded-[20px] bg-primary p-4 text-white shadow-lift">
+    <div className="tf-grad flex items-center gap-4 rounded-card p-4 shadow-lift">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/20">{icon}</span>
       <div className="min-w-0 text-[12px] leading-relaxed">
         <p className="text-white/90">{item.title}</p>
@@ -57,7 +58,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
       </div>
     </div>
   ) : (
-    <div className="flex items-center gap-4 rounded-[20px] bg-white p-4 shadow-card transition-shadow hover:shadow-md">
+    <div className="flex items-center gap-4 rounded-card border border-line/70 bg-white p-4 transition-colors hover:border-primary/40">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-tint text-primary-2">{icon}</span>
       <div className="min-w-0 text-[12px] leading-relaxed">
         <h4 className="truncate font-extrabold text-ink">{item.title}</h4>
@@ -74,7 +75,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
 
 export function EmptyNote({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-3 rounded-[20px] border border-dashed border-line bg-white/60 p-4 text-[12px] text-muted">
+    <div className="flex items-center gap-3 rounded-card border border-dashed border-line bg-white/60 p-4 text-[12px] text-muted">
       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#e7f7ef] text-[#1b8a5a]"><Sparkles className="h-4 w-4" /></span>
       {children}
     </div>
@@ -127,8 +128,8 @@ export function Tabs({ items, active }: { items: Array<{ key: string; label: str
   return (
     <div className="tf-scroll mb-5 flex gap-2 overflow-x-auto">
       {items.map(t => (
-        <Link key={t.key} href={t.href} className={`flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-[12px] font-bold ${t.key === active ? "bg-primary text-white" : "bg-white text-muted shadow-card hover:text-ink"}`}>
-          {t.label}{t.count != null && <span className={`rounded-full px-1.5 text-[10px] ${t.key === active ? "bg-white/20" : "bg-soft"}`}>{t.count}</span>}
+        <Link key={t.key} href={t.href} className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[11px] font-extrabold uppercase tracking-wide ${t.key === active ? "tf-chip-on" : "border border-line bg-white text-muted hover:text-ink"}`}>
+          {t.label}{t.count != null && <span className={`rounded-full px-1.5 text-[10px] ${t.key === active ? "bg-primary text-white" : "bg-soft"}`}>{t.count}</span>}
         </Link>
       ))}
     </div>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito } from "next/font/google";
+import { Manrope, Unbounded } from "next/font/google";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getLang, getT } from "@/lib/i18n/server";
 import { cookies, headers } from "next/headers";
@@ -8,7 +8,9 @@ import { ErrorReporter } from "@/components/ErrorReporter";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import "./globals.css";
 
-const nunito = Nunito({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], variable: "--font-nunito", display: "swap" });
+const body = Manrope({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], variable: "--font-body", display: "swap" });
+// Wide display face for the big uppercase headings.
+const head = Unbounded({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], weight: ["600", "700", "800"], variable: "--font-head", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -30,7 +32,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#1d1b4b"
+  themeColor: "#0a0a0a"
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -40,7 +42,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const raw = jar.get(THEME_COOKIE)?.value;
   const theme = isTheme(raw) ? raw : "light";
   return (
-    <html lang={lang} className={`${nunito.variable}${theme === "dark" ? " dark" : ""}`} suppressHydrationWarning>
+    <html lang={lang} className={`${body.variable} ${head.variable}${theme === "dark" ? " dark" : ""}`} suppressHydrationWarning>
       <head>{theme === "system" && <script nonce={nonce} dangerouslySetInnerHTML={{ __html: SYSTEM_THEME_SCRIPT }} />}</head>
       <body><I18nProvider lang={lang}>{children}</I18nProvider><ErrorReporter /><ServiceWorker /></body>
     </html>

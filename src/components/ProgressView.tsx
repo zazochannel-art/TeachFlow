@@ -15,7 +15,7 @@ function levelPct(p: Progress) {
 export function ProgressSummary({ p, t, href, compact = false }: { p: Progress; t: T; href?: string; compact?: boolean }) {
   const earned = p.badges.filter(b => b.earned).length;
   const body = (
-    <div className="tf-rise rounded-[22px] bg-gradient-to-br from-[#5269e8] to-[#1c1f6e] p-5 text-white shadow-lift">
+    <div className="tf-rise rounded-card tf-grad p-5 text-white shadow-lift">
       <div className="flex items-center gap-4">
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white/15 text-[22px] font-extrabold" aria-label={t("Nivelul {n}", { n: p.level })}>{p.level}</span>
         <div className="min-w-0 flex-1">

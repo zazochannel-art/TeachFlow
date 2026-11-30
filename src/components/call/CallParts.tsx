@@ -134,7 +134,7 @@ export function ChatBox({ lines, onSend, disabled, roomy }: { lines: ChatLine[];
         {lines.length === 0 && <p className="text-white/50">{t("Mesajele din chat nu se salvează: le văd doar cei din apel acum.")}</p>}
         {lines.map(l => (
           <p key={l.id} className={`break-words ${roomy ? `rounded-[12px] px-3 py-1.5 ${l.mine ? "ml-8 bg-primary/40" : "mr-8 bg-white/8"}` : ""}`}>
-            <span className={`font-extrabold ${l.mine ? "text-[#c3ccff]" : "text-white"}`}>{l.name}: </span>
+            <span className={`font-extrabold ${l.mine ? "text-[#ff9bd0]" : "text-white"}`}>{l.name}: </span>
             <span className="text-white/85">{l.text}</span>
           </p>
         ))}
@@ -177,7 +177,7 @@ export function Tile({ tile, big, className = "", onClick, pinned }: { tile: Til
       data-screen={tile.screen}
       data-status={tile.status ?? "connected"}
       title={onClick ? (pinned ? t("Anulează fixarea") : t("Arată mare")) : undefined}
-      className={`relative overflow-hidden rounded-[12px] bg-[#1c1f6e] ${tile.speaking ? "ring-2 ring-[#3ecf8e]" : ""} ${onClick ? "cursor-pointer" : ""} ${className}`}
+      className={`relative overflow-hidden rounded-[12px] bg-[#1c1c1c] ${tile.speaking ? "ring-2 ring-[#3ecf8e]" : ""} ${onClick ? "cursor-pointer" : ""} ${className}`}
     >
       <video
         ref={ref}

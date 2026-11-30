@@ -26,23 +26,23 @@ export async function GettingStarted({ steps }: { steps: Step[] }) {
   const pct = Math.round((done / steps.length) * 100);
 
   return (
-    <section aria-labelledby="getting-started" className="mb-7 rounded-[24px] bg-navy p-5 text-white md:p-6">
+    <section aria-labelledby="getting-started" className="mb-7 rounded-card bg-navy p-5 text-white md:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="getting-started" className="text-[16px] font-extrabold tracking-tight">{t("Primii pași în TeachFlow")}</h2>
+          <h2 id="getting-started" className="tf-display text-[18px]">{t("Primii pași în TeachFlow")}</h2>
           <p className="mt-1 text-[12px] text-white/70">{t("{done} din {total} pași gata. Următorul: {next}.", { done, total: steps.length, next: t(next.title).toLowerCase() })}</p>
         </div>
-        <Link href={next.href} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-[12px] font-bold hover:bg-primary-2">
+        <Link href={next.href} className="inline-flex items-center gap-1.5 rounded-full tf-grad px-4 py-2 text-[12px] font-extrabold uppercase tracking-wide hover:brightness-110">
           {t("Continuă")} <ChevronRight className="h-3.5 w-3.5" />
         </Link>
       </div>
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("Progres")}>
-        <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+        <div className="tf-grad h-full rounded-full" style={{ width: `${pct}%` }} />
       </div>
       <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {steps.map((s, i) => (
           <li key={s.id}>
-            <Link href={s.href} className={`flex h-full items-start gap-3 rounded-[16px] p-3 transition-colors ${s.done ? "bg-white/5 text-white/60" : s.id === next.id ? "bg-white/15 hover:bg-white/20" : "bg-white/5 hover:bg-white/10"}`}>
+            <Link href={s.href} className={`flex h-full items-start gap-3 rounded-2xl p-3 transition-colors ${s.done ? "bg-white/5 text-white/60" : s.id === next.id ? "bg-white/15 hover:bg-white/20" : "bg-white/5 hover:bg-white/10"}`}>
               <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-extrabold ${s.done ? "bg-[#3fbf7f] text-white" : "bg-white/15"}`}>
                 {s.done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : i + 1}
               </span>

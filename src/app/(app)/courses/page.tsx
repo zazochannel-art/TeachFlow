@@ -82,8 +82,8 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
                         <h3 className="truncate text-[14px] font-extrabold text-ink">{course.title}</h3>
                         <div className="flex shrink-0 items-center gap-2">
                           {!course.is_active && <Pill tone="gray">{t("Inactiv")}</Pill>}
-                          <Link href={`/calendar?new=1&course=${course.id}`} aria-label={t("Programează o lecție")} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#dfe4fb]"><CalendarPlus className="h-3.5 w-3.5" /></Link>
-                          <Link href={`/courses?edit=${course.id}`} aria-label={t("Editează · {name}", { name: course.title })} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#dfe4fb]"><Pencil className="h-3.5 w-3.5" /></Link>
+                          <Link href={`/calendar?new=1&course=${course.id}`} aria-label={t("Programează o lecție")} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#f1d6e8]"><CalendarPlus className="h-3.5 w-3.5" /></Link>
+                          <Link href={`/courses?edit=${course.id}`} aria-label={t("Editează · {name}", { name: course.title })} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#f1d6e8]"><Pencil className="h-3.5 w-3.5" /></Link>
                         </div>
                       </div>
                       <p className="mt-0.5 text-[11px] text-muted">

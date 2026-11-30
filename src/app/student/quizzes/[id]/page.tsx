@@ -76,7 +76,7 @@ export default async function StudentQuiz({ params }: { params: Promise<{ id: st
   return (
     <div className="mx-auto max-w-3xl">
       {back}
-      <h1 className="text-[24px] font-extrabold tracking-tight">{quiz.title}</h1>
+      <h1 className="text-[22px] font-display font-bold tracking-tight">{quiz.title}</h1>
       {quiz.description && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-soft p-3 text-[13px] text-ink">{quiz.description}</p>}
 
       {done && (
