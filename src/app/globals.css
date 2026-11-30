@@ -163,3 +163,42 @@
 .dark .tf-scroll { scrollbar-color: #55565e transparent; }
 .dark .tf-scroll::-webkit-scrollbar-thumb { background: #55565e; }
 .dark .tf-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Motion (all switched off for prefers-reduced-motion, see the end) ---------- */
+/* Page entrance on navigation. "backwards" fill so no transform stays on the wrapper (fixed children keep working). */
+@keyframes tf-page { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.tf-page { animation: tf-page .38s cubic-bezier(.2,.7,.2,1) backwards; }
+/* Children appear one after another. */
+.tf-stagger > * { animation: tf-rise .42s cubic-bezier(.2,.7,.2,1) backwards; }
+.tf-stagger > :nth-child(2) { animation-delay: .05s; }
+.tf-stagger > :nth-child(3) { animation-delay: .1s; }
+.tf-stagger > :nth-child(4) { animation-delay: .15s; }
+.tf-stagger > :nth-child(5) { animation-delay: .2s; }
+.tf-stagger > :nth-child(6) { animation-delay: .25s; }
+.tf-stagger > :nth-child(n+7) { animation-delay: .3s; }
+/* Cards that lift a little on hover. */
+.tf-lift { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.tf-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+/* Buttons: press feedback and a gradient that drifts on hover. */
+.tf-btn { background-size: 160% 100%; background-position: 0 0; transition: filter .15s, box-shadow .2s, transform .12s, background-position .5s ease; }
+.tf-btn:hover { background-position: 100% 0; }
+.tf-btn:active:not(:disabled), .tf-btn-ghost:active { transform: scale(.97); }
+.tf-btn-ghost { transition: border-color .15s, background .15s, transform .12s; }
+/* Next-lesson ticket: slowly moving gradient, a floating glow and a light sweep on hover. */
+@keyframes tf-grad-flow { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+.tf-grad-flow { background-size: 180% 180%; animation: tf-rise .35s ease-out both, tf-grad-flow 9s ease-in-out infinite alternate; }
+@keyframes tf-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-18px, 14px); } }
+.tf-float { animation: tf-float 7s ease-in-out infinite; }
+.tf-sheen { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.18) 50%, transparent 65%); transform: translateX(-100%); transition: transform .9s ease; }
+.group:hover > .tf-sheen, :hover > .tf-sheen { transform: translateX(100%); }
+/* Simple fade (menu labels, overlays) and the mobile "Mai mult" sheet. */
+@keyframes tf-fade { from { opacity: 0; } to { opacity: 1; } }
+.tf-fade { animation: tf-fade .25s ease-out backwards; }
+@keyframes tf-sheet { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+.tf-sheet { animation: tf-sheet .28s cubic-bezier(.2,.7,.2,1) backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-page, .tf-stagger > *, .tf-grad-flow, .tf-float, .tf-fade, .tf-sheet, .tf-rise { animation: none !important; }
+  .tf-lift:hover, .tf-btn:active, .tf-btn-ghost:active { transform: none; }
+  .tf-sheen { display: none; }
+}

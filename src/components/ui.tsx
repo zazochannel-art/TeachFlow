@@ -58,7 +58,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
       </div>
     </div>
   ) : (
-    <div className="flex items-center gap-4 rounded-card border border-line/70 bg-white p-4 transition-colors hover:border-primary/40">
+    <div className="flex items-center gap-4 rounded-card border border-line/70 bg-white p-4 tf-lift hover:border-primary/40">
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-tint text-primary-2">{icon}</span>
       <div className="min-w-0 text-[12px] leading-relaxed">
         <h4 className="truncate font-extrabold text-ink">{item.title}</h4>
