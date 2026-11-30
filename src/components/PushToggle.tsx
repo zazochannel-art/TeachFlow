@@ -5,6 +5,7 @@ import { Bell, BellOff, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { sendTestPush } from "@/lib/actions/push";
 import { useT } from "@/lib/i18n/client";
+import { installPlatform, isStandalone, registerServiceWorker } from "@/lib/pwa";
 
 type State = "loading" | "unsupported" | "ios-install" | "denied" | "off" | "on";
 
@@ -29,8 +30,8 @@ export function PushToggle({ publicKey }: { publicKey: string | null }) {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+      const ios = installPlatform(navigator.userAgent, navigator.maxTouchPoints) === "ios";
+      const standalone = isStandalone();
       if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
         if (alive) setState(ios && !standalone ? "ios-install" : "unsupported");
         return;
@@ -50,8 +51,8 @@ export function PushToggle({ publicKey }: { publicKey: string | null }) {
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") { setState(permission === "denied" ? "denied" : "off"); return; }
-      const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-      await navigator.serviceWorker.ready;
+      await registerServiceWorker();
+      const reg = await navigator.serviceWorker.ready;
       const sub = (await reg.pushManager.getSubscription()) ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) });
       const supabase = createClient();
       if (!supabase) throw new Error("demo");

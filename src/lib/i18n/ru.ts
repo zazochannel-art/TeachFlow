@@ -1531,6 +1531,9 @@ export const ru: Record<string, string> = {
   "TeachFlow este un site: îl poți pune pe ecranul telefonului sau al calculatorului și se deschide ca o aplicație, pe tot ecranul.": "TeachFlow — это сайт: его можно добавить на экран телефона или компьютера, и он будет открываться как приложение, на весь экран.",
   "TeachFlow este deja pe acest dispozitiv.": "TeachFlow уже добавлен на это устройство.",
   "Adaugă TeachFlow pe ecran": "Добавить TeachFlow на экран",
-  "Pe iPhone: deschide TeachFlow în Safari, apasă „Partajează”, apoi „Adaugă pe ecranul principal”.": "На iPhone: откройте TeachFlow в Safari, нажмите «Поделиться», затем «На экран „Домой“».",
-  "În Chrome sau Edge: deschide meniul browserului și alege „Instalează aplicația” sau „Adaugă pe ecranul principal”.": "В Chrome или Edge: откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран»."
+  "Pe iPhone sau iPad: deschide TeachFlow în Safari, apasă „Partajează”, apoi „Adaugă pe ecranul principal”.": "На iPhone или iPad: откройте TeachFlow в Safari, нажмите «Поделиться», затем «На экран „Домой“».",
+  "În Chrome sau Edge: deschide meniul browserului și alege „Instalează aplicația” sau „Adaugă pe ecranul principal”.": "В Chrome или Edge: откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран».",
+  "Pe Mac, în Safari: meniul „Fișier” → „Adaugă în Dock”.": "На Mac, в Safari: меню «Файл» → «Добавить в Dock».",
+  "Firefox pe calculator nu poate pune site-urile pe ecran. Deschide TeachFlow în Chrome sau Edge și instalează-l de acolo; pe Android, în Firefox alege „Adaugă pe ecranul principal”.": "Firefox на компьютере не умеет добавлять сайты на экран. Откройте TeachFlow в Chrome или Edge и установите оттуда; на Android в Firefox выберите «Добавить на главный экран».",
+  "Confirmă că nu ești robot și trimite din nou.": "Подтвердите, что вы не робот, и отправьте ещё раз."
 };

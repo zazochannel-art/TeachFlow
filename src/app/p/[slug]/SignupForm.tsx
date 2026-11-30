@@ -5,9 +5,10 @@ import { CheckCircle2 } from "lucide-react";
 import { publicSignup } from "@/lib/actions/public-page";
 import type { FormState } from "@/lib/actions/common";
 import { useT } from "@/lib/i18n/client";
+import { Turnstile } from "@/components/Turnstile";
 
 /** Sign-up form of the public teacher page. */
-export function SignupForm({ slug, courses, defaultCourse }: { slug: string; courses: Array<{ id: string; title: string }>; defaultCourse?: string }) {
+export function SignupForm({ slug, courses, defaultCourse, turnstileKey }: { slug: string; courses: Array<{ id: string; title: string }>; defaultCourse?: string; turnstileKey?: string | null }) {
   const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(publicSignup, {});
   const [forChild, setForChild] = useState(false);
@@ -64,6 +65,7 @@ export function SignupForm({ slug, courses, defaultCourse }: { slug: string; cou
         <label className="tf-label" htmlFor="su-msg">{t("Mesaj (opțional)")}</label>
         <textarea id="su-msg" name="message" rows={3} maxLength={1000} placeholder={t("ex. nivelul actual, obiectivul, orele potrivite")} className="tf-input" />
       </div>
+      {turnstileKey && <Turnstile siteKey={turnstileKey} lang={t.lang} resetKey={state} />}
       {state.error && <p role="alert" className="text-[12px] font-semibold text-[#c03a3a]">{t(state.error)}</p>}
       <button className="tf-btn w-full justify-center" disabled={pending}>{pending ? t("Se trimite…") : t("Trimite cererea")}</button>
       <p className="text-center text-[10px] text-muted">{t("Datele tale ajung doar la acest profesor.")}</p>
