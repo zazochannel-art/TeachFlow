@@ -15,6 +15,13 @@ function trackErrors(page: Page) {
   return errors;
 }
 
+// The first-visit tour (components/shell/Welcome.tsx) opens over the demo workspace and would
+// block clicks, so tests start as a returning visitor. One test below checks the tour itself.
+test.beforeEach(async ({ context }, info) => {
+  if (info.title.includes("welcome tour")) return;
+  await context.addInitScript(() => { try { localStorage.setItem("tf-welcome-done", "1"); } catch { /* ignore */ } });
+});
+
 test.describe("public pages", () => {
   test("login links to the terms and the privacy policy", async ({ page }) => {
     const errors = trackErrors(page);
@@ -59,6 +66,14 @@ test.describe("public pages", () => {
 });
 
 test.describe("teacher workspace (demo)", () => {
+  test("welcome tour opens on the first visit and closes", async ({ page }) => {
+    await page.goto("/dashboard");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: /închide/i }).click();
+    await expect(dialog).toBeHidden();
+  });
+
   for (const path of ["/dashboard", "/calendar", "/students", "/courses", "/homework", "/messages", "/payments", "/classroom", "/settings", "/quizzes", "/billing", "/library"]) {
     test(`${path} renders`, async ({ page }) => {
       const errors = trackErrors(page);
