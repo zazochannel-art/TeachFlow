@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import {
   BookOpen, CalendarDays, ClipboardList, Globe, GraduationCap, LayoutGrid, Library, Sparkles,
-  Menu, MessageCircle, Settings, X, ShieldCheck, Users, Video, Wallet
+  Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Settings, X, ShieldCheck, Users, Video, Wallet
 } from "lucide-react";
 
 export const navItems = [
@@ -24,41 +24,75 @@ export const navItems = [
   { label: "Setări", href: "/settings", icon: Settings }
 ] as const;
 
-/** Narrow black rail with icon + label items; the active page gets the coral→magenta gradient. */
-export function Sidebar({ badges = {}, admin = false }: { badges?: Record<string, number>; admin?: boolean }) {
+/** Desktop menu groups (by href); anything not listed falls into the last group. */
+const GROUPS: Array<{ title: string; hrefs: string[] }> = [
+  { title: "Predare", hrefs: ["/dashboard", "/students", "/courses", "/calendar", "/classroom", "/homework", "/quizzes", "/library"] },
+  { title: "Comunicare", hrefs: ["/messages", "/payments", "/public-page"] },
+  { title: "Cont", hrefs: ["/settings", "/admin"] }
+];
+
+export const NAV_COOKIE = "tf-nav";
+
+/**
+ * Black desktop menu: wide by default (icon + label on one row, grouped), or collapsed to icons.
+ * The choice is kept in the tf-nav cookie so the server renders the right width (no jump).
+ */
+export function Sidebar({ badges = {}, admin = false, collapsed: initial = false }: { badges?: Record<string, number>; admin?: boolean; collapsed?: boolean }) {
   const pathname = usePathname();
   const t = useT();
+  const [collapsed, setCollapsed] = useState(initial);
   const items = admin ? [...navItems, { label: "Admin", href: "/admin", icon: ShieldCheck } as const] : navItems;
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const toggle = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    document.cookie = `${NAV_COOKIE}=${next ? "mini" : "wide"}; path=/; max-age=31536000; samesite=lax`;
+  };
+  const groups = GROUPS.map(g => ({ title: g.title, items: items.filter(i => g.hrefs.includes(i.href)) })).filter(g => g.items.length);
 
   return (
     <>
-      {/* Desktop / tablet rail */}
-      <aside className="sticky top-0 hidden h-dvh w-[92px] shrink-0 flex-col items-center overflow-y-auto [scrollbar-width:none] border-r border-white/10 bg-navy py-6 text-white md:flex">
-        <Link href="/dashboard" aria-label="TeachFlow" className="mb-7 flex flex-col items-center gap-1">
-          <span className="tf-grad grid h-11 w-11 place-items-center rounded-full"><GraduationCap className="h-6 w-6" strokeWidth={2} /></span>
-          <span className="font-display text-[9px] font-extrabold uppercase italic tracking-wider">TeachFlow</span>
-        </Link>
-        <nav className="flex w-full flex-1 flex-col items-center gap-1 px-2">
-          {items.map(({ label, href, icon: Icon }) => {
-            const active = isActive(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`flex w-full flex-col items-center justify-center gap-1.5 rounded-xl py-2.5 transition-colors ${
-                  active ? "tf-grad shadow-lift" : "text-white/60 hover:bg-white/5 hover:text-white"
-                }`}
-              >
-                <span className="relative">
-                  <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
-                  {badges[href] > 0 && <span className="absolute -right-2.5 -top-2 grid h-4 min-w-4 place-items-center tf-solid-white rounded-full px-1 text-[9px] font-extrabold ring-2 ring-navy">{badges[href]}</span>}
-                </span>
-                <span className="px-1 text-center text-[10px] font-bold leading-tight tracking-tight">{t(label)}</span>
-              </Link>
-            );
-          })}
+      {/* Desktop / tablet menu */}
+      <aside className={`sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto [scrollbar-width:none] border-r border-white/10 bg-navy py-6 text-white transition-[width] duration-200 md:flex ${collapsed ? "w-[84px] px-3" : "w-[244px] px-4"}`}>
+        <div className={`mb-7 flex items-center ${collapsed ? "flex-col gap-3" : "justify-between gap-2 pl-1"}`}>
+          <Link href="/dashboard" aria-label="TeachFlow" className="flex min-w-0 items-center gap-2.5">
+            <span className="tf-grad grid h-10 w-10 shrink-0 place-items-center rounded-full"><GraduationCap className="h-5 w-5" strokeWidth={2} /></span>
+            {!collapsed && <span className="truncate font-display text-[13px] font-extrabold uppercase italic tracking-tight">TeachFlow</span>}
+          </Link>
+          <button type="button" onClick={toggle} aria-label={collapsed ? t("Extinde meniul") : t("Restrânge meniul")} title={collapsed ? t("Extinde meniul") : t("Restrânge meniul")}
+            className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-white/55 ring-1 ring-white/15 hover:bg-white/10 hover:text-white">
+            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+          </button>
+        </div>
+        <nav className="flex flex-1 flex-col gap-5">
+          {groups.map(g => (
+            <div key={g.title} className="flex flex-col gap-1">
+              {collapsed
+                ? <span aria-hidden className="mx-auto mb-1 h-px w-6 bg-white/15" />
+                : <p className="mb-1 px-3 text-[10px] font-extrabold uppercase tracking-[.14em] text-white/35">{t(g.title)}</p>}
+              {g.items.map(({ label, href, icon: Icon }) => {
+                const active = isActive(href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    title={collapsed ? t(label) : undefined}
+                    className={`relative flex items-center rounded-full transition-colors ${collapsed ? "h-11 justify-center" : "h-10 gap-3 px-3"} ${
+                      active ? "tf-grad shadow-lift" : "text-white/65 hover:bg-white/[0.07] hover:text-white"
+                    }`}
+                  >
+                    <span className="relative">
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
+                      {collapsed && badges[href] > 0 && <span className="absolute -right-2.5 -top-2 grid h-4 min-w-4 place-items-center tf-solid-white rounded-full px-1 text-[9px] font-extrabold ring-2 ring-navy">{badges[href]}</span>}
+                    </span>
+                    {!collapsed && <span className="min-w-0 flex-1 truncate text-[12px] font-extrabold uppercase tracking-wide">{t(label)}</span>}
+                    {!collapsed && badges[href] > 0 && <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[10px] font-extrabold ${active ? "tf-solid-white" : "tf-grad"}`}>{badges[href]}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
       </aside>
 
