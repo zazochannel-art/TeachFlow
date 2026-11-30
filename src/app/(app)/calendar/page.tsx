@@ -91,7 +91,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       )}
 
       <div className="hidden lg:block">
-        <WeekGrid days={week} nowMin={nowMin} selectedId={selected?.id} t={t} />
+        <WeekGrid days={week} nowMin={nowMin} selectedId={selected?.id} t={t} tz={ws.timezone} />
       </div>
 
       {/* Phones and tablets: one card per day. */}

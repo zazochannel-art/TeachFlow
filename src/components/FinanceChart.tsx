@@ -53,20 +53,20 @@ export function FinanceChart({ ws, now, t }: { ws: Workspace; now: Date; t: T })
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[14px] font-extrabold text-ink">{t("Încasări pe ultimele 6 luni")}</h2>
           <div className="flex items-center gap-3 text-[11px] font-bold text-muted">
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-primary" />{t("Încasat")}</span>
+            <span className="flex items-center gap-1.5"><span className="tf-bar h-2.5 w-2.5 rounded-sm" />{t("Încasat")}</span>
             <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-primary/30" />{t("De încasat")}</span>
           </div>
         </div>
         <div className="flex h-[180px] items-end gap-2 sm:gap-4" role="img" aria-label={t("Încasări pe ultimele 6 luni")}>
-          {months.map(mo => {
+          {months.map((mo, i) => {
             const a = paid.get(mo.key) ?? 0, b = pending.get(mo.key) ?? 0;
             return (
               <div key={mo.key} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
                 <span className={`text-[10px] font-extrabold ${a ? "text-ink" : "text-transparent"}`}>{a ? money(a).replace(/\s?[A-Z]{3}$/, "") : "0"}</span>
-                <div className="flex w-full max-w-[46px] flex-col justify-end overflow-hidden rounded-t-[10px] rounded-b-[4px]" style={{ height: `${((a + b) / max) * 130}px`, minHeight: a + b ? 6 : 2 }}
+                <div className="tf-grow-y flex w-full max-w-[46px] flex-col justify-end overflow-hidden rounded-t-[10px] rounded-b-[4px] transition-transform group-hover:scale-x-110" style={{ height: `${((a + b) / max) * 130}px`, minHeight: a + b ? 6 : 2, animationDelay: `${i * 0.07}s` }}
                   title={`${mo.label}: ${money(a)}${b ? ` · ${t("De încasat")}: ${money(b)}` : ""}`}>
                   {b > 0 && <div className="w-full bg-primary/30" style={{ height: `${(b / (a + b)) * 100}%` }} />}
-                  <div className={`w-full ${mo.key === thisKey ? "bg-primary" : "bg-primary/75"} ${a + b === 0 ? "bg-line" : ""}`} style={{ height: a + b ? `${(a / (a + b)) * 100}%` : "100%" }} />
+                  <div className={`w-full ${a + b === 0 ? "bg-line" : mo.key === thisKey ? "tf-bar" : "tf-bar opacity-75"}`} style={{ height: a + b ? `${(a / (a + b)) * 100}%` : "100%" }} />
                 </div>
                 <span className={`text-[11px] font-bold capitalize ${mo.key === thisKey ? "text-primary" : "text-muted"}`}>{mo.label}</span>
               </div>
@@ -81,7 +81,7 @@ export function FinanceChart({ ws, now, t }: { ws: Workspace; now: Date; t: T })
         <p className="mb-4 text-[11px] text-muted">{t("Încasat în ultimele 6 luni: {sum}", { sum: money(total) })}</p>
         {total > 0 ? (
           <>
-            <div className="mb-4 flex h-3 overflow-hidden rounded-full bg-soft">
+            <div className="tf-grow-x mb-4 flex h-3 overflow-hidden rounded-full bg-soft">
               {split.map(s => <div key={s.id} className="tf-c-dot h-full" style={{ ...colorVar(s.color), width: `${(s.amount / total) * 100}%` }} title={`${s.title}: ${money(s.amount)}`} />)}
             </div>
             <ul className="space-y-2.5">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CalendarDays, Users, Video } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { Backdrop } from "@/components/fx/Backdrop";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { getT } from "@/lib/i18n/server";
 import { LegalLinks } from "@/components/LegalPage";
@@ -11,8 +12,9 @@ export async function AuthShell({ children }: { children: ReactNode }) {
   const t = await getT();
   const tape = `TEACHFLOW • ${t("Predă mai simplu").toUpperCase()} • `;
   return (
-    <main className="flex min-h-screen items-center justify-center bg-canvas p-4 md:p-8">
-      <div className="flex w-full max-w-[960px] overflow-hidden rounded-card border border-line bg-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.25)]">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-canvas p-4 md:p-8">
+      <Backdrop />
+      <div className="relative flex w-full max-w-[960px] overflow-hidden rounded-card border border-line bg-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.25)]">
         <aside className="relative hidden w-[380px] shrink-0 flex-col justify-between overflow-hidden border-r border-line bg-tint p-9 text-ink md:flex">
           <Link href="/" aria-label="TeachFlow" className="relative z-10 mb-8 block w-fit">
             <Logo variant="full" height={120} priority />

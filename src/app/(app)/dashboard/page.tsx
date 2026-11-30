@@ -37,6 +37,7 @@ function greeting(now: Date, tz: string, t: T, name: string) {
   return first ? `${hello}, ${first}` : hello;
 }
 import { getT } from "@/lib/i18n/server";
+import { WeekPulse } from "@/components/WeekPulse";
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   const [ws, t] = await Promise.all([loadWorkspace(), getT()]);
@@ -57,7 +58,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <div className="grid flex-1 content-start gap-7 xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-rows-[auto_1fr] xl:gap-x-8">
       <section className="min-w-0 xl:col-start-1 xl:row-start-1">
         {ws.mode === "live" && <GettingStarted steps={gettingStartedSteps(ws)} />}
-        <NextLessonHero lesson={hero} greeting={hello} />
+        <WeekPulse ws={ws} now={now} t={t} greeting={hello} />
+        <NextLessonHero lesson={hero} greeting="" />
         <SectionTitle action={cards.length > 4 ? <Link href="/courses" className="text-[11px] font-bold text-primary">{t("Vezi toate")}</Link> : undefined}>
           {t("Cursurile și grupele tale")}
         </SectionTitle>

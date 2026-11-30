@@ -112,7 +112,7 @@
 
 /* ---------- Course colours: an element sets --c (lib/colors.ts colorVar) ---------- */
 .tf-c-bg { background-color: var(--c); color: #fff; }
-.tf-c-soft { background-color: color-mix(in srgb, var(--c) 12%, var(--color-panel)); }
+.tf-c-soft { background-color: color-mix(in srgb, var(--c) 12%, var(--color-panel)); background-image: linear-gradient(135deg, color-mix(in srgb, var(--c) 20%, var(--color-panel)), color-mix(in srgb, var(--c) 6%, var(--color-panel))); }
 .tf-c-ink { color: color-mix(in srgb, var(--c) 78%, var(--color-ink)); }
 .tf-c-dot { background-color: var(--c); }
 .tf-c-edge { box-shadow: inset 4px 0 0 var(--c); }
@@ -201,4 +201,49 @@
   .tf-page, .tf-stagger > *, .tf-grad-flow, .tf-float, .tf-fade, .tf-sheet, .tf-rise { animation: none !important; }
   .tf-lift:hover, .tf-btn:active, .tf-btn-ghost:active { transform: none; }
   .tf-sheen { display: none; }
+}
+
+/* ---------- Visual extras (30 Nov): shimmer, confetti, blobs, chart growth, rings ---------- */
+/* Loading placeholders: a light band sweeps across instead of a pulse. */
+@keyframes tf-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.tf-shimmer {
+  background-color: var(--color-soft);
+  background-image: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--color-panel) 75%, transparent) 50%, transparent 80%);
+  background-size: 200% 100%; background-repeat: no-repeat; animation: tf-shimmer 1.4s ease-in-out infinite;
+}
+/* Confetti pieces (components/fx/Confetti). */
+@keyframes tf-confetti { 0% { transform: translate3d(0, -10vh, 0) rotate(0); opacity: 1; } 100% { transform: translate3d(var(--drift, 0), 105vh, 0) rotate(720deg); opacity: .9; } }
+.tf-confetti { position: absolute; top: 0; animation: tf-confetti 2.6s cubic-bezier(.25,.6,.4,1) both; }
+/* Earned badges pop in and catch a light glint now and then. */
+@keyframes tf-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes tf-glint { 0%, 80% { transform: translateX(-120%) rotate(20deg); } 100% { transform: translateX(220%) rotate(20deg); } }
+.tf-badge { position: relative; overflow: hidden; animation: tf-pop .55s cubic-bezier(.2,.8,.3,1.2) backwards; }
+.tf-badge::after { content: ""; position: absolute; inset: -20% auto -20% 0; width: 35%; background: rgba(255,255,255,.55); filter: blur(2px); animation: tf-glint 4.5s ease-in-out 1s infinite; }
+/* Abstract background blobs. */
+@keyframes tf-blob { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(30px, -20px) scale(1.06); } 66% { transform: translate(-20px, 25px) scale(.96); } }
+.tf-blob { animation: tf-blob 18s ease-in-out infinite; }
+.tf-blob-2 { animation-duration: 22s; animation-delay: -6s; }
+.tf-blob-3 { animation-duration: 26s; animation-delay: -12s; }
+/* Chart bars grow from the bottom; course split grows from the left. */
+@keyframes tf-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes tf-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tf-grow-y { transform-origin: bottom; animation: tf-grow-y .7s cubic-bezier(.2,.8,.2,1) backwards; }
+.tf-grow-x { transform-origin: left; animation: tf-grow-x .8s cubic-bezier(.2,.8,.2,1) backwards; }
+.tf-bar { background-image: linear-gradient(180deg, var(--color-magenta), var(--color-coral)); }
+/* Progress ring fills on load. */
+@keyframes tf-ring { from { stroke-dashoffset: 126; } }
+.tf-ring { animation: tf-ring 1s cubic-bezier(.2,.8,.2,1) .2s backwards; }
+/* Small motions for icons. */
+@keyframes tf-sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+.tf-sway { animation: tf-sway 5s ease-in-out infinite; }
+@keyframes tf-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+.tf-ping { animation: tf-ping 1.6s cubic-bezier(0,0,.2,1) infinite; }
+@keyframes tf-twinkle { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: .8; transform: scale(1.1); } }
+.tf-twinkle { animation: tf-twinkle 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+/* Course-coloured ring around an avatar (Avatar ring prop). */
+.tf-avatar-ring { box-shadow: 0 0 0 2px var(--color-panel), 0 0 0 4px var(--c); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-shimmer, .tf-badge, .tf-badge::after, .tf-blob, .tf-grow-y, .tf-grow-x, .tf-ring, .tf-sway, .tf-ping, .tf-twinkle { animation: none !important; }
+  .tf-badge::after { display: none; }
 }

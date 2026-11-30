@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type React from "react";
 import type { ReactNode } from "react";
 import { BookOpen, ClipboardCheck, ClipboardList, Sparkles, UserRound, Video, Wallet, type LucideIcon } from "lucide-react";
 import type { FeedItem } from "@/lib/data/derive";
@@ -30,8 +31,10 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
-export function Avatar({ name, src, size = 32, className = "" }: { name: string; src?: string | null; size?: number; className?: string }) {
-  const style = { width: size, height: size, fontSize: Math.max(9, Math.round(size * 0.34)) };
+/** Round photo or initials. `ring` adds a ring in that colour (e.g. the student's course colour). */
+export function Avatar({ name, src, size = 32, className = "", ring }: { name: string; src?: string | null; size?: number; className?: string; ring?: string | null }) {
+  const style = { width: size, height: size, fontSize: Math.max(9, Math.round(size * 0.34)), ...(ring ? { "--c": ring } : {}) } as React.CSSProperties;
+  if (ring) className = `tf-avatar-ring ${className}`;
   if (src) {
     return <span role="img" aria-label={name} className={`inline-block shrink-0 rounded-full bg-tint bg-cover bg-center ${className}`} style={{ ...style, backgroundImage: `url(${JSON.stringify(src)})` }} />;
   }
@@ -89,14 +92,14 @@ export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIc
       <div aria-hidden className="relative mb-5 h-[112px] w-[150px]">
         <svg viewBox="0 0 150 112" className="absolute inset-0 h-full w-full">
           <path d="M22 62c-6-26 14-50 44-54 26-4 52 4 64 26 12 22 2 50-22 62-26 12-62 10-76-6-5-6-8-14-10-28z" fill="var(--color-tint)" />
-          <circle cx="18" cy="24" r="4" fill="var(--color-primary)" opacity=".35" />
+          <circle className="tf-twinkle" cx="18" cy="24" r="4" fill="var(--color-primary)" opacity=".35" />
           <circle cx="134" cy="18" r="3" fill="var(--color-primary)" opacity=".5" />
           <circle cx="138" cy="92" r="5" fill="var(--color-primary)" opacity=".2" />
-          <path d="M120 40l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="var(--color-primary)" opacity=".55" />
-          <path d="M28 88l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" fill="var(--color-primary)" opacity=".4" />
+          <path className="tf-twinkle" style={{ animationDelay: "-1s" }} d="M120 40l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="var(--color-primary)" opacity=".55" />
+          <path className="tf-twinkle" style={{ animationDelay: "-1.8s" }} d="M28 88l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z" fill="var(--color-primary)" opacity=".4" />
         </svg>
         <span className="absolute left-[38px] top-[30px] h-[58px] w-[74px] -rotate-6 rounded-2xl bg-white/70 shadow-card" />
-        <span className="absolute left-[42px] top-[22px] grid h-[62px] w-[70px] rotate-3 place-items-center rounded-2xl bg-white text-primary shadow-card">
+        <span className="tf-float absolute left-[42px] top-[22px] grid h-[62px] w-[70px] rotate-3 place-items-center rounded-2xl bg-white text-primary shadow-card">
           <Icon className="h-7 w-7" strokeWidth={2.1} />
         </span>
       </div>

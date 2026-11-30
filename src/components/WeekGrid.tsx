@@ -3,6 +3,7 @@ import { AlertCircle, Check, Plus, Video, X } from "lucide-react";
 import type { Slot } from "@/lib/data/derive";
 import { colorVar } from "@/lib/colors";
 import type { T } from "@/lib/i18n/core";
+import { NowLine } from "@/components/fx/NowLine";
 
 export interface WeekDay {
   key: string;
@@ -39,7 +40,7 @@ function lanes(slots: WeekDay["slots"]) {
 }
 
 /** Desktop week view: one column per day, lessons as coloured blocks on an hour grid. */
-export function WeekGrid({ days, nowMin, selectedId, t }: { days: WeekDay[]; nowMin: number | null; selectedId?: string; t: T }) {
+export function WeekGrid({ days, nowMin, selectedId, t, tz }: { days: WeekDay[]; nowMin: number | null; selectedId?: string; t: T; tz: string }) {
   const all = days.flatMap(d => d.slots);
   const from = Math.max(0, Math.min(8, ...all.map(s => Math.floor(s.startMin / 60))));
   const to = Math.min(24, Math.max(20, ...all.map(s => Math.ceil(s.endMin / 60))));
@@ -79,11 +80,7 @@ export function WeekGrid({ days, nowMin, selectedId, t }: { days: WeekDay[]; now
                     <Plus className="h-3.5 w-3.5 text-primary opacity-0 group-hover/cell:opacity-100" />
                   </Link>
                 ))}
-                {d.isToday && nowMin != null && nowMin >= from * 60 && nowMin <= to * 60 && (
-                  <div className="pointer-events-none absolute inset-x-0 z-20" style={{ top: y(nowMin) }}>
-                    <div className="relative h-0.5 bg-[#e5484d]"><span className="absolute -left-1 -top-[3px] h-2 w-2 rounded-full bg-[#e5484d]" /></div>
-                  </div>
-                )}
+                {d.isToday && nowMin != null && <NowLine start={nowMin} tz={tz} from={from} to={to} hour={HOUR} />}
                 {d.slots.map(s => {
                   const { lane, of } = place.get(s.id) ?? { lane: 0, of: 1 };
                   const top = y(s.startMin);
@@ -96,7 +93,7 @@ export function WeekGrid({ days, nowMin, selectedId, t }: { days: WeekDay[]; now
                     <Link key={s.id} href={`/calendar?date=${d.key}&lesson=${s.id}`} title={`${s.start} - ${s.end} · ${s.title}${s.subtitle ? ` · ${s.subtitle}` : ""}`}
                       style={{ ...colorVar(s.color), top: top + 1, height: h, left: `calc(${(lane / of) * 100}% + 3px)`, width: `calc(${100 / of}% - 6px)` }}
                       className={`absolute z-10 overflow-hidden rounded-xl px-2 py-1.5 text-[11px] leading-tight transition-shadow hover:z-30 hover:shadow-md
-                        ${active ? "tf-c-tile shadow-lift" : "tf-c-soft tf-c-edge text-ink"}
+                        ${active ? "tf-c-tile tf-grad-flow shadow-lift" : "tf-c-soft tf-c-edge text-ink"}
                         ${cancelled ? "opacity-50" : s.state === "past" ? "opacity-75" : ""}
                         ${selectedId === s.id ? "ring-2 ring-ink" : ""}`}>
                       <div className={`flex items-center gap-1 font-bold ${active ? "text-white/85" : "tf-c-ink"}`}>

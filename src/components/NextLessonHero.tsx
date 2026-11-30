@@ -65,7 +65,7 @@ export function NextLessonHero({ lesson, greeting }: { lesson: HeroLesson | null
         <div className="min-w-0 flex-1 p-5 sm:p-7">
           <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-white/85">
             <span className="tf-c-dot h-2.5 w-2.5 rounded-full ring-2 ring-white/70" />
-            {greeting} · {running ? t("Lecția de acum") : t("Următoarea lecție")}
+            {greeting ? `${greeting} · ` : ""}{running ? t("Lecția de acum") : t("Următoarea lecție")}
           </p>
           <h2 className="tf-display mt-3 truncate text-[26px] italic sm:text-[36px]">{lesson.title}</h2>
           <p className="mt-2 truncate text-[13px] font-semibold text-white/90">{[lesson.when, lesson.subtitle].filter(Boolean).join(" · ")}</p>
