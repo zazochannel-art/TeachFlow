@@ -331,14 +331,14 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
       });
       channelRef.current = channel;
       channel
-        .on("broadcast", { event: "board" }, ({ payload }) => onRemote(payload))
-        .on("broadcast", { event: "files" }, () => setFilesVersion(v => v + 1))
-        .on("broadcast", { event: "access" }, () => { void refreshAccess(); })
         .on("broadcast", { event: "rec" }, ({ payload }) => {
           const on = (payload as { on?: unknown } | null)?.on === true;
           recSeenRef.current = on ? Date.now() : 0;
           setRecording(on);
         })
+        .on("broadcast", { event: "board" }, ({ payload }) => onRemote(payload))
+        .on("broadcast", { event: "files" }, () => setFilesVersion(v => v + 1))
+        .on("broadcast", { event: "access" }, () => { void refreshAccess(); })
         .on("presence", { event: "sync" }, () => {
           const state = channel.presenceState<{ name: string; role: string }>();
           const list: BoardPeer[] = [];
