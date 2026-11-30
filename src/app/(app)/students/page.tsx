@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AvatarUpload } from "@/components/AvatarUpload";
-import { CalendarDays, ClipboardList, Mail, MessageCircle, Pencil, Phone, Plus, Search, Users, Wallet, Download, FileDown } from "lucide-react";
+import { CalendarDays, ClipboardList, Mail, MessageCircle, Pencil, Phone, Plus, Search, Users, Wallet, Download } from "lucide-react";
 import { Avatar, Card, DemoNotice, EmptyState, Field, PageHeader, Panel, Pill, Tabs } from "@/components/ui";
 import { ActionForm, ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { loadStudentPayments, loadWorkspace, type Workspace } from "@/lib/data/workspace";
@@ -16,6 +16,7 @@ import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n/core";
 import { StudentPoints } from "@/components/StudentPoints";
 import { loadTeacherExtras } from "@/lib/data/teacher-extras";
+import { FileDown } from "lucide-react";
 
 type Params = { q?: string; new?: string; edit?: string; status?: string };
 
