@@ -1,5 +1,6 @@
 "use client";
 
+import { useToastOnOk } from "@/components/fx/Toaster";
 import { useActionState, useState } from "react";
 import { Check, Loader2, Sparkles } from "lucide-react";
 import { gradeOpenAnswers } from "@/lib/actions/quizzes";
@@ -17,6 +18,7 @@ export function OpenGrading({ attemptId, questions, answers, scores, feedback, a
 }) {
   const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(gradeOpenAnswers, {});
+  useToastOnOk(state);
   const open = questions.filter(q => q.type === "open");
   const [vals, setVals] = useState<Record<string, { s: string; f: string }>>(() =>
     Object.fromEntries(open.map(q => [q.id, { s: q.id in scores ? String(scores[q.id]) : "", f: feedback[q.id] ?? "" }])));
@@ -71,7 +73,6 @@ export function OpenGrading({ attemptId, questions, answers, scores, feedback, a
       </div>
       {err && <p role="alert" className="mt-3 text-[12px] font-semibold text-[#c03a3a]">{t(err)}</p>}
       {state.error && <p role="alert" className="mt-3 text-[12px] font-semibold text-[#c03a3a]">{t(state.error)}</p>}
-      {state.ok && <p role="status" className="mt-3 text-[12px] font-semibold text-[#1b8a5a]">{t(state.ok)}</p>}
       <button className="tf-btn mt-4" disabled={pending}>{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} {t("Aprobă și salvează notele")}</button>
     </form>
   );

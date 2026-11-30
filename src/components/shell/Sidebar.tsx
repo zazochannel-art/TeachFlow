@@ -54,7 +54,7 @@ export function Sidebar({ badges = {}, admin = false, collapsed: initial = false
   return (
     <>
       {/* Desktop / tablet menu */}
-      <aside className={`sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto [scrollbar-width:none] border-r border-line bg-rail py-6 text-rail-ink transition-[width] duration-200 md:flex ${collapsed ? "w-[84px] px-3" : "w-[244px] px-4"}`}>
+      <aside data-shell className={`sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto [scrollbar-width:none] border-r border-line bg-rail py-6 text-rail-ink transition-[width] duration-200 md:flex ${collapsed ? "w-[84px] px-3" : "w-[244px] px-4"}`}>
         <div className={`mb-7 flex items-center ${collapsed ? "flex-col gap-3" : "justify-between gap-2 pl-1"}`}>
           <Link href="/dashboard" aria-label="TeachFlow" className="flex min-w-0 items-center gap-2.5">
             {collapsed ? <Logo variant="cap" height={30} priority /> : <Logo variant="wordmark" height={40} priority />}
@@ -137,7 +137,7 @@ function MobileNav({ items, badges, isActive }: { items: readonly NavItem[]; bad
           </div>
         </div>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-50 flex gap-1 border-t border-line bg-rail text-rail-ink pl-[max(env(safe-area-inset-left),8px)] pr-[max(env(safe-area-inset-right),8px)] pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 text-white md:hidden">
+      <nav data-shell className="fixed inset-x-0 bottom-0 z-50 flex gap-1 border-t border-line bg-rail text-rail-ink pl-[max(env(safe-area-inset-left),8px)] pr-[max(env(safe-area-inset-right),8px)] pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 text-white md:hidden">
         {primary.map(({ label, href, icon: Icon }) => {
           const active = isActive(href) && !open;
           return (

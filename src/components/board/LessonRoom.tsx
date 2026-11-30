@@ -6,6 +6,7 @@ import { ScreenShare } from "./ScreenShare";
 import { VideoCall } from "./VideoCall";
 import { CallAttendance } from "@/components/call/CallAttendance";
 import { DemoNotice } from "@/components/ui";
+import { FocusToggle } from "./FocusToggle";
 import type { BoardRoom } from "@/lib/data/board";
 import { formatDate, formatTime } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
@@ -31,14 +32,17 @@ export async function LessonRoom({ room, backHref, backLabel, toolbar }: { room:
             </p>
           </div>
         </div>
-        {lesson.meeting_url && (
-          <a href={lesson.meeting_url} target="_blank" rel="noopener noreferrer" className="tf-btn-ghost" title={t("Linkul extern salvat la lecție (Zoom, Meet…)")}>
-            <ExternalLink className="h-4 w-4" /> {t("Link extern")}
-          </a>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <FocusToggle />
+          {lesson.meeting_url && (
+            <a href={lesson.meeting_url} target="_blank" rel="noopener noreferrer" className="tf-btn-ghost" title={t("Linkul extern salvat la lecție (Zoom, Meet…)")}>
+              <ExternalLink className="h-4 w-4" /> {t("Link extern")}
+            </a>
+          )}
+        </div>
       </div>
 
-      {toolbar}
+      {toolbar && <div data-focus-hide>{toolbar}</div>}
 
       {room.mode === "live" && !room.boardReady && (
         <p className="mb-4 rounded-2xl border border-dashed border-[#f0c46b] bg-[#fff8e8] p-4 text-[12px] text-[#7a5208]">
@@ -56,7 +60,7 @@ export async function LessonRoom({ room, backHref, backLabel, toolbar }: { room:
 
       <Whiteboard lessonId={lesson.id} initial={room.board} live={live} me={room.me} title={lesson.title} access={room.access} />
 
-      <p className="mt-3 text-[11px] text-muted">
+      <p data-focus-hide className="mt-3 text-[11px] text-muted">
         {isTeacher
           ? room.access.ready
             ? t("Elevii intră în apel și văd tabla din pagina lecției din portalul lor. Pe tablă desenează doar elevii cărora le dai acces din „Acces elevi”. Cu „Partajează ecranul” elevii văd ecranul tău deasupra tablei.")

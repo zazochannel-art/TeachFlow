@@ -1,5 +1,6 @@
 "use client";
 
+import { useToastOnOk } from "@/components/fx/Toaster";
 import { useActionState } from "react";
 import { updateSettings } from "@/lib/actions/settings";
 import type { FormState } from "@/lib/actions/common";
@@ -20,6 +21,7 @@ interface Values {
 export function SettingsForm({ values, demo }: { values: Values; demo: boolean }) {
   const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(updateSettings, {});
+  useToastOnOk(state);
   return (
     <form action={action} className="grid gap-5 sm:grid-cols-2">
       <div className="sm:col-span-2">
@@ -91,7 +93,6 @@ export function SettingsForm({ values, demo }: { values: Values; demo: boolean }
         </div>
       )}
       {state.error && <p role="alert" className="text-[12px] font-semibold text-[#c03a3a] sm:col-span-2">{t(state.error)}</p>}
-      {state.ok && <p role="status" className="text-[12px] font-semibold text-[#1b8a5a] sm:col-span-2">{t(state.ok)}</p>}
       <div className="sm:col-span-2">
         <button className="tf-btn" disabled={pending || demo}>{pending ? t("Se salvează…") : t("Salvează")}</button>
         {demo && <span className="ml-3 text-[11px] text-muted">{t("Indisponibil în modul demonstrativ.")}</span>}

@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { Bell, Calendar, ChevronLeft, ChevronRight, LogOut, Search, Video, X } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Bell, Calendar, ChevronLeft, ChevronRight, LogOut, Search, Video } from "lucide-react";
 import { signOut } from "@/lib/actions/settings";
 import { Avatar } from "@/components/ui";
 import { addDays, formatDayHeading, isDateKey } from "@/lib/time";
 import { useT } from "@/lib/i18n/client";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { openPalette } from "@/components/shell/CommandPalette";
 
 export interface CurrentLessonChip {
   title: string;
@@ -33,10 +33,7 @@ interface Props {
 export function TopBar({ todayKey, name, avatarUrl, current, unread, canSignOut = false }: Props) {
   const pathname = usePathname();
   const params = useSearchParams();
-  const router = useRouter();
   const t = useT();
-  const [searching, setSearching] = useState(false);
-  const [query, setQuery] = useState("");
 
   const raw = params.get("date");
   const key = isDateKey(raw) ? raw : todayKey;
@@ -51,7 +48,7 @@ export function TopBar({ todayKey, name, avatarUrl, current, unread, canSignOut 
   const dot = "tf-grad grid h-5 w-5 place-items-center rounded-full transition-opacity group-hover:opacity-80";
 
   return (
-    <header className={`mb-5 flex flex-wrap items-center gap-3 md:mb-7 md:gap-4 ${showDate ? "justify-between" : "justify-end"}`}>
+    <header data-shell className={`mb-5 flex flex-wrap items-center gap-3 md:mb-7 md:gap-4 ${showDate ? "justify-between" : "justify-end"}`}>
       {showDate && <div className="flex items-center gap-2.5 sm:gap-3.5">
         <Link href={hrefFor(addDays(key, -step))} aria-label={t("Ziua anterioară")} className={roundBtn}><span className={dot}><ChevronLeft className="h-3.5 w-3.5" strokeWidth={2.6} /></span></Link>
         <h1 className="font-display text-[14px] uppercase tracking-tight text-ink sm:text-[17px]">
@@ -72,16 +69,10 @@ export function TopBar({ todayKey, name, avatarUrl, current, unread, canSignOut 
             : <Link href={current.href} className="flex h-full min-w-0 items-center gap-4 rounded-full tf-grad px-4 sm:px-5"><Chip c={current} /></Link>
         )}
         <div className="ml-auto flex items-center gap-4 px-4 text-ink sm:gap-5 sm:px-5">
-          {searching ? (
-            <form className="flex items-center gap-2" onSubmit={e => { e.preventDefault(); router.push(`/students?q=${encodeURIComponent(query)}`); setSearching(false); }}>
-              <Search className="h-4 w-4 text-muted" />
-              <input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder={t("Caută elevi…")} aria-label={t("Caută elevi")}
-                className="w-28 bg-transparent text-[12px] outline-none sm:w-40" />
-              <button type="button" aria-label={t("Închide căutarea")} onClick={() => setSearching(false)}><X className="h-3.5 w-3.5 text-muted" /></button>
-            </form>
-          ) : (
-            <button type="button" aria-label={t("Caută")} onClick={() => setSearching(true)} className="-m-2.5 grid h-9 w-9 cursor-pointer place-items-center hover:opacity-70"><Search className="h-4 w-4" strokeWidth={2.3} /></button>
-          )}
+          <button type="button" aria-label={t("Căutare rapidă")} title={t("Căutare rapidă (Ctrl K)")} onClick={openPalette} className="-m-2.5 flex h-9 cursor-pointer items-center gap-2 px-2.5 hover:opacity-70">
+            <Search className="h-4 w-4" strokeWidth={2.3} />
+            <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-[10px] font-bold text-muted lg:inline">Ctrl K</kbd>
+          </button>
           <div className="h-5 w-px bg-line" />
           <Link href="/dashboard#notificari" aria-label={t("Notificări")} className="relative -m-2.5 grid h-9 w-9 place-items-center hover:opacity-70">
             <Bell className="h-4 w-4" fill="currentColor" />
