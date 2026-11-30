@@ -7,19 +7,20 @@
 @theme {
   --color-navy: #0a0a0a;
   --color-navy-2: #1a1a1a;
-  --color-canvas: #f4f3f1;
-  --color-panel: #ffffff;
-  --color-soft: #f4f3f1;
-  --color-tint: #f8e9f3;
+  /* Soft warm greys instead of pure white: page #eae8e4, cards #f8f7f4, rows #efede9. */
+  --color-canvas: #eae8e4;
+  --color-panel: #f8f7f4;
+  --color-soft: #efede9;
+  --color-tint: #f4e3ee;
   --color-primary: #d6339a;
   --color-primary-2: #a3127a;
-  --color-rail: #ffffff;
+  --color-rail: #f4f3ef;
   --color-rail-ink: #0b0b0c;
   --color-coral: #ff7b7d;
   --color-magenta: #c21cf0;
   --color-ink: #0b0b0c;
   --color-muted: #6c6c72;
-  --color-line: #e6e3df;
+  --color-line: #dedad4;
   --color-course-1: #1b2470;
   --color-course-2: #26389b;
   --color-course-3: #354fcb;
@@ -55,10 +56,10 @@
 }
 
 /* Thin scrollbar like the reference timetable. */
-.tf-scroll { scrollbar-width: thin; scrollbar-color: #dcd8d3 transparent; }
+.tf-scroll { scrollbar-width: thin; scrollbar-color: #d3cec8 transparent; }
 .tf-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-.tf-scroll::-webkit-scrollbar-thumb { background: #dcd8d3; border-radius: 99px; }
-.tf-scroll::-webkit-scrollbar-track { background: #f1efec; border-radius: 99px; }
+.tf-scroll::-webkit-scrollbar-thumb { background: #d3cec8; border-radius: 99px; }
+.tf-scroll::-webkit-scrollbar-track { background: #e6e3de; border-radius: 99px; }
 
 @layer components {
   /* Shared form styles (auth, settings, create course). */
@@ -96,6 +97,8 @@
 /* Big uppercase display headings, with an italic word for emphasis. */
 .tf-display { font-family: var(--font-display); text-transform: uppercase; letter-spacing: -.01em; font-weight: 800; line-height: 1.02; }
 .tf-display em { font-style: italic; }
+/* Plain white cards follow the panel colour (soft off-white in light, graphite in dark). */
+.bg-white { background-color: var(--color-panel); }
 /* Always-white surface (white pill on the gradient), not swapped in dark mode. */
 .tf-solid-white { background-color: #fff; color: #0b0b0c; }
 /* Active chip / tab: gradient pill. */
