@@ -24,9 +24,9 @@ export function PortalNav({ home, messages, extra = [], unread, label }: {
         const active = i.href === home ? path === home : path.startsWith(i.href);
         return (
           <Link key={i.href} href={i.href} aria-current={active ? "page" : undefined}
-            className={`relative shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[12px] font-extrabold uppercase tracking-wide ${active ? "tf-grad" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
+            className={`relative shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[12px] font-extrabold uppercase tracking-wide ${active ? "tf-solid-white" : "text-white/85 hover:bg-white/10 hover:text-white"}`}>
             {t(i.label)}
-            {"badge" in i && !!i.badge && <span className="ml-2 rounded-full bg-white px-1.5 text-[10px] font-extrabold text-primary-2">{i.badge}</span>}
+            {"badge" in i && !!i.badge && <span className="ml-2 rounded-full tf-grad px-1.5 text-[10px] font-extrabold">{i.badge}</span>}
           </Link>
         );
       })}

@@ -13,6 +13,8 @@
   --color-tint: #f8e9f3;
   --color-primary: #d6339a;
   --color-primary-2: #a3127a;
+  --color-rail: #ffffff;
+  --color-rail-ink: #0b0b0c;
   --color-coral: #ff7b7d;
   --color-magenta: #c21cf0;
   --color-ink: #0b0b0c;
@@ -96,8 +98,8 @@
 .tf-display em { font-style: italic; }
 /* Always-white surface (white pill on the gradient), not swapped in dark mode. */
 .tf-solid-white { background-color: #fff; color: #0b0b0c; }
-/* Active chip / tab: solid ink pill (black in light mode, white in dark mode). */
-.tf-chip-on { background: var(--color-ink); color: var(--color-panel); }
+/* Active chip / tab: gradient pill. */
+.tf-chip-on { background-image: linear-gradient(100deg, var(--color-coral), var(--color-magenta)); color: #fff; }
 /* Thin gradient underline used under section titles. */
 .tf-rule { display: block; width: 40px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--color-coral), var(--color-magenta)); }
 /* Tilted ribbon with a scrolling line of text (login page). */
@@ -124,6 +126,8 @@
   color-scheme: dark;
   --color-navy: #000000;
   --color-navy-2: #141414;
+  --color-rail: #0a0a0a;
+  --color-rail-ink: #f5f5f5;
   --color-canvas: #000000;
   --color-panel: #121212;
   --color-soft: #1c1c1c;

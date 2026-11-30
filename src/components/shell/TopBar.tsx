@@ -48,7 +48,7 @@ export function TopBar({ todayKey, name, avatarUrl, current, unread, canSignOut 
 
   // The visible dot stays small (20 px); the link around it is a 36 px touch target.
   const roundBtn = "group -m-2 grid h-9 w-9 place-items-center";
-  const dot = "grid h-5 w-5 place-items-center rounded-full bg-ink text-white transition-opacity group-hover:opacity-80";
+  const dot = "tf-grad grid h-5 w-5 place-items-center rounded-full transition-opacity group-hover:opacity-80";
 
   return (
     <header className={`mb-5 flex flex-wrap items-center gap-3 md:mb-7 md:gap-4 ${showDate ? "justify-between" : "justify-end"}`}>

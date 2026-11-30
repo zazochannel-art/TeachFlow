@@ -12,7 +12,7 @@ export async function AuthShell({ children }: { children: ReactNode }) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas p-4 md:p-8">
       <div className="flex w-full max-w-[960px] overflow-hidden rounded-card border border-line bg-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.25)]">
-        <aside className="relative hidden w-[380px] shrink-0 flex-col justify-between overflow-hidden bg-navy p-9 text-white md:flex">
+        <aside className="relative hidden w-[380px] shrink-0 flex-col justify-between overflow-hidden border-r border-line bg-tint p-9 text-ink md:flex">
           <Link href="/" className="relative z-10 flex items-center gap-3">
             <span className="tf-grad grid h-10 w-10 place-items-center rounded-full"><GraduationCap className="h-5 w-5" strokeWidth={2} /></span>
             <span className="font-display text-[18px] font-extrabold uppercase italic tracking-tight">TeachFlow</span>
@@ -24,8 +24,8 @@ export async function AuthShell({ children }: { children: ReactNode }) {
               {[[Users, "Elevi și grupe într-un singur loc"], [CalendarDays, "Orar clar pentru fiecare zi"], [Video, "Lecții online dintr-un clic"]].map(([Icon, text], i) => {
                 const I = Icon as typeof Users;
                 return (
-                  <div key={i} className="flex items-center gap-3 rounded-lg bg-white/[0.06] px-4 py-3 text-[12px] font-semibold">
-                    <I className="h-4 w-4 text-coral" />{t(text as string)}
+                  <div key={i} className="flex items-center gap-3 rounded-lg bg-panel/70 px-4 py-3 text-[12px] font-semibold">
+                    <I className="h-4 w-4 text-primary" />{t(text as string)}
                   </div>
                 );
               })}

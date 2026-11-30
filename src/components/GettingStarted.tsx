@@ -26,18 +26,18 @@ export async function GettingStarted({ steps }: { steps: Step[] }) {
   const pct = Math.round((done / steps.length) * 100);
 
   return (
-    <section aria-labelledby="getting-started" className="mb-7 rounded-card bg-navy p-5 text-white md:p-6">
+    <section aria-labelledby="getting-started" className="mb-7 rounded-card tf-grad p-5 md:p-6 shadow-lift">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="getting-started" className="tf-display text-[18px]">{t("Primii pași în TeachFlow")}</h2>
-          <p className="mt-1 text-[12px] text-white/70">{t("{done} din {total} pași gata. Următorul: {next}.", { done, total: steps.length, next: t(next.title).toLowerCase() })}</p>
+          <p className="mt-1 text-[12px] text-white/85">{t("{done} din {total} pași gata. Următorul: {next}.", { done, total: steps.length, next: t(next.title).toLowerCase() })}</p>
         </div>
-        <Link href={next.href} className="inline-flex items-center gap-1.5 rounded-full tf-grad px-4 py-2 text-[12px] font-extrabold uppercase tracking-wide hover:brightness-110">
+        <Link href={next.href} className="inline-flex items-center gap-1.5 rounded-full tf-solid-white px-4 py-2 text-[12px] font-extrabold uppercase tracking-wide hover:brightness-95">
           {t("Continuă")} <ChevronRight className="h-3.5 w-3.5" />
         </Link>
       </div>
       <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("Progres")}>
-        <div className="tf-grad h-full rounded-full" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-white" style={{ width: `${pct}%` }} />
       </div>
       <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {steps.map((s, i) => (

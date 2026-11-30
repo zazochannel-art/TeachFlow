@@ -34,7 +34,7 @@ const GROUPS: Array<{ title: string; hrefs: string[] }> = [
 export const NAV_COOKIE = "tf-nav";
 
 /**
- * Black desktop menu: wide by default (icon + label on one row, grouped), or collapsed to icons.
+ * Desktop menu (white in light mode, black in dark mode): wide by default (icon + label on one row, grouped), or collapsed to icons.
  * The choice is kept in the tf-nav cookie so the server renders the right width (no jump).
  */
 export function Sidebar({ badges = {}, admin = false, collapsed: initial = false }: { badges?: Record<string, number>; admin?: boolean; collapsed?: boolean }) {
@@ -53,14 +53,14 @@ export function Sidebar({ badges = {}, admin = false, collapsed: initial = false
   return (
     <>
       {/* Desktop / tablet menu */}
-      <aside className={`sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto [scrollbar-width:none] border-r border-white/10 bg-navy py-6 text-white transition-[width] duration-200 md:flex ${collapsed ? "w-[84px] px-3" : "w-[244px] px-4"}`}>
+      <aside className={`sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto [scrollbar-width:none] border-r border-line bg-rail py-6 text-rail-ink transition-[width] duration-200 md:flex ${collapsed ? "w-[84px] px-3" : "w-[244px] px-4"}`}>
         <div className={`mb-7 flex items-center ${collapsed ? "flex-col gap-3" : "justify-between gap-2 pl-1"}`}>
           <Link href="/dashboard" aria-label="TeachFlow" className="flex min-w-0 items-center gap-2.5">
             <span className="tf-grad grid h-10 w-10 shrink-0 place-items-center rounded-full"><GraduationCap className="h-5 w-5" strokeWidth={2} /></span>
             {!collapsed && <span className="truncate font-display text-[13px] font-extrabold uppercase italic tracking-tight">TeachFlow</span>}
           </Link>
           <button type="button" onClick={toggle} aria-label={collapsed ? t("Extinde meniul") : t("Restrânge meniul")} title={collapsed ? t("Extinde meniul") : t("Restrânge meniul")}
-            className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-white/55 ring-1 ring-white/15 hover:bg-white/10 hover:text-white">
+            className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-rail-ink/55 ring-1 ring-line hover:bg-rail-ink/5 hover:text-rail-ink">
             {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
           </button>
         </div>
@@ -68,8 +68,8 @@ export function Sidebar({ badges = {}, admin = false, collapsed: initial = false
           {groups.map(g => (
             <div key={g.title} className="flex flex-col gap-1">
               {collapsed
-                ? <span aria-hidden className="mx-auto mb-1 h-px w-6 bg-white/15" />
-                : <p className="mb-1 px-3 text-[10px] font-extrabold uppercase tracking-[.14em] text-white/35">{t(g.title)}</p>}
+                ? <span aria-hidden className="mx-auto mb-1 h-px w-6 bg-line" />
+                : <p className="mb-1 px-3 text-[10px] font-extrabold uppercase tracking-[.14em] text-rail-ink/40">{t(g.title)}</p>}
               {g.items.map(({ label, href, icon: Icon }) => {
                 const active = isActive(href);
                 return (
@@ -79,12 +79,12 @@ export function Sidebar({ badges = {}, admin = false, collapsed: initial = false
                     aria-current={active ? "page" : undefined}
                     title={collapsed ? t(label) : undefined}
                     className={`relative flex items-center rounded-full transition-colors ${collapsed ? "h-11 justify-center" : "h-10 gap-3 px-3"} ${
-                      active ? "tf-grad shadow-lift" : "text-white/65 hover:bg-white/[0.07] hover:text-white"
+                      active ? "tf-grad shadow-lift" : "text-rail-ink/70 hover:bg-rail-ink/5 hover:text-rail-ink"
                     }`}
                   >
                     <span className="relative">
                       <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
-                      {collapsed && badges[href] > 0 && <span className="absolute -right-2.5 -top-2 grid h-4 min-w-4 place-items-center tf-solid-white rounded-full px-1 text-[9px] font-extrabold ring-2 ring-navy">{badges[href]}</span>}
+                      {collapsed && badges[href] > 0 && <span className="absolute -right-2.5 -top-2 grid h-4 min-w-4 place-items-center tf-grad rounded-full px-1 text-[9px] font-extrabold ring-2 ring-rail">{badges[href]}</span>}
                     </span>
                     {!collapsed && <span className="min-w-0 flex-1 truncate text-[12px] font-extrabold uppercase tracking-wide">{t(label)}</span>}
                     {!collapsed && badges[href] > 0 && <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[10px] font-extrabold ${active ? "tf-solid-white" : "tf-grad"}`}>{badges[href]}</span>}
@@ -114,7 +114,7 @@ function MobileNav({ items, badges, isActive }: { items: readonly NavItem[]; bad
   const restActive = rest.some(i => isActive(i.href));
   const restBadge = rest.some(i => badges[i.href] > 0);
 
-  const tab = (active: boolean) => `flex flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 ${active ? "tf-grad" : "text-white/65"}`;
+  const tab = (active: boolean) => `flex flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 ${active ? "tf-grad" : "text-rail-ink/65"}`;
 
   return (
     <>
@@ -137,14 +137,14 @@ function MobileNav({ items, badges, isActive }: { items: readonly NavItem[]; bad
           </div>
         </div>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-50 flex gap-1 border-t border-white/10 bg-navy pl-[max(env(safe-area-inset-left),8px)] pr-[max(env(safe-area-inset-right),8px)] pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 text-white md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-50 flex gap-1 border-t border-line bg-rail text-rail-ink pl-[max(env(safe-area-inset-left),8px)] pr-[max(env(safe-area-inset-right),8px)] pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 text-white md:hidden">
         {primary.map(({ label, href, icon: Icon }) => {
           const active = isActive(href) && !open;
           return (
             <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={tab(active)}>
               <span className="relative">
                 <Icon className="h-5 w-5" />
-                {badges[href] > 0 && <span className="absolute -right-2 -top-1.5 h-2.5 w-2.5 rounded-full bg-coral ring-2 ring-navy" />}
+                {badges[href] > 0 && <span className="absolute -right-2 -top-1.5 h-2.5 w-2.5 rounded-full bg-coral ring-2 ring-rail" />}
               </span>
               <span className="whitespace-nowrap text-[10px] font-semibold">{t(label)}</span>
             </Link>
@@ -153,7 +153,7 @@ function MobileNav({ items, badges, isActive }: { items: readonly NavItem[]; bad
         <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className={`${tab(open || restActive)} cursor-pointer`}>
           <span className="relative">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            {restBadge && !open && <span className="absolute -right-2 -top-1.5 h-2.5 w-2.5 rounded-full bg-coral ring-2 ring-navy" />}
+            {restBadge && !open && <span className="absolute -right-2 -top-1.5 h-2.5 w-2.5 rounded-full bg-coral ring-2 ring-rail" />}
           </span>
           <span className="whitespace-nowrap text-[10px] font-semibold">{t("Mai mult")}</span>
         </button>
