@@ -10,6 +10,7 @@ import { colorVar } from "@/lib/colors";
 import { formatMoney } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
 import { SignupForm } from "./SignupForm";
+import { turnstileEnabled, turnstileSiteKey } from "@/lib/security/turnstile";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ curs?: string }> };
 
@@ -96,7 +97,7 @@ export default async function PublicTeacherPage({ params, searchParams }: Props)
           <Card className="p-6 lg:sticky lg:top-6">
             <h2 className="text-[17px] font-extrabold">{t("Înscrie-te la {name}", { name: first })}</h2>
             <p className="mb-5 mt-1 text-[12px] text-muted">{t("Lasă datele tale și te contactez pentru o primă lecție.")}</p>
-            <SignupForm slug={page.slug} courses={page.courses.map(c => ({ id: c.id, title: c.title }))} defaultCourse={page.courses.some(c => c.id === sp.curs) ? sp.curs : undefined} />
+            <SignupForm slug={page.slug} courses={page.courses.map(c => ({ id: c.id, title: c.title }))} defaultCourse={page.courses.some(c => c.id === sp.curs) ? sp.curs : undefined} turnstileKey={turnstileEnabled() ? turnstileSiteKey() : null} />
             {page.phone && <a href={`tel:${page.phone.replace(/[^0-9+]/g, "")}`} className="mt-5 flex items-center justify-center gap-2 border-t border-line pt-4 text-[13px] font-bold text-primary"><Phone className="h-4 w-4" />{page.phone}</a>}
           </Card>
         </aside>

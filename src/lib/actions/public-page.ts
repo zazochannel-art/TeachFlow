@@ -8,6 +8,8 @@ import { pushConfigured, pushToUsers, serviceClient, clip } from "@/lib/push/ser
 import { sendEmail } from "@/lib/reminders/email";
 import { isLang, makeT } from "@/lib/i18n/core";
 import { SLUG_RE } from "@/lib/slug";
+import { clientIp } from "@/lib/rate-limit";
+import { hashIp, turnstileEnabled, verifyTurnstile } from "@/lib/security/turnstile";
 import { DEMO_STATE, type FormState, optText, parseForm, refresh, teacherCtx, dbError } from "./common";
 
 // Public teacher page (migration 0015): the teacher's settings, the visitors' sign-up form and
@@ -79,16 +81,25 @@ export async function publicSignup(_: FormState, formData: FormData): Promise<Fo
   const v = parsed.data;
   // Honeypot: people never see this field, bots fill it in. Pretend it worked.
   if (v.website) return { ok: "sent" };
-  const supabase = await createClient();
-  if (!supabase) return { ok: "sent" };
-  const { data: teacherId, error } = await supabase.rpc("public_signup", {
-    p_slug: v.slug, p_name: v.name, p_email: v.email, p_phone: v.phone, p_course_id: v.course_id, p_student_name: v.student_name, p_message: v.message
-  });
+  const hdrs = await headers();
+  const ip = clientIp(hdrs);
+  if (turnstileEnabled() && !(await verifyTurnstile(String(formData.get("cf-turnstile-response") ?? ""), ip))) {
+    return { error: "Confirmă că nu ești robot și trimite din nou." };
+  }
+  // Migration 0026: only the server may call public_signup (with the visitor's hashed address).
+  // Without the secret key (local/demo) or before 0026 is applied, fall back to the old call.
+  const args = { p_slug: v.slug, p_name: v.name, p_email: v.email, p_phone: v.phone, p_course_id: v.course_id, p_student_name: v.student_name, p_message: v.message };
+  const db = serviceClient() ?? await createClient();
+  if (!db) return { ok: "sent" };
+  let { data: teacherId, error } = await db.rpc("public_signup", { ...args, p_ip_hash: hashIp(ip) });
+  if (error && (error.code === "PGRST202" || /p_ip_hash/.test(error.message))) {
+    ({ data: teacherId, error } = await db.rpc("public_signup", args));
+  }
   if (error) {
     const code = Object.keys(SIGNUP_ERRORS).find(k => error.message.includes(k));
     return { error: code ? SIGNUP_ERRORS[code] : "Cererea nu a putut fi trimisă. Încearcă din nou." };
   }
-  if (typeof teacherId === "string") notifyTeacher(teacherId, v, (await headers()).get("origin"));
+  if (typeof teacherId === "string") notifyTeacher(teacherId, v, hdrs.get("origin"));
   return { ok: "sent" };
 }
 

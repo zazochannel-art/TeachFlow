@@ -1531,6 +1531,9 @@ export const en: Record<string, string> = {
   "TeachFlow este un site: îl poți pune pe ecranul telefonului sau al calculatorului și se deschide ca o aplicație, pe tot ecranul.": "TeachFlow is a website: add it to your phone or computer screen and it opens like an app, full screen.",
   "TeachFlow este deja pe acest dispozitiv.": "TeachFlow is already on this device.",
   "Adaugă TeachFlow pe ecran": "Add TeachFlow to your screen",
-  "Pe iPhone: deschide TeachFlow în Safari, apasă „Partajează”, apoi „Adaugă pe ecranul principal”.": "On iPhone: open TeachFlow in Safari, tap “Share”, then “Add to Home Screen”.",
-  "În Chrome sau Edge: deschide meniul browserului și alege „Instalează aplicația” sau „Adaugă pe ecranul principal”.": "In Chrome or Edge: open the browser menu and choose “Install app” or “Add to Home screen”."
+  "Pe iPhone sau iPad: deschide TeachFlow în Safari, apasă „Partajează”, apoi „Adaugă pe ecranul principal”.": "On iPhone or iPad: open TeachFlow in Safari, tap “Share”, then “Add to Home Screen”.",
+  "În Chrome sau Edge: deschide meniul browserului și alege „Instalează aplicația” sau „Adaugă pe ecranul principal”.": "In Chrome or Edge: open the browser menu and choose “Install app” or “Add to Home screen”.",
+  "Pe Mac, în Safari: meniul „Fișier” → „Adaugă în Dock”.": "On a Mac, in Safari: “File” menu → “Add to Dock”.",
+  "Firefox pe calculator nu poate pune site-urile pe ecran. Deschide TeachFlow în Chrome sau Edge și instalează-l de acolo; pe Android, în Firefox alege „Adaugă pe ecranul principal”.": "Firefox on a computer cannot add websites to the screen. Open TeachFlow in Chrome or Edge and install it from there; on Android, in Firefox choose “Add to Home screen”.",
+  "Confirmă că nu ești robot și trimite din nou.": "Confirm that you are not a robot and send again."
 };

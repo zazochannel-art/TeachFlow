@@ -102,7 +102,7 @@ function MobileNav({ items, badges, isActive }: { items: readonly NavItem[]; bad
           </div>
         </div>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-50 flex gap-1 bg-navy px-2 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 text-white md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-50 flex gap-1 bg-navy pl-[max(env(safe-area-inset-left),8px)] pr-[max(env(safe-area-inset-right),8px)] pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 text-white md:hidden">
         {primary.map(({ label, href, icon: Icon }) => {
           const active = isActive(href) && !open;
           return (
