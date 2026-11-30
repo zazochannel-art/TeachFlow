@@ -52,7 +52,7 @@ export function RegisterForm({ next = "/dashboard" }: { next?: string }) {
     return (
       <div className="mx-auto w-full max-w-[380px] text-center">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-tint text-primary"><MailCheck className="h-7 w-7" /></span>
-        <h1 className="mt-5 text-[22px] font-extrabold tracking-tight text-ink">{t("Verifică-ți emailul")}</h1>
+        <h1 className="mt-5 text-[20px] font-display font-bold tracking-tight text-ink">{t("Verifică-ți emailul")}</h1>
         <p className="mt-2 text-[13px] text-muted">{t("Am trimis un link de confirmare la")} <b className="text-ink">{sentTo}</b>. {t("Deschide-l ca să-ți activezi contul.")}</p>
         <p className="mt-6 text-[12px] text-muted">{t("Nu a ajuns? Verifică folderul Spam sau")} <button type="button" onClick={() => setSentTo("")} className="font-bold text-primary">{t("încearcă din nou")}</button>.</p>
         <Link href="/login" className="tf-btn-ghost mt-6 inline-flex">{t("Înapoi la autentificare")}</Link>
@@ -63,7 +63,7 @@ export function RegisterForm({ next = "/dashboard" }: { next?: string }) {
   return (
     <form onSubmit={submit} className="mx-auto w-full max-w-[380px]">
       <Link href="/" className="text-[20px] font-extrabold text-primary md:hidden">TeachFlow</Link>
-      <h1 className="mt-6 text-[24px] font-extrabold tracking-tight text-ink md:mt-0">{asParent ? t("Creează contul de părinte") : asStudent ? t("Creează contul de elev") : t("Creează cont de profesor")}</h1>
+      <h1 className="mt-6 text-[22px] font-display font-bold tracking-tight text-ink md:mt-0">{asParent ? t("Creează contul de părinte") : asStudent ? t("Creează contul de elev") : t("Creează cont de profesor")}</h1>
       <p className="mb-7 mt-1.5 text-[13px] text-muted">{asStudent || asParent ? t("După confirmare, revii la invitație și o accepți.") : t("Începe să-ți organizezi lecțiile într-un singur loc.")}</p>
       <label className="tf-label" htmlFor="name">{t("Nume complet")}</label>
       <input id="name" className="tf-input mb-4" autoComplete="name" required value={name} onChange={e => setName(e.target.value)} />

@@ -29,7 +29,7 @@ export default async function AdminPage() {
   return (
     <div>
       <PageHeader title={t("Administrare abonamente")} subtitle={t("{n} profesori · {open} cereri în așteptare", { n: rows.length, open })} />
-      {error && <div className="mb-6 rounded-[20px] border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">{t("Aplică migrarea 0005_manual_billing.sql în Supabase pentru abonamente.")} ({error.message})</div>}
+      {error && <div className="mb-6 rounded-card border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">{t("Aplică migrarea 0005_manual_billing.sql în Supabase pentru abonamente.")} ({error.message})</div>}
 
       <div className="space-y-3">
         {rows.map(r => {
@@ -56,7 +56,7 @@ export default async function AdminPage() {
               </div>
 
               {r.request_id && (
-                <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[16px] bg-[#fff8e8] px-4 py-3 text-[12px] text-[#7a5410]">
+                <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-[#fff8e8] px-4 py-3 text-[12px] text-[#7a5410]">
                   <span className="flex-1">
                     <b>{t("Cerere: {plan}", { plan: planOf(r.request_plan).name })} · {r.request_period === "year" ? t("anual") : t("lunar")}</b>
                     {r.request_at && ` · ${formatDate(r.request_at, ws.timezone, t.locale)}`}{r.request_note && ` · „${r.request_note}”`}

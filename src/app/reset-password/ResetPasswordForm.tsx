@@ -30,7 +30,7 @@ export function ResetPasswordForm({ email }: { email: string }) {
 
   return (
     <form onSubmit={submit} className="mx-auto w-full max-w-[380px]">
-      <h1 className="text-[24px] font-extrabold tracking-tight text-ink">{t("Setează o parolă nouă")}</h1>
+      <h1 className="text-[22px] font-display font-bold tracking-tight text-ink">{t("Setează o parolă nouă")}</h1>
       <p className="mb-7 mt-1.5 text-[13px] text-muted">{t("Pentru contul")} <b className="text-ink">{email}</b>.</p>
       <input type="email" autoComplete="username" value={email} readOnly hidden />
       <label className="tf-label" htmlFor="password">{t("Parolă nouă (minimum 8 caractere)")}</label>

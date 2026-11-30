@@ -76,7 +76,7 @@ export default async function HomeworkPage({ searchParams }: { searchParams: Pro
             <Field label={t("Descriere")} htmlFor="description" wide><textarea id="description" name="description" rows={3} defaultValue={editing?.description ?? ""} className="tf-input" /></Field>
             {files && ws.userId && <FileAttach name="attachments" folder={`hw/${ws.userId}`} initial={storedFiles(editing?.attachments)} label={t("Atașează fișiere pentru elevi")} />}
             {libFiles.length > 0 && (
-              <details className="rounded-[16px] bg-soft p-3.5 sm:col-span-2" open={!!sp.lib}>
+              <details className="rounded-2xl bg-soft p-3.5 sm:col-span-2" open={!!sp.lib}>
                 <summary className="cursor-pointer text-[12px] font-bold text-primary-2">{t("Din bibliotecă")} · {libFiles.length}</summary>
                 <div className="mt-3 grid max-h-56 gap-1.5 overflow-y-auto sm:grid-cols-2">
                   {libFiles.map(i => {
@@ -84,7 +84,7 @@ export default async function HomeworkPage({ searchParams }: { searchParams: Pro
                     if (!path || attachedPaths.has(path)) return null;
                     return (
                       <label key={i.id} className="flex cursor-pointer items-center gap-2 rounded-xl bg-white px-3 py-2 text-[12px] font-semibold">
-                        <input type="checkbox" name="lib_items" value={i.id} defaultChecked={sp.lib === i.id} className="h-4 w-4 accent-[#5269e8]" />
+                        <input type="checkbox" name="lib_items" value={i.id} defaultChecked={sp.lib === i.id} className="h-4 w-4 accent-primary" />
                         <span className="truncate">{i.title}</span>
                         {i.course_id && <span className="ml-auto shrink-0 text-[10px] text-muted">{course.get(i.course_id)?.title}</span>}
                       </label>
@@ -101,7 +101,7 @@ export default async function HomeworkPage({ searchParams }: { searchParams: Pro
         <Panel title={t("Verifică · {title}", { title: reviewing.title })} closeHref={close}>
           <p className="mb-4 text-[12px] text-muted">{student.get(reviewing.student_id)?.full_name}{reviewing.submitted_at ? ` · ${t("predată {date}", { date: formatDate(reviewing.submitted_at, ws.timezone, t.locale) })}` : ""}</p>
           {reviewing.submission && (
-            <div className="mb-5 rounded-[16px] bg-soft p-4">
+            <div className="mb-5 rounded-2xl bg-soft p-4">
               <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-muted">{t("Răspunsul elevului")}</p>
               <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{reviewing.submission}</p>
             </div>
@@ -180,7 +180,7 @@ export default async function HomeworkPage({ searchParams }: { searchParams: Pro
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {h.status === "assigned" && (
                       <form action={markHomeworkSubmitted}><input type="hidden" name="id" value={h.id} />
-                        <SubmitButton className="inline-flex items-center gap-1.5 rounded-xl bg-tint px-3 py-1.5 font-bold text-primary-2 hover:bg-[#dfe4fb]"><CheckCheck className="h-3.5 w-3.5" /> {t("Predată")}</SubmitButton>
+                        <SubmitButton className="inline-flex items-center gap-1.5 rounded-xl bg-tint px-3 py-1.5 font-bold text-primary-2 hover:bg-[#f1d6e8]"><CheckCheck className="h-3.5 w-3.5" /> {t("Predată")}</SubmitButton>
                       </form>
                     )}
                     <Link href={withC(`status=${filter}&review=${h.id}`)} className="inline-flex min-h-9 items-center rounded-xl bg-primary px-3 py-1.5 font-bold text-white hover:bg-primary-2">{h.status === "reviewed" ? t("Editează nota") : t("Verifică")}</Link>

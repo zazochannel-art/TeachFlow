@@ -48,7 +48,7 @@ export function WeekGrid({ days, nowMin, selectedId, t }: { days: WeekDay[]; now
   const y = (min: number) => ((min - from * 60) / 60) * HOUR;
 
   return (
-    <div className="overflow-hidden rounded-[22px] border border-line/70 bg-white shadow-card">
+    <div className="overflow-hidden rounded-card border border-line/70 bg-white shadow-card">
       <div className="grid grid-cols-[52px_repeat(7,minmax(0,1fr))] border-b border-line">
         <span />
         {days.map(d => (

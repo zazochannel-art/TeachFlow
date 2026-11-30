@@ -51,7 +51,7 @@ function Proposal({ q }: { q: QuizQuestion }) {
   const t = useT();
   const Icon = TYPE_ICONS[q.type];
   return (
-    <div className="rounded-2xl border border-[#c9cfee] bg-white p-3 text-[12px]">
+    <div className="rounded-2xl border border-[#e2d6dd] bg-white p-3 text-[12px]">
       <p className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-primary-2"><Icon className="h-3.5 w-3.5" /> {t(QUIZ_TYPE_INFO[q.type].label)} · {t.n("{n} punct|{n} puncte|{n} de puncte", q.points)}</p>
       <p className="whitespace-pre-wrap font-bold text-ink">{q.text}</p>
       {(q.type === "single" || q.type === "multi" || q.type === "truefalse") && (
@@ -215,7 +215,7 @@ export function QuizBuilder({ quiz, quizId, isNew, teacherId, courses, images: i
   return (
     <div className="pb-28">
       {!aiReady && (
-        <div className="mb-5 flex items-start gap-3 rounded-[20px] border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">
+        <div className="mb-5 flex items-start gap-3 rounded-card border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>{t("AI nu este configurat: adaugă variabila ANTHROPIC_API_KEY în Vercel.")} {t("Poți crea întrebările și manual, mai jos.")}</p>
         </div>
@@ -259,7 +259,7 @@ export function QuizBuilder({ quiz, quizId, isNew, teacherId, courses, images: i
             </div>
             <div>
               <label className="tf-label" htmlFor="quiz-count">{t("Numărul de întrebări")} <span className="font-extrabold text-primary-2">{s.count}</span></label>
-              <input id="quiz-count" type="range" min={5} max={50} value={s.count} onChange={e => change({ count: Number(e.target.value) })} className="w-full accent-[#5269e8]" />
+              <input id="quiz-count" type="range" min={5} max={50} value={s.count} onChange={e => change({ count: Number(e.target.value) })} className="w-full accent-primary" />
             </div>
             <div>
               <span className="tf-label">{t("Dificultatea")}</span>
@@ -274,14 +274,14 @@ export function QuizBuilder({ quiz, quizId, isNew, teacherId, courses, images: i
               <label className="tf-label flex items-center justify-between" htmlFor="quiz-time">
                 <span>{t("Durata")} {s.timed && <span className="font-extrabold text-primary-2">{t("{n} min", { n: s.time_limit_min })}</span>}</span>
                 <span className="flex items-center gap-1.5 text-[11px] font-semibold normal-case text-muted">
-                  <input type="checkbox" checked={!s.timed} onChange={e => change({ timed: !e.target.checked })} className="h-3.5 w-3.5 accent-[#5269e8]" /> {t("fără limită")}
+                  <input type="checkbox" checked={!s.timed} onChange={e => change({ timed: !e.target.checked })} className="h-3.5 w-3.5 accent-primary" /> {t("fără limită")}
                 </span>
               </label>
-              <input id="quiz-time" type="range" min={10} max={120} step={5} value={s.time_limit_min} disabled={!s.timed} onChange={e => change({ time_limit_min: Number(e.target.value) })} className="w-full accent-[#5269e8] disabled:opacity-40" />
+              <input id="quiz-time" type="range" min={10} max={120} step={5} value={s.time_limit_min} disabled={!s.timed} onChange={e => change({ time_limit_min: Number(e.target.value) })} className="w-full accent-primary disabled:opacity-40" />
             </div>
             <div>
               <label className="tf-label" htmlFor="quiz-pass">{t("Punctaj minim pentru promovare")} <span className="font-extrabold text-primary-2">{s.pass_percent}%</span></label>
-              <input id="quiz-pass" type="range" min={0} max={100} step={5} value={s.pass_percent} onChange={e => change({ pass_percent: Number(e.target.value) })} className="w-full accent-[#5269e8]" />
+              <input id="quiz-pass" type="range" min={0} max={100} step={5} value={s.pass_percent} onChange={e => change({ pass_percent: Number(e.target.value) })} className="w-full accent-primary" />
             </div>
             <div className="sm:col-span-2">
               <label className="tf-label" htmlFor="quiz-instructions">{t("Instrucțiuni pentru elevi (opțional)")}</label>
@@ -303,7 +303,7 @@ export function QuizBuilder({ quiz, quizId, isNew, teacherId, courses, images: i
             </div>
           )}
           <button type="button" onClick={generate} disabled={!aiReady || generating}
-            className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#354fcb] to-[#5269e8] px-5 py-4 text-[14px] font-extrabold uppercase tracking-wide text-white shadow-lg shadow-[#5269e8]/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
+            className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl tf-grad px-5 py-4 text-[14px] font-extrabold uppercase tracking-wide text-white shadow-lg shadow-primary/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50">
             {generating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
             {generating ? t("Se generează…") : questions.length ? (genMode === "replace" ? t("Regenerează cu AI") : t("Generează încă {n} întrebări", { n: s.count })) : t("Generează test cu AI")}
           </button>
@@ -321,13 +321,13 @@ export function QuizBuilder({ quiz, quizId, isNew, teacherId, courses, images: i
             const on = s.types.includes(k);
             return (
               <button key={k} type="button" onClick={() => toggleType(k)} aria-pressed={on}
-                className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors ${on ? "border-primary bg-tint" : "border-line bg-white hover:border-[#c9cfee]"}`}>
+                className={`flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors ${on ? "border-primary bg-tint" : "border-line bg-white hover:border-[#e2d6dd]"}`}>
                 <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${on ? "bg-primary text-white" : "bg-soft text-primary-2"}`}><Icon className="h-[18px] w-[18px]" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[12px] font-extrabold text-ink">{t(QUIZ_TYPE_INFO[k].label)}</span>
                   <span className="block text-[11px] text-muted">{t(QUIZ_TYPE_INFO[k].hint)}</span>
                 </span>
-                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 ${on ? "border-primary bg-primary text-white" : "border-[#c9cfee]"}`}>{on && <Check className="h-3 w-3" strokeWidth={3} />}</span>
+                <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 ${on ? "border-primary bg-primary text-white" : "border-[#e2d6dd]"}`}>{on && <Check className="h-3 w-3" strokeWidth={3} />}</span>
               </button>
             );
           })}
@@ -338,7 +338,7 @@ export function QuizBuilder({ quiz, quizId, isNew, teacherId, courses, images: i
         <Card className="mt-5 overflow-hidden p-0">
           <div className="relative flex flex-col items-center gap-4 px-6 py-10 text-center">
             <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-transparent via-tint to-transparent opacity-70" />
-            <span className="relative grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#354fcb] to-[#5269e8] text-white shadow-lg shadow-[#5269e8]/30">
+            <span className="relative grid h-16 w-16 place-items-center rounded-full tf-grad text-white shadow-lg shadow-primary/30">
               <Sparkles className="h-7 w-7 animate-[spin_3s_linear_infinite]" />
             </span>
             <div className="relative">
@@ -367,7 +367,7 @@ export function QuizBuilder({ quiz, quizId, isNew, teacherId, courses, images: i
         </div>
 
         {variant && !variant.loading && (variant.error || variant.questions.length > 0) && (
-          <Card className="mb-4 border border-[#c9cfee] p-4">
+          <Card className="mb-4 border border-[#e2d6dd] p-4">
             <div className="mb-3 flex items-center gap-2">
               <p className="flex-1 text-[13px] font-extrabold text-ink">{t("A doua variantă a testului (propunere AI)")}</p>
               <button type="button" onClick={() => setVariant(null)} className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-muted hover:bg-soft" aria-label={t("Închide")}><X className="h-4 w-4" /></button>
@@ -386,7 +386,7 @@ export function QuizBuilder({ quiz, quizId, isNew, teacherId, courses, images: i
         )}
 
         {questions.length === 0 && !generating && (
-          <div className="rounded-[20px] border-2 border-dashed border-[#c9cfee] p-8 text-center">
+          <div className="rounded-card border-2 border-dashed border-[#e2d6dd] p-8 text-center">
             <p className="text-[13px] font-bold text-ink">{t("Încă nu ai întrebări")}</p>
             <p className="mt-1 text-[12px] text-muted">{t("Generează testul cu AI sau adaugă întrebări manual.")}</p>
           </div>
@@ -454,7 +454,7 @@ export function QuizBuilder({ quiz, quizId, isNew, teacherId, courses, images: i
             const Icon = TYPE_ICONS[k];
             return (
               <button key={k} type="button" onClick={() => { const q = blankQuestion(k); editList(list => [...list, q]); lock(q.id); }} disabled={questions.length >= 100}
-                className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-[#c9cfee] px-3 py-2 text-[11px] font-bold text-primary-2 hover:border-primary hover:bg-soft disabled:opacity-40">
+                className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-[#e2d6dd] px-3 py-2 text-[11px] font-bold text-primary-2 hover:border-primary hover:bg-soft disabled:opacity-40">
                 <Plus className="h-3.5 w-3.5" /><Icon className="h-3.5 w-3.5" /> {t(QUIZ_TYPE_INFO[k].label)}
               </button>
             );

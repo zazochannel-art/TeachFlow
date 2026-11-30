@@ -26,7 +26,7 @@ export function ActionForm({
         <div role="alert" className="rounded-xl bg-[#fff6e5] px-3.5 py-3 text-[12px] font-semibold text-[#8a5a00] sm:col-span-2">
           <p>{state.warn}</p>
           <label className="mt-2 flex cursor-pointer items-center gap-2 font-bold">
-            <input type="checkbox" name="confirm" value="1" className="h-4 w-4 accent-[#5269e8]" /> {t("Salvează oricum")}
+            <input type="checkbox" name="confirm" value="1" className="h-4 w-4 accent-primary" /> {t("Salvează oricum")}
           </label>
         </div>
       )}

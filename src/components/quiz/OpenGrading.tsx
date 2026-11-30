@@ -39,7 +39,7 @@ export function OpenGrading({ attemptId, questions, answers, scores, feedback, a
   };
 
   return (
-    <form action={action} className="rounded-[20px] border border-[#c9cfee] bg-white p-4 sm:p-5">
+    <form action={action} className="rounded-card border border-[#e2d6dd] bg-white p-4 sm:p-5">
       <input type="hidden" name="attempt_id" value={attemptId} />
       <p className="mb-1 text-[14px] font-extrabold text-ink">{t("Notează întrebările deschise")}</p>
       <p className="mb-4 text-[12px] text-muted">{t("Sugestia AI completează nota și comentariul; nota finală se aplică doar după ce salvezi.")}</p>
@@ -60,7 +60,7 @@ export function OpenGrading({ attemptId, questions, answers, scores, feedback, a
                   className="tf-input bg-white py-2 text-[12px]" placeholder={t("Comentariu pentru elev (opțional)")} aria-label={t("Comentariu pentru elev (opțional)")} />
                 {aiReady && (
                   <button type="button" onClick={() => suggest(q)} disabled={busy === q.id || !a}
-                    className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-tint px-3 text-[11px] font-bold text-primary-2 hover:bg-[#dfe3ff] disabled:opacity-50">
+                    className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-tint px-3 text-[11px] font-bold text-primary-2 hover:bg-[#f1d6e8] disabled:opacity-50">
                     {busy === q.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />} {t("Sugestie AI")}
                   </button>
                 )}

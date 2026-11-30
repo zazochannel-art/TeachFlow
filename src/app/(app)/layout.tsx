@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { Sidebar } from "@/components/shell/Sidebar";
+import { NAV_COOKIE, Sidebar } from "@/components/shell/Sidebar";
+import { cookies } from "next/headers";
 import { TopBar, type CurrentLessonChip } from "@/components/shell/TopBar";
 import { loadWorkspace } from "@/lib/data/workspace";
 import { badges, currentLesson, notifications } from "@/lib/data/derive";
@@ -7,14 +8,14 @@ import { dateKey, formatTime } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
 
 /**
- * Full-screen app shell: dark indigo rail pinned to the left edge, white workspace filling
+ * Full-screen app shell: black side menu (wide or collapsed, tf-nav cookie) pinned to the left edge, white workspace filling
  * the rest of the viewport, top bar spanning the main content.
  * The layout stays mounted between pages (only the page segment re-renders), and
  * loading.tsx next to it shows a skeleton instantly while the next page loads.
  * The auth/role guard runs inside loadWorkspace() for every page.
  */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [ws, t] = await Promise.all([loadWorkspace(), getT()]);
+  const [ws, t, jar] = await Promise.all([loadWorkspace(), getT(), cookies()]);
   const now = new Date();
   const lesson = currentLesson(ws, now);
   const current: CurrentLessonChip | null = lesson ? {
@@ -27,8 +28,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const name = ws.profile?.full_name || ws.email?.split("@")[0] || t("Profesor");
 
   return (
-    <div className="flex min-h-dvh w-full bg-white">
-      <Sidebar badges={badges(ws)} admin={ws.isAdmin} />
+    <div className="flex min-h-dvh w-full bg-canvas">
+      <Sidebar badges={badges(ws)} admin={ws.isAdmin} collapsed={jar.get(NAV_COOKIE)?.value === "mini"} />
       <div className="flex min-w-0 flex-1 flex-col px-4 pb-28 pt-5 md:px-8 md:pb-7 md:pt-7 xl:px-10 2xl:px-12">
         <Suspense fallback={<div className="mb-7 h-[54px]" />}>
           <TopBar

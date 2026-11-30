@@ -13,6 +13,6 @@ export function SubjectIcon({ kind, className }: { kind: SubjectKind; className?
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-[20px] border border-line/70 bg-white shadow-card ${className}`}>{children}</div>;
+  return <div className={`rounded-card border border-line/70 bg-white ${className}`}>{children}</div>;
 }
 

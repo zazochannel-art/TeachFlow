@@ -38,13 +38,13 @@ export default async function ParentInvitePage({ params }: { params: Promise<{ t
         <span className="grid h-14 w-14 place-items-center rounded-full bg-tint text-primary"><HeartHandshake className="h-7 w-7" /></span>
         {message ? (
           <>
-            <h1 className="mt-5 text-[22px] font-extrabold tracking-tight text-ink">{t("Invitație indisponibilă")}</h1>
+            <h1 className="mt-5 text-[20px] font-display font-bold tracking-tight text-ink">{t("Invitație indisponibilă")}</h1>
             <p className="mt-2 text-[13px] text-muted">{message}</p>
             <Link href={user ? "/parent" : "/login"} className="tf-btn-ghost mt-6 inline-flex">{user ? t("Mergi la contul tău") : t("Autentificare")}</Link>
           </>
         ) : (
           <>
-            <h1 className="mt-5 text-[22px] font-extrabold tracking-tight text-ink">{t("{name} te invită ca părinte în TeachFlow", { name: preview.teacher_name || t("Profesorul") })}</h1>
+            <h1 className="mt-5 text-[20px] font-display font-bold tracking-tight text-ink">{t("{name} te invită ca părinte în TeachFlow", { name: preview.teacher_name || t("Profesorul") })}</h1>
             <p className="mt-2 text-[13px] text-muted">
               {t("Vei urmări progresul elevului")} <b className="text-ink">{preview.student_name}</b>: {t("orarul, prezența, temele cu notele și plățile. Îi vei putea scrie profesorului.")}
             </p>

@@ -57,7 +57,7 @@ export function FileAttach({ name, folder, initial = [], disabled = false, label
               className="grid h-5 w-5 cursor-pointer place-items-center rounded-md text-muted hover:bg-white hover:text-[#c03a3a]"><X className="h-3 w-3" /></button>
           </span>
         ))}
-        <label className={`flex items-center gap-2 rounded-xl border border-dashed border-[#c9cfee] px-3 py-2 text-[12px] font-bold text-primary-2 ${disabled || files.length >= MAX_FILES ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:border-primary hover:bg-soft"}`}>
+        <label className={`flex items-center gap-2 rounded-xl border border-dashed border-[#e2d6dd] px-3 py-2 text-[12px] font-bold text-primary-2 ${disabled || files.length >= MAX_FILES ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:border-primary hover:bg-soft"}`}>
           {busy > 0 ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Paperclip className="h-3.5 w-3.5" />}
           {busy > 0 ? t("Se încarcă…") : label ?? t("Atașează fișiere")}
           <input ref={inputRef} type="file" multiple accept={FILE_ACCEPT} disabled={disabled || busy > 0 || files.length >= MAX_FILES} className="sr-only"

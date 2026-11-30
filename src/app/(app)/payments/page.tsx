@@ -64,7 +64,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       )}
 
       <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-        <div className={`${stat} rounded-[20px] bg-primary text-white shadow-lift`}>
+        <div className={`${stat} rounded-card tf-grad shadow-lift`}>
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/20 sm:h-11 sm:w-11"><Wallet className="h-5 w-5" /></span>
           <div><p className="text-[11px] text-white/80">{t("Încasat luna aceasta")}</p><p className="text-[18px] font-extrabold">{missing ? "—" : money(paidThisMonth)}</p></div>
         </div>
@@ -109,7 +109,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                     <div className="col-start-3 row-start-2 flex items-center justify-end gap-2 md:w-[228px]">
                       {p.status === "pending" && (
                         <form action={markPaymentPaid}><input type="hidden" name="id" value={p.id} />
-                          <SubmitButton className="inline-flex min-h-9 min-w-9 items-center justify-center gap-1 rounded-xl bg-tint px-3 py-1.5 font-bold text-primary-2 hover:bg-[#dfe4fb]"><Check className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("Încasată")}</span></SubmitButton>
+                          <SubmitButton className="inline-flex min-h-9 min-w-9 items-center justify-center gap-1 rounded-xl bg-tint px-3 py-1.5 font-bold text-primary-2 hover:bg-[#f1d6e8]"><Check className="h-3.5 w-3.5" /> <span className="hidden sm:inline">{t("Încasată")}</span></SubmitButton>
                         </form>
                       )}
                       <a href={`/invoices/${p.id}`} target="_blank" rel="noopener noreferrer" aria-label={t("Factura PDF")} title={t("Factura PDF")} className="grid h-9 w-9 place-items-center rounded-full bg-soft text-muted hover:text-primary"><FileText className="h-3.5 w-3.5" /></a>

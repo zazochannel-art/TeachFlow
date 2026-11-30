@@ -48,28 +48,28 @@ export function TopBar({ todayKey, name, avatarUrl, current, unread, canSignOut 
 
   // The visible dot stays small (20 px); the link around it is a 36 px touch target.
   const roundBtn = "group -m-2 grid h-9 w-9 place-items-center";
-  const dot = "grid h-5 w-5 place-items-center rounded-full bg-ink text-white transition-opacity group-hover:opacity-80";
+  const dot = "tf-grad grid h-5 w-5 place-items-center rounded-full transition-opacity group-hover:opacity-80";
 
   return (
     <header className={`mb-5 flex flex-wrap items-center gap-3 md:mb-7 md:gap-4 ${showDate ? "justify-between" : "justify-end"}`}>
       {showDate && <div className="flex items-center gap-2.5 sm:gap-3.5">
         <Link href={hrefFor(addDays(key, -step))} aria-label={t("Ziua anterioară")} className={roundBtn}><span className={dot}><ChevronLeft className="h-3.5 w-3.5" strokeWidth={2.6} /></span></Link>
-        <h1 className="text-[15px] tracking-tight text-ink sm:text-[17px]">
-          <strong className="font-extrabold">{weekday}</strong>, {rest}
+        <h1 className="font-display text-[14px] uppercase tracking-tight text-ink sm:text-[17px]">
+          <strong className="font-extrabold italic">{weekday}</strong>, <span className="font-semibold">{rest}</span>
         </h1>
         <Link href={hrefFor(addDays(key, step))} aria-label={t("Ziua următoare")} className={roundBtn}><span className={dot}><ChevronRight className="h-3.5 w-3.5" strokeWidth={2.6} /></span></Link>
         <Link href={`/calendar${key === todayKey ? "" : `?date=${key}`}`} aria-label={t("Calendar")}
-          className="ml-1 grid h-8 w-8 place-items-center rounded-full border border-[#cfd3e6] text-ink transition-colors hover:bg-white">
+          className="ml-1 grid h-8 w-8 place-items-center rounded-full border border-line text-ink transition-colors hover:bg-panel">
           <Calendar className="h-3.5 w-3.5" />
         </Link>
         {key !== todayKey && <Link href={base} className="text-[11px] font-bold text-primary">{t("Astăzi")}</Link>}
       </div>}
 
-      <div className="flex h-[54px] w-full items-center overflow-hidden rounded-2xl bg-white shadow-card sm:w-auto">
+      <div className="flex h-[54px] w-full items-center overflow-hidden rounded-full border border-line bg-panel sm:w-auto">
         {current && (
           current.external
-            ? <a href={current.href} target="_blank" rel="noreferrer" className="flex h-full min-w-0 items-center gap-4 rounded-r-2xl bg-primary px-4 text-white sm:px-5" title={current.running ? t("Lecție în desfășurare") : t("Următoarea lecție la {time}", { time: current.time })}><Chip c={current} /></a>
-            : <Link href={current.href} className="flex h-full min-w-0 items-center gap-4 rounded-r-2xl bg-primary px-4 text-white sm:px-5"><Chip c={current} /></Link>
+            ? <a href={current.href} target="_blank" rel="noreferrer" className="flex h-full min-w-0 items-center gap-4 rounded-full tf-grad px-4 sm:px-5" title={current.running ? t("Lecție în desfășurare") : t("Următoarea lecție la {time}", { time: current.time })}><Chip c={current} /></a>
+            : <Link href={current.href} className="flex h-full min-w-0 items-center gap-4 rounded-full tf-grad px-4 sm:px-5"><Chip c={current} /></Link>
         )}
         <div className="ml-auto flex items-center gap-4 px-4 text-ink sm:gap-5 sm:px-5">
           {searching ? (
@@ -85,7 +85,7 @@ export function TopBar({ todayKey, name, avatarUrl, current, unread, canSignOut 
           <div className="h-5 w-px bg-line" />
           <Link href="/dashboard#notificari" aria-label={t("Notificări")} className="relative -m-2.5 grid h-9 w-9 place-items-center hover:opacity-70">
             <Bell className="h-4 w-4" fill="currentColor" />
-            {unread > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-white" />}
+            {unread > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-panel" />}
           </Link>
           <ThemeToggle className="-mx-2" />
           <Link href="/settings" className="flex items-center gap-3 pl-1">

@@ -93,7 +93,7 @@ export function QuestionEditor({
 
   return (
     <li draggable={handle} onDragStart={drag.onDragStart} onDragOver={drag.onDragOver} onDrop={drag.onDrop} onDragEnd={() => { setHandle(false); drag.onDragEnd(); }}
-      className={`rounded-[20px] border bg-white p-4 shadow-card transition-colors sm:p-5 ${drag.over ? "border-primary ring-2 ring-primary/20" : "border-line"}`}>
+      className={`rounded-card border bg-white p-4 shadow-card transition-colors sm:p-5 ${drag.over ? "border-primary ring-2 ring-primary/20" : "border-line"}`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <button type="button" onMouseDown={() => setHandle(true)} onMouseUp={() => setHandle(false)} onTouchStart={() => setHandle(true)}
           className="hidden h-8 w-6 cursor-grab place-items-center text-muted hover:text-ink active:cursor-grabbing sm:grid" aria-label={t("Trage pentru a schimba ordinea")} title={t("Trage pentru a schimba ordinea")}>
@@ -118,7 +118,7 @@ export function QuestionEditor({
         </label>
         <span className="ml-auto flex flex-wrap items-center gap-0.5">
           <button type="button" onClick={onAssist} aria-pressed={assistOpen} title={t("Asistent AI")}
-            className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-bold ${assistOpen ? "bg-primary text-white" : "bg-tint text-primary-2 hover:bg-[#dfe3ff]"}`}>
+            className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-bold ${assistOpen ? "bg-primary text-white" : "bg-tint text-primary-2 hover:bg-[#f1d6e8]"}`}>
             <Sparkles className="h-3.5 w-3.5" /> {t("AI")}
           </button>
           <button type="button" onClick={onToggleLock} className={iconBtn} title={locked ? t("Păstrată la regenerare") : t("Poate fi înlocuită la regenerare")} aria-label={locked ? t("Păstrată la regenerare") : t("Poate fi înlocuită la regenerare")}>

@@ -23,8 +23,8 @@ export async function LegalPage({ docs }: { docs: Record<Lang, LegalDoc> }) {
           </Link>
           <LanguageSwitcher />
         </div>
-        <article className="rounded-[28px] bg-white p-6 shadow-card md:p-10">
-          <h1 className="text-[26px] font-extrabold tracking-tight">{doc.title}</h1>
+        <article className="rounded-card bg-white p-6 shadow-card md:p-10">
+          <h1 className="text-[24px] font-display font-bold tracking-tight">{doc.title}</h1>
           <p className="mt-1 text-[12px] text-muted">{doc.updated}: {formatDate(`${LEGAL_UPDATED}T12:00:00Z`, "UTC", t.locale)}</p>
           <p className="mt-5 text-[14px] leading-relaxed">{fill(doc.intro)}</p>
           {doc.sections.map(s => (

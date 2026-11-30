@@ -67,7 +67,7 @@ function JoinBar({ engine }: { engine: CallEngine }) {
   const t = useT();
   const { joining, error, othersInCall } = engine;
   return (
-    <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-primary px-4 py-2.5 text-white shadow-card">
+    <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl tf-grad px-4 py-2.5 shadow-card">
       <div className="flex min-w-0 items-center gap-3">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/20"><Video className="h-4 w-4" fill="currentColor" /></span>
         <div className="min-w-0">
@@ -142,7 +142,7 @@ function Stage({ engine, me, live, side, openSide, screen, onBoard, lessonTitle 
   };
 
   return (
-    <div ref={rootRef} role="region" aria-label={t("Apel video")} className="fixed inset-0 z-[70] flex flex-col bg-[#0a0a26] text-white">
+    <div ref={rootRef} role="region" aria-label={t("Apel video")} className="fixed inset-0 z-[70] flex flex-col bg-[#050505] text-white">
       {/* top bar */}
       <header className="flex items-center gap-3 px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-5">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary"><Video className="h-4 w-4" fill="currentColor" /></span>
@@ -188,7 +188,7 @@ function Stage({ engine, me, live, side, openSide, screen, onBoard, lessonTitle 
         </main>
 
         {side && (
-          <aside className="absolute inset-x-0 bottom-0 z-10 flex h-[62%] flex-col rounded-t-[20px] bg-[#14143a] shadow-lift ring-1 ring-white/10 md:static md:h-auto md:w-[340px] md:rounded-none md:rounded-l-[20px]">
+          <aside className="absolute inset-x-0 bottom-0 z-10 flex h-[62%] flex-col rounded-t-[20px] bg-[#141414] shadow-lift ring-1 ring-white/10 md:static md:h-auto md:w-[340px] md:rounded-none md:rounded-l-[20px]">
             <div className="flex items-center gap-1 border-b border-white/10 px-3 py-2">
               <SideTab active={side === "chat"} onClick={() => openSide("chat")} icon={MessageSquare} label={t("Chat")} />
               <SideTab active={side === "people"} onClick={() => openSide("people")} icon={Users} label={`${t("Participanți")} (${tiles.length})`} />
@@ -278,7 +278,7 @@ function Panel({ engine, me, live, side, openSide, screen, onStage, t }: ViewPro
       role="region"
       aria-label={t("Apel video")}
       style={view.pos ? { left: view.pos.x, top: view.pos.y } : undefined}
-      className={`fixed z-50 select-none overflow-hidden rounded-[16px] bg-navy shadow-lift ring-1 ring-white/10 ${place ?? ""}`}
+      className={`fixed z-50 select-none overflow-hidden rounded-2xl bg-navy shadow-lift ring-1 ring-white/10 ${place ?? ""}`}
     >
       <div
         onPointerDown={onDragStart}

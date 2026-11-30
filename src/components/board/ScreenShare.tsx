@@ -209,7 +209,7 @@ export function ScreenShare({ lessonId, live, me, teacherId }: Props) {
   if (!isTeacher) {
     if (!remoteStream) return null;
     return (
-      <section className="mb-5 overflow-hidden rounded-[20px] border border-line/70 bg-navy shadow-card">
+      <section className="mb-5 overflow-hidden rounded-card border border-line/70 bg-navy shadow-card">
         <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-white">
           <p className="flex items-center gap-2 text-[13px] font-extrabold"><span className="h-2 w-2 animate-pulse rounded-full bg-red-500" /> {t("Ecranul profesorului")}</p>
           <button type="button" onClick={fullscreen} aria-label={t("Ecran complet")} title={t("Ecran complet")} className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg bg-white/10 hover:bg-white/20"><Maximize2 className="h-4 w-4" /></button>
@@ -238,7 +238,7 @@ export function ScreenShare({ lessonId, live, me, teacherId }: Props) {
         {error && <span className="text-[12px] font-bold text-[#c03a3a]">{error}</span>}
       </div>
       {localStream && (
-        <div className="mt-3 w-full max-w-[360px] overflow-hidden rounded-[16px] border border-line/70 bg-black shadow-card">
+        <div className="mt-3 w-full max-w-[360px] overflow-hidden rounded-2xl border border-line/70 bg-black shadow-card">
           <video ref={videoRef} autoPlay playsInline muted className="block aspect-video w-full object-contain" aria-label={t("Previzualizarea ecranului partajat")} />
         </div>
       )}

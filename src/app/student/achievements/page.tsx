@@ -12,7 +12,7 @@ export default async function StudentAchievements() {
   if (!progress) {
     return (
       <Card className="mx-auto max-w-lg p-8 text-center">
-        <h1 className="text-[20px] font-extrabold">{t("Realizări")}</h1>
+        <h1 className="text-[19px] font-display font-bold">{t("Realizări")}</h1>
         <p className="mt-2 text-[13px] text-muted">{t("Punctele și insignele nu sunt activate de profesorul tău.")}</p>
       </Card>
     );

@@ -44,8 +44,8 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     </Field>
   );
   const sharedBox = (checked: boolean) => (
-    <label className="flex cursor-pointer items-start gap-3 rounded-[16px] bg-soft p-3.5 sm:col-span-2">
-      <input type="checkbox" name="shared" defaultChecked={checked} className="mt-0.5 h-4 w-4 accent-[#5269e8]" />
+    <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-soft p-3.5 sm:col-span-2">
+      <input type="checkbox" name="shared" defaultChecked={checked} className="mt-0.5 h-4 w-4 accent-primary" />
       <span>
         <span className="block text-[13px] font-bold text-ink">{t("Vizibil pentru elevii cursului")}</span>
         <span className="mt-0.5 block text-[12px] text-muted">{t("Elevii înscriși îl găsesc în portal, la „Materiale”. Debifează pentru materiale doar pentru tine.")}</span>

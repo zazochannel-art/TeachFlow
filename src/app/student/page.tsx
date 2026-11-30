@@ -62,7 +62,7 @@ export default async function StudentHome() {
   if (p.mode === "live" && p.links.length === 0) {
     return (
       <Card className="mx-auto max-w-lg p-8 text-center">
-        <h1 className="text-[20px] font-extrabold">{t("Bun venit, {name}!", { name: first })}</h1>
+        <h1 className="text-[19px] font-display font-bold">{t("Bun venit, {name}!", { name: first })}</h1>
         <p className="mt-2 text-[13px] text-muted">{t("Contul tău nu este încă legat de un profesor. Deschide linkul de invitație primit de la profesor.")}</p>
       </Card>
     );
@@ -76,12 +76,12 @@ export default async function StudentHome() {
             ? <AvatarUpload name={p.name} src={p.avatarUrl} size={56} />
             : <Avatar name={p.name} src={p.avatarUrl} size={56} className="ring-4 ring-tint" />}
           <div className="min-w-0">
-            <h1 className="text-[24px] font-extrabold tracking-tight">{t("Bună, {name}!", { name: first })}</h1>
+            <h1 className="text-[22px] font-display font-bold tracking-tight">{t("Bună, {name}!", { name: first })}</h1>
             <p className="mt-0.5 text-[13px] text-muted">{formatDayHeading(today, t.locale).weekday}, {formatDayHeading(today, t.locale).rest}</p>
           </div>
         </div>
 
-        <section style={colorVar(next ? colorOf(p, next.course_id) : "#5269e8")} className="tf-c-tile tf-rise mt-6 rounded-[24px] p-5 shadow-lift sm:p-6">
+        <section style={colorVar(next ? colorOf(p, next.course_id) : "#5269e8")} className="tf-c-tile tf-rise mt-6 rounded-card p-5 shadow-lift sm:p-6">
           {next ? (
             <div className="flex flex-wrap items-center gap-4 sm:gap-5">
               <span className="grid h-12 w-12 shrink-0 sm:h-14 sm:w-14 place-items-center rounded-full bg-white/20"><Video className="h-6 w-6" /></span>
@@ -148,7 +148,7 @@ export default async function StudentHome() {
                     <p className="truncate text-[13px] font-extrabold">{l.title}</p>
                     <p className="text-[11px] text-muted"><CalendarDays className="mr-1 inline h-3 w-3" />{formatDate(l.starts_at, tz, t.locale)} · {formatTime(l.starts_at, tz, t.locale)}</p>
                   </div>
-                  <Link href={`/student/lesson/${l.id}`} aria-label={t("Intră în lecție · {title}", { title: l.title })} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#dfe4fb]"><Video className="h-3.5 w-3.5" /></Link>
+                  <Link href={`/student/lesson/${l.id}`} aria-label={t("Intră în lecție · {title}", { title: l.title })} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#f1d6e8]"><Video className="h-3.5 w-3.5" /></Link>
                 </div>
               );
             })}

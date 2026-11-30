@@ -111,7 +111,7 @@ export function QuizPlayer({ assignmentId, title, instructions, questions, draft
 
   if (done) {
     return (
-      <div className="grid place-items-center rounded-[24px] bg-white p-10 text-center shadow-card">
+      <div className="grid place-items-center rounded-card bg-white p-10 text-center shadow-card">
         <span className="grid h-14 w-14 place-items-center rounded-full bg-[#e7f7ef] text-[#1b8a5a]"><Check className="h-7 w-7" /></span>
         <p className="mt-4 text-[16px] font-extrabold">{preview ? t("Previzualizare încheiată") : t("Testul a fost trimis")}</p>
         <p className="mt-1 text-[12px] text-muted">{preview ? t("Elevul vede aici nota, după ce trimite.") : t("Se încarcă rezultatul…")}</p>
@@ -149,7 +149,7 @@ export function QuizPlayer({ assignmentId, title, instructions, questions, draft
 
       {index === 0 && instructions && <p className="mb-4 whitespace-pre-wrap rounded-2xl bg-soft p-4 text-[13px] text-ink">{instructions}</p>}
 
-      <div className="rounded-[24px] bg-white p-5 shadow-card sm:p-7">
+      <div className="rounded-card bg-white p-5 shadow-card sm:p-7">
         <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-primary-2">{t("Întrebarea {n}", { n: index + 1 })} · {t.n("{n} punct|{n} puncte|{n} de puncte", q.points)}</p>
         {q.type !== "fill" && <p className="whitespace-pre-wrap text-[16px] font-bold leading-snug text-ink">{q.text}</p>}
         {q.image && images[q.image] && (
@@ -185,8 +185,8 @@ export function QuizPlayer({ assignmentId, title, instructions, questions, draft
       </div>
 
       {confirm && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-[#1d1b4b]/40 p-4" role="dialog" aria-modal="true" aria-labelledby="quiz-confirm">
-          <div className="w-full max-w-sm rounded-[24px] bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="quiz-confirm">
+          <div className="w-full max-w-sm rounded-card bg-white p-6 shadow-xl">
             <p id="quiz-confirm" className="text-[16px] font-extrabold">{t("Trimiți testul?")}</p>
             <p className="mt-2 text-[13px] text-muted">
               {answeredCount < questions.length
@@ -221,8 +221,8 @@ function AnswerInput({ q, value, onChange }: { q: PublicQuestion; value: Array<n
             return (
               <button key={n} type="button" role={multi ? "checkbox" : "radio"} aria-checked={on}
                 onClick={() => onChange(multi ? (on ? value.filter(v => Number(v) !== n) : [...value, n]) : [n])}
-                className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-[14px] transition-colors ${on ? "border-primary bg-tint font-bold text-ink" : "border-transparent bg-soft text-ink hover:border-[#c9cfee]"}`}>
-                <span className={`grid h-5 w-5 shrink-0 place-items-center ${multi ? "rounded-md" : "rounded-full"} border-2 ${on ? "border-primary bg-primary text-white" : "border-[#b9bfe0] bg-white"}`}>{on && <Check className="h-3 w-3" strokeWidth={3} />}</span>
+                className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-[14px] transition-colors ${on ? "border-primary bg-tint font-bold text-ink" : "border-transparent bg-soft text-ink hover:border-[#e2d6dd]"}`}>
+                <span className={`grid h-5 w-5 shrink-0 place-items-center ${multi ? "rounded-md" : "rounded-full"} border-2 ${on ? "border-primary bg-primary text-white" : "border-[#d9ccd4] bg-white"}`}>{on && <Check className="h-3 w-3" strokeWidth={3} />}</span>
                 <span className="min-w-0 flex-1">{o}</span>
               </button>
             );

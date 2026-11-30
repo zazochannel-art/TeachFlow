@@ -61,8 +61,8 @@ export default async function SettingsPage() {
                 <Field label="IBAN" htmlFor="invoice_iban"><input id="invoice_iban" name="invoice_iban" maxLength={40} defaultValue={extras.invoice_iban ?? ""} placeholder="MD24AG000225100013104168" className="tf-input" /></Field>
                 <Field label={t("Prefix număr factură")} htmlFor="invoice_prefix"><input id="invoice_prefix" name="invoice_prefix" required maxLength={8} defaultValue={extras.invoice_prefix} className="tf-input uppercase" /></Field>
                 <Field label={t("Notă la final (opțional)")} htmlFor="invoice_note"><input id="invoice_note" name="invoice_note" maxLength={300} defaultValue={extras.invoice_note ?? ""} placeholder={t("ex. Mulțumesc pentru încredere!")} className="tf-input" /></Field>
-                <label className="flex cursor-pointer items-start gap-3 rounded-[16px] bg-soft p-4 sm:col-span-2">
-                  <input type="checkbox" name="invoice_email" defaultChecked={extras.invoice_email} className="mt-0.5 h-4 w-4 accent-[#5269e8]" />
+                <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-soft p-4 sm:col-span-2">
+                  <input type="checkbox" name="invoice_email" defaultChecked={extras.invoice_email} className="mt-0.5 h-4 w-4 accent-primary" />
                   <span>
                     <span className="block text-[13px] font-bold text-ink">{t("Trimite automat facturile părinților pe email")}</span>
                     <span className="mt-0.5 block text-[12px] text-muted">{t("Când înregistrezi o plată, părinții primesc factura PDF; când o marchezi încasată, primesc factura achitată. Părinții o pot descărca oricând și din portal.")}</span>

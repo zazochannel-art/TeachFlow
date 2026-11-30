@@ -108,7 +108,7 @@ export function BoardAccessPanel({ students, writers, online, busy, onToggle, on
   const withAccount = students.filter(s => s.userId) as { userId: string; name: string }[];
   const allOn = withAccount.length > 0 && withAccount.every(s => writers.includes(s.userId));
   return (
-    <div data-testid="board-access-panel" className="rounded-[18px] border border-line/70 bg-white p-3 shadow-card">
+    <div data-testid="board-access-panel" className="rounded-2xl border border-line/70 bg-white p-3 shadow-card">
       <div className="mb-2 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[13px] font-extrabold text-ink">{t("Cine poate desena și scrie pe tablă")}</p>

@@ -17,10 +17,10 @@ export function CourseTile({ card }: { card: CourseCard; index?: number }) {
     <Link
       href={`/courses#${card.id}`}
       style={colorVar(card.color)}
-      className="tf-c-tile relative flex h-[138px] min-w-0 flex-col justify-between overflow-hidden rounded-[20px] p-4 shadow-md transition-transform hover:-translate-y-0.5"
+      className="tf-c-tile relative flex h-[138px] min-w-0 flex-col justify-between overflow-hidden rounded-card p-4 transition-transform hover:-translate-y-0.5"
     >
       <SubjectIcon kind={card.subject} className="pointer-events-none absolute -bottom-3 -right-3 h-20 w-20 opacity-[0.12]" />
-      <div className="line-clamp-2 text-[16px] font-extrabold leading-[1.15]" title={card.title}>{card.title}</div>
+      <div className="line-clamp-2 font-display text-[14px] font-bold uppercase leading-[1.15] tracking-tight" title={card.title}>{card.title}</div>
 
       <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-white/90">
         <span className="flex min-w-0 items-center gap-1.5" title={t("{done} din {total} lecții ținute", { done: card.lessonsDone, total: card.lessonsTotal })}>
@@ -51,9 +51,9 @@ export function CourseTile({ card }: { card: CourseCard; index?: number }) {
 export function CreateCourseTile({ label }: { label?: string }) {
   const t = useT();
   return (
-    <Link href="/courses/new" className="flex h-[138px] flex-col items-center justify-center rounded-[20px] bg-tint p-4 text-ink transition-colors hover:bg-[#dfe4fb]">
-      <Plus className="mb-2 h-5 w-5" strokeWidth={2.4} />
-      <span className="whitespace-pre-line text-center text-[11px] font-bold leading-snug text-[#3b4268]">{label ?? t("Creează un curs\nsau o grupă nouă")}</span>
+    <Link href="/courses/new" className="flex h-[138px] flex-col items-center justify-center rounded-card border-2 border-dashed border-line p-4 text-ink transition-colors hover:border-primary hover:text-primary">
+      <span className="tf-grad mb-2 grid h-9 w-9 place-items-center rounded-full"><Plus className="h-5 w-5" strokeWidth={2.4} /></span>
+      <span className="whitespace-pre-line text-center text-[11px] font-extrabold uppercase leading-snug tracking-wide text-ink/75">{label ?? t("Creează un curs\nsau o grupă nouă")}</span>
     </Link>
   );
 }
@@ -69,7 +69,7 @@ export function Panel({ title, closeHref, children, aside }: { title: string; cl
   return (
     <Card className="mb-6 p-6">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-extrabold text-ink">{title}</h2>
+        <h2 className="font-display text-[14px] font-bold uppercase tracking-wide text-ink">{title}</h2>
         <div className="flex items-center gap-2">{aside}<Link href={closeHref} className="tf-btn-ghost px-3 py-1.5 text-[12px]">{t("Închide")}</Link></div>
       </div>
       {children}
@@ -80,7 +80,7 @@ export function Panel({ title, closeHref, children, aside }: { title: string; cl
 export function MigrationNotice({ table }: { table: string }) {
   const t = useT();
   return (
-    <div className="mb-6 rounded-[20px] border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">
+    <div className="mb-6 rounded-card border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">
       {t("Tabelul {table} nu există încă în baza ta de date. Aplică supabase/migrations/0002_homework_messages_payments.sql în Supabase SQL Editor pentru a activa această pagină.", { table })}
     </div>
   );

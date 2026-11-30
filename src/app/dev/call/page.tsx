@@ -15,8 +15,8 @@ export default async function CallHarness({ searchParams }: { searchParams: Prom
   const id = (sp.id ?? `${role}-1`).replace(/[^a-z0-9-]/gi, "").slice(0, 40);
   const lessonId = /^[0-9a-f-]{36}$/.test(sp.lesson ?? "") ? sp.lesson! : "00000000-0000-4000-8000-0000000000aa";
   return (
-    <main className="min-h-screen bg-[#F1F2FF] p-6">
-      <h1 className="mb-4 text-xl font-extrabold">Call test · {role}</h1>
+    <main className="min-h-screen bg-canvas p-6">
+      <h1 className="mb-4 text-xl font-display font-bold">Call test · {role}</h1>
       <VideoCall
         lessonId={lessonId}
         live

@@ -25,7 +25,7 @@ export async function CallAttendance({ lessonId, timezone }: { lessonId: string;
   const range = s.startedAt && s.endedAt ? `${formatTime(s.startedAt, timezone, t.locale)} – ${formatTime(s.endedAt, timezone, t.locale)}` : "";
 
   return (
-    <details className="mb-4 rounded-[16px] border border-line/70 bg-white px-4 py-3 shadow-card" data-testid="call-attendance">
+    <details className="mb-4 rounded-2xl border border-line/70 bg-white px-4 py-3 shadow-card" data-testid="call-attendance">
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
         <span className="flex items-center gap-1.5 font-extrabold text-ink"><UserCheck className="h-4 w-4 text-primary" /> {t("Prezența la apel")}</span>
         <span className="flex items-center gap-1 text-muted"><Clock className="h-3.5 w-3.5" /> {t("Lecție cu elevii")}: <b className="text-ink">{formatDuration(s.lessonSeconds)}</b></span>

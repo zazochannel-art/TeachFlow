@@ -18,7 +18,7 @@ export default async function ParentProfile() {
       <div className="flex items-center gap-4">
         {demo ? <Avatar name={p.name} src={p.avatarUrl} size={72} className="ring-4 ring-tint" /> : <AvatarUpload name={p.name} src={p.avatarUrl} size={72} />}
         <div className="min-w-0">
-          <h1 className="truncate text-[24px] font-extrabold tracking-tight">{p.name}</h1>
+          <h1 className="truncate text-[22px] font-display font-bold tracking-tight">{p.name}</h1>
           <p className="mt-0.5 text-[13px] text-muted">{t("Profilul meu")}</p>
         </div>
       </div>

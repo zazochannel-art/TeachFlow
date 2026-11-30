@@ -33,21 +33,21 @@ export default async function PublicTeacherPage({ params, searchParams }: Props)
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <header className="bg-navy text-white">
+      <header className="tf-grad">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 md:px-8">
-          <Link href="/" className="flex items-center gap-2 text-[13px] font-extrabold"><GraduationCap className="h-6 w-6 text-primary" fill="rgba(82,105,232,.3)" strokeWidth={1.8} /> TeachFlow</Link>
+          <Link href="/" className="flex items-center gap-2 text-[13px] font-extrabold"><GraduationCap className="h-6 w-6 text-white" fill="rgba(255,255,255,.2)" strokeWidth={1.8} /> TeachFlow</Link>
           <LanguageSwitcher dark />
         </div>
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-10 pt-6 md:flex-row md:items-center md:px-8 md:pb-14 md:pt-8">
           <Avatar name={page.name} src={page.avatar_url} size={112} className="ring-4 ring-white/15" />
           <div className="min-w-0 flex-1">
-            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight md:text-[34px]">{page.name}</h1>
+            <h1 className="text-[26px] font-display font-bold leading-tight tracking-tight md:text-[30px]">{page.name}</h1>
             {page.headline && <p className="mt-1.5 max-w-2xl text-[15px] text-white/85">{page.headline}</p>}
             <div className="mt-4 flex flex-wrap gap-2 text-[12px] font-bold">
               {page.city && <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><MapPin className="h-3.5 w-3.5" />{page.city}</span>}
               {page.lessons_done >= 10 && <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><CalendarCheck className="h-3.5 w-3.5" />{t.n("{n} lecție ținută|{n} lecții ținute|{n} de lecții ținute", page.lessons_done)}</span>}
               {page.students >= 3 && <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><Users className="h-3.5 w-3.5" />{t.n("{n} elev activ|{n} elevi activi|{n} de elevi activi", page.students)}</span>}
-              {page.prices && page.hourly_rate != null && <span className="rounded-full bg-primary px-3 py-1.5">{t("de la {price} / oră", { price: money(page.hourly_rate, page.currency) })}</span>}
+              {page.prices && page.hourly_rate != null && <span className="rounded-full bg-black/20 px-3 py-1.5">{t("de la {price} / oră", { price: money(page.hourly_rate, page.currency) })}</span>}
             </div>
           </div>
           <a href="#inscriere" className="tf-btn w-full justify-center md:w-auto">{t("Înscrie-te la curs")}</a>

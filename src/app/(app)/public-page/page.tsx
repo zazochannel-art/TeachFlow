@@ -24,7 +24,7 @@ export default async function PublicPageSettings({ searchParams }: { searchParam
     return (
       <div>
         <PageHeader title={t("Pagina mea publică")} />
-        <div className="rounded-[20px] border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">{t("Pagina publică nu este activată încă. Aplică supabase/migrations/0015_gamification_invoices_public_page.sql în Supabase SQL Editor.")}</div>
+        <div className="rounded-card border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">{t("Pagina publică nu este activată încă. Aplică supabase/migrations/0015_gamification_invoices_public_page.sql în Supabase SQL Editor.")}</div>
       </div>
     );
   }
@@ -94,8 +94,8 @@ export default async function PublicPageSettings({ searchParams }: { searchParam
               </div>
             )}
             <ActionForm action={savePublicPage} demo={demo} className="grid gap-4">
-              <label className="flex cursor-pointer items-start gap-3 rounded-[16px] bg-soft p-4">
-                <input type="checkbox" name="public_enabled" defaultChecked={demo || extras?.public_enabled} className="mt-0.5 h-4 w-4 accent-[#5269e8]" />
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-soft p-4">
+                <input type="checkbox" name="public_enabled" defaultChecked={demo || extras?.public_enabled} className="mt-0.5 h-4 w-4 accent-primary" />
                 <span>
                   <span className="block text-[13px] font-bold text-ink">{t("Pagina este publică")}</span>
                   <span className="mt-0.5 block text-[12px] text-muted">{t("Oricine are linkul o poate vedea. Debifează ca s-o ascunzi.")}</span>
@@ -112,16 +112,16 @@ export default async function PublicPageSettings({ searchParams }: { searchParam
                 <Field label={t("Telefon afișat (opțional)")} htmlFor="public_phone"><input id="public_phone" name="public_phone" maxLength={40} defaultValue={extras?.public_phone ?? ""} placeholder="+373 …" className="tf-input" /></Field>
               </div>
               <label className="flex cursor-pointer items-center gap-3 text-[13px]">
-                <input type="checkbox" name="public_prices" defaultChecked={demo || (extras?.public_prices ?? true)} className="h-4 w-4 accent-[#5269e8]" /> {t("Arată prețurile cursurilor")}
+                <input type="checkbox" name="public_prices" defaultChecked={demo || (extras?.public_prices ?? true)} className="h-4 w-4 accent-primary" /> {t("Arată prețurile cursurilor")}
               </label>
               {courses.length > 0 && (
-                <fieldset className="rounded-[16px] border border-line p-4">
+                <fieldset className="rounded-2xl border border-line p-4">
                   <legend className="px-1 text-[12px] font-extrabold">{t("Cursuri afișate pe pagină")}</legend>
                   <div className="grid gap-2">
                     {courses.map(c => (
                       <label key={c.id} className="flex cursor-pointer items-center gap-3 text-[13px]">
                         <input type="hidden" name="course_all" value={c.id} />
-                        <input type="checkbox" name="course" value={c.id} defaultChecked={demo || req.publicCourses.has(c.id)} className="h-4 w-4 accent-[#5269e8]" /> {c.title}
+                        <input type="checkbox" name="course" value={c.id} defaultChecked={demo || req.publicCourses.has(c.id)} className="h-4 w-4 accent-primary" /> {c.title}
                       </label>
                     ))}
                   </div>

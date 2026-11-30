@@ -94,7 +94,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
             <div className="tf-scroll flex min-h-[280px] flex-1 flex-col gap-3 overflow-y-auto bg-soft/60 px-4 py-5 sm:px-5 lg:max-h-[520px]">
               {conversation.length === 0 && <p className="m-auto text-[12px] text-muted">{t("Începe conversația cu {name}.", { name: active.full_name.split(" ")[0] })}</p>}
               {conversation.map(m => (
-                <div key={m.id} className={`max-w-[85%] sm:max-w-[78%] rounded-[18px] px-4 py-2.5 text-[12px] leading-relaxed ${m.direction === "outgoing" ? "self-end rounded-br-md bg-primary text-white" : "self-start rounded-bl-md bg-white text-ink shadow-card"}`}>
+                <div key={m.id} className={`max-w-[85%] sm:max-w-[78%] rounded-2xl px-4 py-2.5 text-[12px] leading-relaxed ${m.direction === "outgoing" ? "self-end rounded-br-md bg-primary text-white" : "self-start rounded-bl-md bg-white text-ink shadow-card"}`}>
                   <p className="whitespace-pre-wrap">{m.body}</p>
                   <p className={`mt-1 text-right text-[10px] ${m.direction === "outgoing" ? "text-white/70" : "text-muted"}`}>{formatDate(m.created_at, ws.timezone, t.locale)}, {formatTime(m.created_at, ws.timezone, t.locale)}</p>
                 </div>

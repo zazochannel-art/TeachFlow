@@ -37,7 +37,7 @@ export default async function StudentQuizzes() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-[24px] font-extrabold tracking-tight">{t("Teste")}</h1>
+      <h1 className="text-[22px] font-display font-bold tracking-tight">{t("Teste")}</h1>
       <p className="mt-1 text-[13px] text-muted">{t("Rezolvă testele de la profesori. Nota apare imediat după ce trimiți.")}</p>
       <div className="mt-6">
         {!data.ready && <PendingMigration file="0014" />}

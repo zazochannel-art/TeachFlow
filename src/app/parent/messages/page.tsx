@@ -26,7 +26,7 @@ export default async function ParentMessages({ searchParams }: { searchParams: P
             const mine = m.direction === "incoming";
             const other = mine && m.author_id && m.author_id !== p.userId;
             return (
-              <div key={m.id} className={`max-w-[80%] rounded-[18px] px-4 py-2.5 text-[13px] ${mine ? "self-end bg-primary text-white" : "self-start bg-soft text-ink"}`}>
+              <div key={m.id} className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-[13px] ${mine ? "self-end bg-primary text-white" : "self-start bg-soft text-ink"}`}>
                 <p className="whitespace-pre-wrap">{m.body}</p>
                 <p className={`mt-1 text-[10px] ${mine ? "text-white/70" : "text-muted"}`}>{other ? `${t("Alt părinte")} · ` : ""}{formatDate(m.created_at, p.timezone, t.locale)}, {formatTime(m.created_at, p.timezone, t.locale)}</p>
               </div>

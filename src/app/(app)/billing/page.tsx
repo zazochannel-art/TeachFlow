@@ -36,7 +36,7 @@ export default async function BillingPage() {
         action={<Link href="/settings" className="tf-btn-ghost">{t("Înapoi")}</Link>} />
 
       <div className="mb-8 grid gap-4 md:grid-cols-3">
-        <div className="flex items-center gap-4 rounded-[20px] bg-primary p-5 text-white shadow-lift">
+        <div className="flex items-center gap-4 rounded-card tf-grad p-5 shadow-lift">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/20"><CreditCard className="h-5 w-5" /></span>
           <div>
             <p className="text-[11px] text-white/80">{t("Planul curent")}</p>
@@ -60,12 +60,12 @@ export default async function BillingPage() {
       </div>
 
       {lapsed && (
-        <div className="mb-6 rounded-[20px] border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">
+        <div className="mb-6 rounded-card border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">
           {t("Planul {plan} nu mai este activ, așa că se aplică limitele planului Free. Trimite o cerere ca să-l reînnoiești.", { plan: planOf(sub!.plan_code).name })}
         </div>
       )}
       {notReady && !demo && (
-        <div className="mb-6 rounded-[20px] border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">{t("Aplică migrarea 0005_manual_billing.sql în Supabase pentru abonamente.")}</div>
+        <div className="mb-6 rounded-card border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">{t("Aplică migrarea 0005_manual_billing.sql în Supabase pentru abonamente.")}</div>
       )}
       {pending && (
         <Card className="mb-6 flex flex-wrap items-center gap-4 p-5">
