@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { PDFDocument, rgb } from "pdf-lib";
 
 /** No horizontal scrolling and no uncaught errors on the page. */
 async function healthy(page: Page, errors: string[]) {
@@ -132,6 +133,32 @@ test.describe("teacher workspace (demo)", () => {
     await expect(undo).toBeEnabled();
     await undo.click();
     await expect(redo).toBeEnabled();
+    await healthy(page, errors);
+  });
+
+  test("lesson room: the teacher presents a PDF on the whiteboard", async ({ page, isMobile }) => {
+    test.skip(isMobile, "presentation is checked on desktop");
+    const errors = trackErrors(page);
+    const pdf = await PDFDocument.create();
+    for (const c of [rgb(0.9, 0.2, 0.3), rgb(0.2, 0.4, 0.9)]) {
+      const p = pdf.addPage([800, 450]);
+      p.drawRectangle({ x: 40, y: 40, width: 720, height: 370, color: c });
+    }
+    const buffer = Buffer.from(await pdf.save());
+    await page.goto("/classroom");
+    await page.locator('a[href^="/classroom/"]').first().click();
+    await page.getByTestId("deck-input").setInputFiles({ name: "lectia.pdf", mimeType: "application/pdf", buffer });
+    await expect(page.getByTestId("deck-page")).toHaveText("Slide 1 din 2", { timeout: 20_000 });
+    await page.getByRole("button", { name: "Slide-ul următor" }).click();
+    await expect(page.getByTestId("deck-page")).toHaveText("Slide 2 din 2");
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.getByTestId("deck-page")).toHaveText("Slide 1 din 2");
+    await page.getByRole("button", { name: "Indicator laser (X)" }).click();
+    const box = (await page.locator("canvas").first().boundingBox())!;
+    await page.mouse.move(box.x + 200, box.y + 150, { steps: 5 });
+    await expect(page.locator("canvas").first()).toHaveAttribute("data-strokes", "0");
+    await page.getByRole("button", { name: "Închide prezentarea" }).click();
+    await expect(page.getByTestId("deck-bar")).toBeHidden();
     await healthy(page, errors);
   });
 

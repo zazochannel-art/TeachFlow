@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import {
-  Download, Grid3x3, ImagePlus, Loader2, Maximize2, Minimize2, Paperclip, PencilLine, PencilOff, Redo2, Trash2, Undo2
+  ChevronLeft, ChevronRight, Download, Grid3x3, ImagePlus, Loader2, Maximize2, Minimize2, MousePointer2, Paperclip, PencilLine, PencilOff,
+  Presentation, Redo2, Trash2, Undo2, X
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -16,6 +17,10 @@ import { LessonFiles, type LessonFile } from "./LessonFiles";
 import { useT } from "@/lib/i18n/client";
 import type { BoardAccess } from "@/lib/data/board";
 import { saveBlob } from "@/lib/download";
+import {
+  LASER_TTL, applyDeckEvent, freshTrail, sanitizeDeck, sanitizeDeckEvent, sanitizeLaser, slideRect,
+  type Deck, type DeckEvent, type LaserPoint
+} from "@/lib/board/deck";
 
 import {
   BoardAccessPanel, COLORS, DrawControls, IconButton, PeersBadge, SIZES, StatusDot, TOOL_BUTTONS,
@@ -27,6 +32,7 @@ export type { BoardPeer } from "./WhiteboardParts";
 const ERASER_RADIUS = 14;
 const SAVE_DELAY = 1200;
 const PROGRESS_EVERY = 50;
+const LASER_EVERY = 40;
 
 interface Props {
   lessonId: string;
@@ -56,6 +62,14 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
   const [accessBusy, setAccessBusy] = useState("");
   const [accessNote, setAccessNote] = useState("");
   const [strokes, setStrokes] = useState<Stroke[]>(() => sanitizeBoard(initial));
+  // Presentation mode: PDF slides under the drawings (saved with the board as data.deck).
+  const [deck, setDeck] = useState<Deck | null>(() => sanitizeDeck((initial as { deck?: unknown } | null)?.deck));
+  const deckRef = useRef(deck);
+  const [laser, setLaser] = useState(false);
+  const [slidesBusy, setSlidesBusy] = useState("");
+  const pdfInputRef = useRef<HTMLInputElement>(null);
+  const lasersRef = useRef(new Map<string, LaserPoint[]>());
+  const lastLaserRef = useRef(0);
   const [tool, setTool] = useState<ToolOrEraser>("pen");
   const [color, setColor] = useState(COLORS[0].value);
   const [size, setSize] = useState(SIZES[0].value);
@@ -118,6 +132,18 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
       b.fillRect(0, 0, pw, ph);
       b.setTransform(scale, 0, 0, scale, 0, 0);
       if (gridRef.current) drawGrid(b);
+      // The current slide goes under everything else.
+      const d = deckRef.current;
+      if (d) {
+        const img = getImageRef.current(d.srcs[d.page]);
+        if (img) {
+          const r = slideRect(img.naturalWidth, img.naturalHeight, BOARD_W, BOARD_H);
+          b.drawImage(img, r.x, r.y, r.w, r.h);
+        } else {
+          b.fillStyle = "#f3f4fa";
+          b.fillRect(0, 0, BOARD_W, BOARD_H);
+        }
+      }
       // Pictures go underneath, so drawings made on top of them stay visible.
       for (const s of strokesRef.current) if (s.tool === "image") drawStroke(b, s, fontRef.current, getImageRef.current);
       for (const s of strokesRef.current) if (s.tool !== "image") drawStroke(b, s, fontRef.current);
@@ -130,7 +156,38 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     for (const s of remoteRef.current.values()) drawStroke(ctx, s, fontRef.current);
     if (currentRef.current) drawStroke(ctx, currentRef.current, fontRef.current);
+
+    // Laser pointers: a red dot with a fading trail; keep animating while a trail is visible.
+    const now = performance.now();
+    let alive = false;
+    for (const [by, trail] of lasersRef.current) {
+      const pts = freshTrail(trail, now);
+      if (!pts.length) { lasersRef.current.delete(by); continue; }
+      lasersRef.current.set(by, pts);
+      alive = true;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (let i = 1; i < pts.length; i++) {
+        const a = 1 - (now - pts[i].at) / LASER_TTL;
+        ctx.strokeStyle = `rgba(255, 40, 60, ${Math.max(0, a * 0.55)})`;
+        ctx.lineWidth = 6 * Math.max(0.3, a);
+        ctx.beginPath();
+        ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+        ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.stroke();
+      }
+      const last = pts[pts.length - 1];
+      ctx.shadowColor = "rgba(255, 30, 50, 0.9)";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#ff2a3d";
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    if (alive) rafRef.current = requestAnimationFrame(() => renderRef.current());
   }, []);
+  const renderRef = useRef(render);
 
   const requestDraw = useCallback((baseChanged = false) => {
     if (baseChanged) baseDirtyRef.current = true;
@@ -167,6 +224,11 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
     strokesRef.current = strokes;
     requestDraw(true);
   }, [strokes, requestDraw]);
+
+  useEffect(() => {
+    deckRef.current = deck;
+    requestDraw(true);
+  }, [deck, requestDraw]);
 
   useEffect(() => {
     gridRef.current = grid;
@@ -213,7 +275,7 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
     setSave("saving");
     const { error } = await supabase
       .from("lesson_boards")
-      .upsert({ lesson_id: lessonId, data: { v: 1, strokes: strokesRef.current } }, { onConflict: "lesson_id" });
+      .upsert({ lesson_id: lessonId, data: { v: 1, strokes: strokesRef.current, ...(deckRef.current ? { deck: deckRef.current } : {}) } }, { onConflict: "lesson_id" });
     setSave(error ? "error" : "saved");
   }, [live, lessonId]);
 
@@ -249,6 +311,51 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
     send(ev);
     scheduleSave();
   }, [send, scheduleSave]);
+
+  // ---------- presentation and laser ----------
+
+  /** Runs a presentation change here (from this tab or a peer): slide, drawings and history. */
+  const applyDeck = useCallback((ev: DeckEvent) => {
+    const r = applyDeckEvent(deckRef.current, strokesRef.current, ev);
+    if (r.deck === deckRef.current && r.strokes === strokesRef.current) return;
+    deckRef.current = r.deck;
+    setDeck(r.deck);
+    strokesRef.current = r.strokes;
+    setStrokes(r.strokes);
+    currentRef.current = null;
+    remoteRef.current.clear();
+    setUndoStack([]);
+    setRedoStack([]);
+  }, []);
+
+  /** Teacher: changes the presentation for everybody. */
+  const sendDeck = useCallback((ev: DeckEvent) => {
+    applyDeck(ev);
+    const ch = channelRef.current;
+    if (ch) void ch.send({ type: "broadcast", event: "deck", payload: ev });
+    scheduleSave();
+  }, [applyDeck, scheduleSave]);
+
+  const goToSlide = useCallback((page: number) => {
+    const d = deckRef.current;
+    if (!d || page < 0 || page >= d.srcs.length || page === d.page) return;
+    sendDeck({ type: "slide", page });
+  }, [sendDeck]);
+
+  const onLaser = useCallback((by: string, x: number | null, y: number | null) => {
+    const trail = lasersRef.current.get(by) ?? [];
+    if (x == null || y == null) { lasersRef.current.set(by, trail); requestDraw(); return; }
+    lasersRef.current.set(by, [...trail, { x, y, at: performance.now() }]);
+    requestDraw();
+  }, [requestDraw]);
+
+  const sendLaser = (x: number | null, y: number | null, force = false) => {
+    const now = performance.now();
+    if (!force && now - lastLaserRef.current < LASER_EVERY) return;
+    lastLaserRef.current = now;
+    const ch = channelRef.current;
+    if (ch) void ch.send({ type: "broadcast", event: "laser", payload: { by: tabKeyRef.current, x, y } });
+  };
 
   // ---------- drawing access ----------
 
@@ -331,6 +438,8 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
         .on("broadcast", { event: "board" }, ({ payload }) => onRemote(payload))
         .on("broadcast", { event: "files" }, () => setFilesVersion(v => v + 1))
         .on("broadcast", { event: "access" }, () => { void refreshAccess(); })
+        .on("broadcast", { event: "deck" }, ({ payload }) => { const ev = sanitizeDeckEvent(payload); if (ev) applyDeck(ev); })
+        .on("broadcast", { event: "laser" }, ({ payload }) => { const l = sanitizeLaser(payload); if (l) onLaser(l.by, l.x, l.y); })
         .on("presence", { event: "sync" }, () => {
           const state = channel.presenceState<{ name: string; role: string }>();
           const list: BoardPeer[] = [];
@@ -359,6 +468,13 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
               const known = new Set(next.map(s => s.id));
               const local = strokesRef.current.filter(s => !known.has(s.id) && !pending.some(p => p.type === "add" && p.strokes.some(x => x.id === s.id)));
               next = applyEvent(next, { type: "add", strokes: local });
+              const savedDeck = sanitizeDeck((data.data as { deck?: unknown } | null)?.deck);
+              if (savedDeck?.id !== deckRef.current?.id || savedDeck?.page !== deckRef.current?.page) {
+                // The presentation moved on while this tab was away: take the saved slide as it is.
+                deckRef.current = savedDeck;
+                setDeck(savedDeck);
+                next = sanitizeBoard(data.data);
+              }
               strokesRef.current = next;
               setStrokes(next);
             }
@@ -378,7 +494,7 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
       channelRef.current = null;
       if (ch) void supabase.removeChannel(ch);
     };
-  }, [live, lessonId, me.id, me.name, me.role, requestDraw, refreshAccess, rejoin]);
+  }, [live, lessonId, me.id, me.name, me.role, requestDraw, refreshAccess, rejoin, applyDeck, onLaser]);
 
   // ---------- history ----------
 
@@ -454,7 +570,16 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
     pushHistory({ kind: "add", strokes: [s] });
   }, [color, size, commit, pushHistory]);
 
+  const laserOn = laser && canDraw;
   const onPointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (laserOn) {
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      const { x, y } = toBoard(e);
+      onLaser(tabKeyRef.current || "me", x, y);
+      sendLaser(x, y, true);
+      return;
+    }
     if (!canDraw) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
     // Keep focus where it is (e.g. in the text box) and skip emulated mouse events.
@@ -478,6 +603,14 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (laserOn) {
+      // A mouse shows the laser just by moving; a finger or pen while touching.
+      if (e.pointerType !== "mouse" && !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+      const { x, y } = toBoard(e);
+      onLaser(tabKeyRef.current || "me", x, y);
+      sendLaser(x, y);
+      return;
+    }
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const events = typeof e.nativeEvent.getCoalescedEvents === "function" ? e.nativeEvent.getCoalescedEvents() : [];
     const samples = events.length ? events : [e.nativeEvent];
@@ -503,6 +636,7 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
 
   const onPointerUp = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    if (laserOn) { if (e.pointerType !== "mouse") sendLaser(null, null, true); return; }
     if (tool === "eraser") {
       if (erasedRef.current.length) pushHistory({ kind: "remove", strokes: erasedRef.current });
       erasedRef.current = [];
@@ -562,6 +696,46 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
     pushHistory({ kind: "add", strokes: [stroke] });
   }, [live, lessonId, t, commit, pushHistory]);
 
+  /** Teacher: turns a PDF into slide pictures, uploads them and starts the presentation for everybody. */
+  const startDeck = useCallback(async (file: File) => {
+    setFileError("");
+    if (file.size > MAX_FILE_BYTES) { setFileError(t("„{name}” e prea mare (maxim 25 MB).", { name: file.name })); return; }
+    setSlidesBusy(t("Pregătesc slide-urile…"));
+    try {
+      const { pdfToSlides } = await import("@/lib/board/pdf-slides");
+      const blobs = await pdfToSlides(file, (n, total) => setSlidesBusy(t("Pregătesc slide-urile… {n}/{total}", { n, total })));
+      if (!blobs.length) throw new Error("empty");
+      const srcs: string[] = [];
+      const supabase = live ? createClient() : null;
+      for (const [i, blob] of blobs.entries()) {
+        if (supabase) {
+          setSlidesBusy(t("Încarc slide-urile… {n}/{total}", { n: i + 1, total: blobs.length }));
+          const path = `lesson/${lessonId}/${storageName(`slide-${i + 1}.jpg`, newId())}`;
+          const { error } = await supabase.storage.from(FILES_BUCKET).upload(path, blob, { contentType: "image/jpeg" });
+          if (error) throw error;
+          srcs.push(path);
+        } else {
+          srcs.push(URL.createObjectURL(blob));
+        }
+      }
+      const name = file.name.replace(/\.pdf$/i, "").slice(0, 120) || "PDF";
+      sendDeck({ type: "deck", deck: { id: newId(), name, srcs } });
+    } catch (e) {
+      console.warn("[board] slides", e);
+      setFileError(t("Nu am putut deschide PDF-ul „{name}”.", { name: file.name }));
+    } finally {
+      setSlidesBusy("");
+    }
+  }, [live, lessonId, t, sendDeck]);
+
+  const closeDeck = useCallback(() => {
+    const d = deckRef.current;
+    if (!d) return;
+    const notes = Object.values(d.pages).some(list => list.length > 0) || strokesRef.current.length > 0;
+    if (notes && !window.confirm(t("Închizi prezentarea? Notițele de pe slide-uri se șterg, tabla de dinainte revine."))) return;
+    sendDeck({ type: "deck", deck: null });
+  }, [sendDeck, t]);
+
   const addFiles = useCallback((list: FileList | File[] | null, at?: { x: number; y: number }) => {
     if (!list) return;
     for (const f of [...list].slice(0, 10)) void addFile(f, at);
@@ -587,18 +761,24 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      const d = deckRef.current;
+      if (d && isTeacher && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); goToSlide(d.page + 1); return; }
+        if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); goToSlide(d.page - 1); return; }
+      }
       if (!canDrawRef.current) return;
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
       if (mod && k === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
       if (mod && k === "y") { e.preventDefault(); redo(); return; }
       if (mod || e.altKey) return;
+      if (k === "x") { setLaser(v => !v); return; }
       const btn = TOOL_BUTTONS.find(b => b.key === k);
       if (btn) setTool(btn.tool);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo]);
+  }, [undo, redo, isTeacher, goToSlide]);
 
   // ---------- actions ----------
 
@@ -609,6 +789,12 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, BOARD_W, BOARD_H);
     if (grid) drawGrid(ctx);
+    const d = deckRef.current;
+    const slide = d ? getImageRef.current(d.srcs[d.page]) : null;
+    if (slide) {
+      const r = slideRect(slide.naturalWidth, slide.naturalHeight, BOARD_W, BOARD_H);
+      ctx.drawImage(slide, r.x, r.y, r.w, r.h);
+    }
     for (const s of strokesRef.current) if (s.tool === "image") drawStroke(ctx, s, fontRef.current, getImageRef.current);
     for (const s of strokesRef.current) if (s.tool !== "image") drawStroke(ctx, s, fontRef.current);
     c.toBlob(blob => {
@@ -652,6 +838,15 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
           <input ref={fileInputRef} type="file" multiple accept={FILE_ACCEPT} className="sr-only" tabIndex={-1}
             onChange={e => { addFiles(e.target.files); e.target.value = ""; }} />
           <IconButton label={t("Fișierele lecției")} icon={Paperclip} onClick={() => setShowFiles(v => !v)} pressed={showFiles} />
+          {isTeacher && <button type="button" onClick={() => pdfInputRef.current?.click()} disabled={!!slidesBusy}
+            title={t("Prezentare: deschide un PDF ca slide-uri pe tablă")} aria-label={t("Prezentare din PDF")} data-testid="deck-open"
+            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-tint px-2.5 text-[12px] font-bold text-primary-2 hover:bg-[#f1d6e8] disabled:cursor-not-allowed disabled:opacity-40">
+            {slidesBusy ? <Loader2 className="h-[17px] w-[17px] animate-spin" /> : <Presentation className="h-[17px] w-[17px]" />}
+            <span className="hidden lg:inline">{t("Prezentare")}</span>
+          </button>}
+          {isTeacher && <input ref={pdfInputRef} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} data-testid="deck-input"
+            onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void startDeck(f); }} />}
+          {canDraw && <IconButton label={t("Indicator laser (X)")} icon={MousePointer2} onClick={() => setLaser(v => !v)} pressed={laserOn} />}
         </div>
 
         <span className="mx-1 hidden h-6 w-px bg-line sm:block" />
@@ -691,6 +886,7 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
         </p>
       )}
       {accessNote && <p role="status" data-testid="board-access-note" className="rounded-[14px] bg-tint px-3 py-2 text-[12px] font-bold text-primary-2">{accessNote}</p>}
+      {slidesBusy && <p role="status" className="text-[12px] font-bold text-primary-2">{slidesBusy}</p>}
       {fileError && <p role="alert" className="text-[12px] font-semibold text-[#c03a3a]">{fileError}</p>}
       {showFiles && (
         <LessonFiles lessonId={lessonId} live={live} localFiles={localFiles} version={filesVersion}
@@ -714,12 +910,24 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
             aria-label={`${t("Tabla lecției")} ${title}`}
             data-strokes={strokes.length}
             className="block h-full w-full touch-none select-none"
-            style={{ cursor }}
+            style={{ cursor: laserOn ? "crosshair" : cursor }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
+            onPointerLeave={() => { if (laserOn) sendLaser(null, null, true); }}
           />
+          {deck && (
+            <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[#1c1530]/80 px-1.5 py-1 text-[12px] font-bold text-white shadow-card backdrop-blur" data-testid="deck-bar">
+              {isTeacher && <button type="button" onClick={() => goToSlide(deck.page - 1)} disabled={deck.page === 0} aria-label={t("Slide-ul anterior")}
+                className="grid h-8 w-8 cursor-pointer place-items-center rounded-full hover:bg-white/15 disabled:cursor-default disabled:opacity-35"><ChevronLeft className="h-4 w-4" /></button>}
+              <span className="px-2 tabular-nums" data-testid="deck-page" title={deck.name}>{t("Slide {n} din {total}", { n: deck.page + 1, total: deck.srcs.length })}</span>
+              {isTeacher && <button type="button" onClick={() => goToSlide(deck.page + 1)} disabled={deck.page >= deck.srcs.length - 1} aria-label={t("Slide-ul următor")}
+                className="grid h-8 w-8 cursor-pointer place-items-center rounded-full hover:bg-white/15 disabled:cursor-default disabled:opacity-35"><ChevronRight className="h-4 w-4" /></button>}
+              {isTeacher && <button type="button" onClick={closeDeck} aria-label={t("Închide prezentarea")}
+                className="ml-1 grid h-8 w-8 cursor-pointer place-items-center rounded-full hover:bg-white/15"><X className="h-4 w-4" /></button>}
+            </div>
+          )}
           {dragOver && (
             <div className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-primary/10 text-[14px] font-extrabold text-primary-2 ring-4 ring-inset ring-primary/40">
               {t("Lasă fișierul aici")}
