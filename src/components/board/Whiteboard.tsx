@@ -253,26 +253,6 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
     scheduleSave();
   }, [send, scheduleSave]);
 
-  // The teacher's recorder (RecordLesson) announces itself through this board's channel.
-  useEffect(() => {
-    if (!isTeacher) return;
-    const onRec = (e: Event) => {
-      const on = (e as CustomEvent<{ on?: boolean }>).detail?.on === true;
-      setRecording(on);
-      const ch = channelRef.current;
-      if (ch) void ch.send({ type: "broadcast", event: "rec", payload: { on } });
-    };
-    window.addEventListener("tf-recording", onRec);
-    return () => window.removeEventListener("tf-recording", onRec);
-  }, [isTeacher]);
-
-  // A recording whose reminders stopped (teacher left) is no longer shown.
-  useEffect(() => {
-    if (isTeacher || !recording) return;
-    const id = window.setInterval(() => { if (Date.now() - recSeenRef.current > 40_000) setRecording(false); }, 5000);
-    return () => clearInterval(id);
-  }, [isTeacher, recording]);
-
   // ---------- drawing access ----------
 
   /**
@@ -608,6 +588,26 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
   }, [addFiles]);
+
+  // The teacher's recorder (RecordLesson) announces itself through this board's channel.
+  useEffect(() => {
+    if (!isTeacher) return;
+    const onRec = (e: Event) => {
+      const on = (e as CustomEvent<{ on?: boolean }>).detail?.on === true;
+      setRecording(on);
+      const ch = channelRef.current;
+      if (ch) void ch.send({ type: "broadcast", event: "rec", payload: { on } });
+    };
+    window.addEventListener("tf-recording", onRec);
+    return () => window.removeEventListener("tf-recording", onRec);
+  }, [isTeacher]);
+
+  // A recording whose reminders stopped (teacher left) is no longer shown.
+  useEffect(() => {
+    if (isTeacher || !recording) return;
+    const id = window.setInterval(() => { if (Date.now() - recSeenRef.current > 40_000) setRecording(false); }, 5000);
+    return () => clearInterval(id);
+  }, [isTeacher, recording]);
 
   // ---------- keyboard ----------
 
