@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ClipboardCheck, FileText, Star, Video, Wallet } from "lucide-react";
+import { CalendarDays, ClipboardCheck, FileText, PlayCircle, Star, Video, Wallet } from "lucide-react";
 import { Card, DemoNotice, EmptyNote, Pill, SectionTitle, SubjectIcon } from "@/components/ui";
 import { ActionForm } from "@/components/forms";
 import { loadStudentPortal } from "@/lib/data/student";
@@ -18,6 +18,8 @@ import { storedFiles } from "@/lib/files";
 import { signFiles } from "@/lib/data/files";
 import { demoProgress, loadPortalProgress } from "@/lib/data/progress";
 import { ProgressSummary } from "@/components/ProgressView";
+import { loadMyRecordings } from "@/lib/data/recordings";
+import { formatDuration } from "@/lib/recording/model";
 
 const hwLabel = { assigned: "De făcut", submitted: "Predată", reviewed: "Verificată" } as const;
 const hwTone = { assigned: "amber", submitted: "blue", reviewed: "green" } as const;
@@ -39,9 +41,10 @@ export default async function StudentHome() {
   const pending = p.payments.filter(x => x.status === "pending");
   const first = p.name.split(" ")[0];
   const files = p.mode === "live";
-  const [links, progress] = await Promise.all([
+  const [links, progress, recordings] = await Promise.all([
     files ? signFiles([...todo, ...done].flatMap(h => [...storedFiles(h.attachments), ...storedFiles(h.submission_files)])) : Promise.resolve({} as Record<string, string>),
-    p.mode === "demo" ? Promise.resolve(demoProgress(p, tz)) : loadPortalProgress(p.links, tz)
+    p.mode === "demo" ? Promise.resolve(demoProgress(p, tz)) : loadPortalProgress(p.links, tz),
+    p.mode === "live" ? loadMyRecordings(5) : Promise.resolve([])
   ]);
   const folderFor = (h: Homework) => (files && p.userId ? `sub/${p.userId}/${h.id}` : undefined);
 
@@ -154,6 +157,23 @@ export default async function StudentHome() {
             })}
           </Card>
         </section>
+
+        {recordings.length > 0 && (
+          <section>
+            <SectionTitle>{t("Înregistrări")}</SectionTitle>
+            <Card className="overflow-hidden">
+              {recordings.map(r => (
+                <Link key={r.id} href={`/student/lesson/${r.lesson_id}#recordings`} className="flex items-center gap-3 border-b border-line/70 px-4 py-3 last:border-0 hover:bg-soft">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-tint text-primary-2"><PlayCircle className="h-4 w-4" /></span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-extrabold">{r.lessonTitle || t("Lecție")}</p>
+                    <p className="text-[11px] text-muted">{formatDate(r.created_at, tz, t.locale)} · {formatDuration(r.duration_s)}</p>
+                  </div>
+                </Link>
+              ))}
+            </Card>
+          </section>
+        )}
 
         <section>
           <SectionTitle>{t("Plăți")}</SectionTitle>
