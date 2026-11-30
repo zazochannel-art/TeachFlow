@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { Plus, TrendingUp } from "lucide-react";
 import type { CourseCard } from "@/lib/data/derive";
 import { useT } from "@/lib/i18n/client";
@@ -14,6 +14,8 @@ import { colorVar } from "@/lib/colors";
 export function CourseTile({ card }: { card: CourseCard; index?: number }) {
   const t = useT();
   return (
+    // Same name as the course card on /courses, so the tile morphs into it (view transition).
+    <ViewTransition name={`course-${card.id}`} share="tf-morph" default="none">
     <Link
       href={`/courses#${card.id}`}
       style={colorVar(card.color)}
@@ -45,6 +47,7 @@ export function CourseTile({ card }: { card: CourseCard; index?: number }) {
         </div>
       </div>
     </Link>
+    </ViewTransition>
   );
 }
 

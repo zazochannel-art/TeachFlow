@@ -1607,5 +1607,15 @@ export const en: Record<string, string> = {
   "Super lecție azi, Daniel! Nu uita de propoziții.": "Great lesson today, Daniel! Don't forget the sentences.",
   "Am adăugat exemplele: 4 elevi, 3 cursuri, lecții, teme, mesaje și plăți.": "Examples added: 4 students, 3 courses, lessons, homework, messages and payments.",
   "Nu am putut șterge exemplele. Încearcă din nou.": "Could not delete the examples. Try again.",
-  "Am șters exemplele. Datele tale au rămas neatinse.": "Examples deleted. Your own data is untouched."
+  "Am șters exemplele. Datele tale au rămas neatinse.": "Examples deleted. Your own data is untouched.",
+  "{n} lecție|{n} lecții|{n} de lecții": "{n} lesson|{n} lessons",
+  "{n} temă predată|{n} teme predate|{n} de teme predate": "{n} homework handed in|{n} homework handed in",
+  "fără activitate": "no activity",
+  "Activitate": "Activity",
+  "{n} zile active în ultimele {w} săptămâni": "{n} active days in the last {w} weeks",
+  "Mai puțin": "Less",
+  "Ore predate luna aceasta": "Hours taught this month",
+  "ore": "h",
+  "+{n} noi luna aceasta": "+{n} new this month",
+  "{n}% față de luna trecută": "{n}% vs last month"
 };
