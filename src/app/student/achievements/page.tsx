@@ -3,6 +3,7 @@ import { BadgeGrid, PointHistory, PointRules, ProgressSummary, StreakDays } from
 import { loadStudentPortal } from "@/lib/data/student";
 import { demoProgress, loadPortalProgress } from "@/lib/data/progress";
 import { getT } from "@/lib/i18n/server";
+import { Confetti } from "@/components/fx/Confetti";
 
 /** Points, level, streak and badges of the signed-in student (migration 0015). */
 export default async function StudentAchievements() {
@@ -35,6 +36,7 @@ export default async function StudentAchievements() {
           <section><SectionTitle>{t("Cum câștigi puncte")}</SectionTitle><PointRules t={t} /></section>
         </aside>
       </div>
+      {progress.badges.some(b => b.earned) && <Confetti id={`badges-${progress.badges.filter(b => b.earned).map(b => b.id).join(",")}`} />}
       {p.mode === "demo" && <DemoNotice />}
     </div>
   );

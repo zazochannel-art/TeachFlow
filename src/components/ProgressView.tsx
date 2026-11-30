@@ -43,11 +43,11 @@ export function ProgressSummary({ p, t, href, compact = false }: { p: Progress; 
 export function BadgeGrid({ p, t }: { p: Progress; t: T }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-      {p.badges.map(b => {
+      {p.badges.map((b, i) => {
         const Icon = icons[b.icon];
         return (
           <Card key={b.id} className={`p-4 text-center ${b.earned ? "" : "opacity-70"}`}>
-            <span className={`mx-auto grid h-12 w-12 place-items-center rounded-full ${b.earned ? "bg-gradient-to-br from-[#ffb547] to-[#f07c2b] text-white shadow-md" : "bg-soft text-muted"}`}>
+            <span style={b.earned ? { animationDelay: `${i * 0.06}s` } : undefined} className={`mx-auto grid h-12 w-12 place-items-center rounded-full ${b.earned ? "tf-badge bg-gradient-to-br from-[#ffb547] to-[#f07c2b] text-white shadow-md" : "bg-soft text-muted"}`}>
               <Icon className="h-5 w-5" />
             </span>
             <p className="mt-2 text-[13px] font-extrabold">{t(b.title)}</p>

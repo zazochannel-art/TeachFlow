@@ -1,3 +1,4 @@
+import { Backdrop } from "@/components/fx/Backdrop";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -34,12 +35,13 @@ export default async function PublicTeacherPage({ params, searchParams }: Props)
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <header className="tf-grad">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 md:px-8">
+      <header className="tf-grad tf-grad-flow relative overflow-hidden">
+        <Backdrop tone="onGrad" />
+        <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 md:px-8">
           <Link href="/" aria-label="TeachFlow" className="flex items-center"><span className="tf-solid-white inline-flex items-center rounded-full px-3 py-1.5 shadow-sm"><Logo variant="wordmark" height={22} tone="onLight" /></span></Link>
           <LanguageSwitcher dark />
         </div>
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-10 pt-6 md:flex-row md:items-center md:px-8 md:pb-14 md:pt-8">
+        <div className="relative mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-10 pt-6 md:flex-row md:items-center md:px-8 md:pb-14 md:pt-8">
           <Avatar name={page.name} src={page.avatar_url} size={112} className="ring-4 ring-white/15" />
           <div className="min-w-0 flex-1">
             <h1 className="text-[26px] font-display font-bold leading-tight tracking-tight md:text-[30px]">{page.name}</h1>

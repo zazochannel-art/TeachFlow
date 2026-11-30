@@ -7,7 +7,7 @@ import { loadStudentPayments, loadWorkspace, type Workspace } from "@/lib/data/w
 import { studentLessonTotals } from "@/lib/data/lesson-counts";
 import { deleteStudent, enrollStudent, removeEnrollment, saveStudent } from "@/lib/actions/students";
 import { formatDate, formatMoney, formatTime } from "@/lib/time";
-import { currencyTotals } from "@/lib/data/derive";
+import { colorOf, currencyTotals } from "@/lib/data/derive";
 import { StudentAccess } from "@/components/StudentAccess";
 import { ParentAccess, type LinkedParent } from "@/components/ParentAccess";
 import { ageOn } from "@/lib/time";
@@ -29,6 +29,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
     .filter(s => filter === "all" || s.status === filter)
     .filter(s => !needle || [s.full_name, s.email, s.phone].some(v => v?.toLowerCase().includes(needle)));
   const courseTitle = new Map(ws.courses.map(c => [c.id, c.title]));
+  const firstColor = (id: string) => { const e = ws.enrollments.find(x => x.student_id === id && x.status === "active"); return e ? colorOf(ws, e.course_id) : null; };
   const coursesOf = (id: string) => ws.enrollments.filter(e => e.student_id === id && e.status === "active").map(e => courseTitle.get(e.course_id)).filter(Boolean) as string[];
   const editing = sp.edit ? ws.students.find(s => s.id === sp.edit) : undefined;
   const demo = ws.mode === "demo";
@@ -103,7 +104,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
             return (
               <div key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 border-b border-line/70 px-4 py-3.5 text-[12px] last:border-0 sm:px-5 lg:grid-cols-[1.6fr_1.4fr_1.6fr_.8fr_.9fr_96px] lg:gap-4 lg:py-4">
                 <div className="flex min-w-0 items-center gap-3">
-                  <Avatar name={s.full_name} src={s.avatar_url} size={38} />
+                  <Avatar name={s.full_name} src={s.avatar_url} size={38} ring={firstColor(s.id)} />
                   <div className="min-w-0">
                     <div className="truncate font-extrabold text-ink">{s.full_name}</div>
                     <div className="truncate text-[11px] text-muted">{s.notes || t("din {date}", { date: formatDate(s.created_at, ws.timezone, t.locale) })}</div>

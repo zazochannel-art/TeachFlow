@@ -9,7 +9,7 @@ import { useT } from "@/lib/i18n/client";
  */
 export function PageSkeleton({ label }: { label?: string }) {
   const t = useT();
-  const bar = "animate-pulse rounded-[14px] bg-soft";
+  const bar = "tf-shimmer rounded-[14px]";
   return (
     <div role="status" aria-live="polite" aria-busy="true" className="flex flex-1 flex-col gap-5">
       <span className="sr-only">{label ?? t("Se încarcă…")}</span>

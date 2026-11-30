@@ -12,6 +12,7 @@ import { signPaths } from "@/lib/data/files";
 import { percent, publicQuestions, storedQuestions } from "@/lib/quiz";
 import { formatDate, formatTime } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
+import { Confetti } from "@/components/fx/Confetti";
 
 type Row = {
   title: string; description: string | null; due_at: string | null; starts_at: string | null; status: string;
@@ -79,9 +80,10 @@ export default async function StudentQuiz({ params }: { params: Promise<{ id: st
       <h1 className="text-[22px] font-display font-bold tracking-tight">{quiz.title}</h1>
       {quiz.description && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-soft p-3 text-[13px] text-ink">{quiz.description}</p>}
 
+      {done && passed && <Confetti id={`quiz-${id}-${quiz.attempts_used}`} />}
       {done && (
         <Card className="mt-6 flex flex-wrap items-center gap-4 p-5">
-          <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-full text-[18px] font-extrabold text-white ${passed ? "bg-[#1b8a5a]" : pc != null && pc >= 50 ? "bg-[#d38b12]" : "bg-[#c03a3a]"}`}>{pc}%</span>
+          <span className={`tf-badge grid h-16 w-16 shrink-0 place-items-center rounded-full text-[18px] font-extrabold text-white ${passed ? "bg-[#1b8a5a]" : pc != null && pc >= 50 ? "bg-[#d38b12]" : "bg-[#c03a3a]"}`}>{pc}%</span>
           <div className="min-w-0 flex-1">
             <p className="text-[18px] font-extrabold">{t("Ai obținut {score} din {max} puncte", { score: Number(quiz.score), max: Number(quiz.max_score) })}</p>
             <p className="text-[12px] text-muted">

@@ -1540,5 +1540,8 @@ export const en: Record<string, string> = {
   "În Chrome sau Edge: deschide meniul browserului și alege „Instalează aplicația” sau „Adaugă pe ecranul principal”.": "In Chrome or Edge: open the browser menu and choose “Install app” or “Add to Home screen”.",
   "Pe Mac, în Safari: meniul „Fișier” → „Adaugă în Dock”.": "On a Mac, in Safari: “File” menu → “Add to Dock”.",
   "Firefox pe calculator nu poate pune site-urile pe ecran. Deschide TeachFlow în Chrome sau Edge și instalează-l de acolo; pe Android, în Firefox alege „Adaugă pe ecranul principal”.": "Firefox on a computer cannot add websites to the screen. Open TeachFlow in Chrome or Edge and install it from there; on Android, in Firefox choose “Add to Home screen”.",
-  "Confirmă că nu ești robot și trimite din nou.": "Confirm that you are not a robot and send again."
+  "Confirmă că nu ești robot și trimite din nou.": "Confirm that you are not a robot and send again.",
+  "Săptămâna aceasta: {done} din {total} lecții ținute": "This week: {done} of {total} lessons held",
+  "Nicio lecție planificată săptămâna aceasta": "No lessons planned this week",
+  "{n}% din lecțiile săptămânii": "{n}% of this week's lessons"
 };

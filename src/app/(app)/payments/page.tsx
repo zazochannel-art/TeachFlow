@@ -3,7 +3,7 @@ import { AlertCircle, CalendarCheck, Check, Download, FileText, Pencil, Plus, Tr
 import { Avatar, Card, DemoNotice, EmptyState, Field, MigrationNotice, PageHeader, Panel, Pill, SectionTitle, Tabs } from "@/components/ui";
 import { ActionForm, ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { loadAllPayments, loadWorkspace } from "@/lib/data/workspace";
-import { currencyTotals } from "@/lib/data/derive";
+import { colorOf, currencyTotals } from "@/lib/data/derive";
 import { deletePayment, markPaymentPaid, savePayment } from "@/lib/actions/payments";
 import { dateKey, dayRange, formatDate, formatMoney } from "@/lib/time";
 import type { Lesson, Payment } from "@/types/database";
@@ -98,7 +98,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                 const late = p.status === "pending" && p.due_date && p.due_date < today;
                 return (
                   <div key={p.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-line/70 px-4 py-3.5 text-[12px] last:border-0 md:flex md:flex-wrap md:gap-x-4 md:px-5 md:py-4">
-                    <Avatar name={st?.full_name ?? "?"} src={st?.avatar_url} size={38} />
+                    <Avatar name={st?.full_name ?? "?"} src={st?.avatar_url} size={38} ring={p.course_id ? colorOf(ws, p.course_id) : null} />
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-extrabold">{st?.full_name ?? t("Elev șters")}</div>
                       <div className="truncate text-muted">{[p.invoice_no, p.course_id ? course.get(p.course_id)?.title : null, p.method ? t(methods[p.method]) : null, p.note].filter(Boolean).join(" · ") || "—"}</div>

@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/forms";
 import { loadMessages, loadWorkspace } from "@/lib/data/workspace";
 import { addMessage, markConversationRead } from "@/lib/actions/messages";
 import { dateKey, formatDate, formatTime } from "@/lib/time";
+import { colorOf } from "@/lib/data/derive";
 import { getT } from "@/lib/i18n/server";
 
 export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ student?: string; q?: string; with?: string }> }) {
@@ -37,6 +38,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   // Phones show one pane at a time: the list, or the open conversation with a back link.
   const picked = Boolean(sp.student);
 
+  const firstColor = (id: string) => { const e = ws.enrollments.find(x => x.student_id === id && x.status === "active"); return e ? colorOf(ws, e.course_id) : null; };
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader title={t("Mesaje")} subtitle={t("Conversațiile cu elevii și părinții, într-un singur loc")} />
@@ -53,7 +55,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
             {threads.map(({ s, last, unread }) => (
               <Link key={s.id} href={`/messages?student=${s.id}`}
                 className={`flex items-center gap-3 rounded-2xl p-3 ${active?.id === s.id ? "bg-primary text-white" : "hover:bg-soft"}`}>
-                <Avatar name={s.full_name} src={s.avatar_url} size={38} />
+                <Avatar name={s.full_name} src={s.avatar_url} size={38} ring={active?.id === s.id ? null : firstColor(s.id)} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-[12px] font-extrabold">{s.full_name}</span>
