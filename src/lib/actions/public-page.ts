@@ -7,9 +7,12 @@ import { createClient } from "@/lib/supabase/server";
 import { pushConfigured, pushToUsers, serviceClient, clip } from "@/lib/push/server";
 import { sendEmail } from "@/lib/reminders/email";
 import { isLang, makeT } from "@/lib/i18n/core";
+import { getT } from "@/lib/i18n/server";
 import { SLUG_RE } from "@/lib/slug";
 import { clientIp } from "@/lib/rate-limit";
 import { hashIp, turnstileEnabled, verifyTurnstile } from "@/lib/security/turnstile";
+import { DEFAULT_TZ, formatDate, formatTime } from "@/lib/time";
+import { hoursFromForm, BOOKING_LENGTHS } from "@/lib/booking";
 import { DEMO_STATE, type FormState, optText, parseForm, refresh, teacherCtx, dbError } from "./common";
 
 // Public teacher page (migration 0015): the teacher's settings, the visitors' sign-up form and
@@ -61,6 +64,7 @@ const signupSchema = z.object({
   phone: z.string().trim().max(40).optional().transform(v => (v ? v : null)).refine(v => !v || /^[0-9+() .-]{6,40}$/.test(v), "Telefon invalid."),
   course_id: z.string().trim().optional().transform(v => (v && /^[0-9a-f-]{36}$/i.test(v) ? v : null)),
   message: optText(1000),
+  start: z.string().trim().optional().transform(v => (v && !Number.isNaN(Date.parse(v)) ? new Date(v).toISOString() : null)),
   website: z.string().optional()
 }).refine(v => v.email || v.phone, { message: "Lasă un email sau un număr de telefon, ca profesorul să te poată contacta." });
 
@@ -71,7 +75,9 @@ const SIGNUP_ERRORS: Record<string, string> = {
   invalid_email: "Email invalid.",
   invalid_phone: "Telefon invalid.",
   contact_required: "Lasă un email sau un număr de telefon, ca profesorul să te poată contacta.",
-  invalid_name: "Scrie numele tău."
+  invalid_name: "Scrie numele tău.",
+  slot_taken: "Ora aleasă tocmai a fost ocupată. Alege alta.",
+  booking_off: "Programarea online nu mai este disponibilă. Trimite cererea fără oră."
 };
 
 /** A visitor of /p/<slug> asks to join (no account needed). */
@@ -91,7 +97,9 @@ export async function publicSignup(_: FormState, formData: FormData): Promise<Fo
   const args = { p_slug: v.slug, p_name: v.name, p_email: v.email, p_phone: v.phone, p_course_id: v.course_id, p_student_name: v.student_name, p_message: v.message };
   const db = serviceClient() ?? await createClient();
   if (!db) return { ok: "sent" };
-  let { data: teacherId, error } = await db.rpc("public_signup", { ...args, p_ip_hash: hashIp(ip) });
+  // Migration 0027 adds the chosen time (p_start); a request without a time works with older versions.
+  let { data: teacherId, error } = await db.rpc("public_signup", { ...args, p_ip_hash: hashIp(ip), ...(v.start ? { p_start: v.start } : {}) });
+  if (error && v.start && error.code === "PGRST202") return { error: "Programarea online nu mai este disponibilă. Trimite cererea fără oră." };
   if (error && (error.code === "PGRST202" || /p_ip_hash/.test(error.message))) {
     ({ data: teacherId, error } = await db.rpc("public_signup", args));
   }
@@ -103,15 +111,21 @@ export async function publicSignup(_: FormState, formData: FormData): Promise<Fo
   return { ok: "sent" };
 }
 
+const when = (iso: string, tz: string, locale: string) => `${formatDate(iso, tz, locale)}, ${formatTime(iso, tz, locale)}`;
+
 /** Push and e-mail to the teacher about a new request, after the response is sent. */
-function notifyTeacher(teacherId: string, v: { name: string; student_name: string | null; course_id: string | null; email: string | null; phone: string | null; message: string | null }, origin: string | null) {
+function notifyTeacher(teacherId: string, v: { name: string; student_name: string | null; course_id: string | null; email: string | null; phone: string | null; message: string | null; start: string | null }, origin: string | null) {
   const db = serviceClient();
   if (!db) return;
   const job = async () => {
     const course = v.course_id ? (await db.from("courses").select("title").eq("id", v.course_id).maybeSingle()).data?.title : null;
+    const tz = v.start ? ((await db.from("profiles").select("timezone").eq("id", teacherId).maybeSingle()).data?.timezone as string | undefined) || DEFAULT_TZ : DEFAULT_TZ;
     const who = v.student_name ? `${v.name} (${v.student_name})` : v.name;
     if (pushConfigured()) {
-      await pushToUsers(db, [teacherId], t => ({ title: t("Cerere nouă de înscriere"), body: clip([who, course].filter(Boolean).join(" · ")), url: "/public-page", tag: "signup" }));
+      await pushToUsers(db, [teacherId], t => ({
+        title: v.start ? t("Lecție nouă programată online") : t("Cerere nouă de înscriere"),
+        body: clip([who, v.start ? when(v.start, tz, t.locale) : null, course].filter(Boolean).join(" · ")), url: "/public-page", tag: "signup"
+      }));
     }
     const apiKey = process.env.RESEND_API_KEY, from = process.env.REMINDER_FROM;
     if (!apiKey || !from) return;
@@ -121,7 +135,7 @@ function notifyTeacher(teacherId: string, v: { name: string; student_name: strin
     const t = makeT(isLang(prof?.preferred_language) ? prof.preferred_language : "ro");
     const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
     const rows = [
-      [t("Nume"), who], [t("Curs"), course ?? "—"], [t("Email"), v.email ?? "—"], [t("Telefon"), v.phone ?? "—"], [t("Mesaj"), v.message ?? "—"]
+      [t("Nume"), who], ...(v.start ? [[t("Ora dorită"), `${when(v.start, tz, t.locale)} (${tz})`]] : []), [t("Curs"), course ?? "—"], [t("Email"), v.email ?? "—"], [t("Telefon"), v.phone ?? "—"], [t("Mesaj"), v.message ?? "—"]
     ];
     const appUrl = (process.env.APP_URL || origin || "").replace(/\/$/, "");
     await sendEmail({
@@ -143,7 +157,10 @@ export async function acceptSignup(_: FormState, formData: FormData): Promise<Fo
   const ctx = await teacherCtx();
   if (!ctx) return DEMO_STATE;
   const id = String(formData.get("id") ?? "");
-  const { data: r } = await ctx.supabase.from("signup_requests").select("id, name, student_name, email, phone, message, course_id, status").eq("id", id).eq("teacher_id", ctx.userId).maybeSingle();
+  const cols = "id, name, student_name, email, phone, message, course_id, status";
+  let { data: r } = await ctx.supabase.from("signup_requests").select(`${cols}, requested_start, requested_end`).eq("id", id).eq("teacher_id", ctx.userId).maybeSingle();
+  // Before migration 0027 there is no requested time.
+  if (!r) ({ data: r } = await ctx.supabase.from("signup_requests").select(cols).eq("id", id).eq("teacher_id", ctx.userId).maybeSingle());
   if (!r) return { error: "Cererea nu a fost găsită." };
   if (r.status === "accepted") return { ok: "Elevul a fost deja adăugat." };
 
@@ -165,9 +182,21 @@ export async function acceptSignup(_: FormState, formData: FormData): Promise<Fo
     return { error: dbError(ins.error) };
   }
   if (r.course_id) await ctx.supabase.from("course_enrollments").insert({ teacher_id: ctx.userId, course_id: r.course_id, student_id: ins.data.id });
-  await ctx.supabase.from("signup_requests").update({ status: "accepted", student_id: ins.data.id }).eq("id", r.id).eq("teacher_id", ctx.userId);
+  // A booked time becomes an individual lesson with the new student.
+  const req = r as { requested_start?: string | null; requested_end?: string | null };
+  let lessonId: string | null = null;
+  if (req.requested_start && req.requested_end && new Date(req.requested_end) > new Date()) {
+    const t = await getT();
+    const courseTitle = r.course_id ? (await ctx.supabase.from("courses").select("title").eq("id", r.course_id).maybeSingle()).data?.title : null;
+    const lesson = await ctx.supabase.from("lessons").insert({
+      teacher_id: ctx.userId, student_id: ins.data.id, title: courseTitle ? `${courseTitle} · ${t("Prima lecție")}` : t("Prima lecție"),
+      starts_at: req.requested_start, ends_at: req.requested_end
+    }).select("id").single();
+    lessonId = lesson.data?.id ?? null;
+  }
+  await ctx.supabase.from("signup_requests").update({ status: "accepted", student_id: ins.data.id, ...(lessonId ? { lesson_id: lessonId } : {}) }).eq("id", r.id).eq("teacher_id", ctx.userId);
   refresh();
-  return { ok: "Elevul a fost adăugat. Îl găsești în pagina Elevi." };
+  return { ok: lessonId ? "Elevul a fost adăugat, iar lecția este în calendar." : "Elevul a fost adăugat. Îl găsești în pagina Elevi." };
 }
 
 export async function declineSignup(formData: FormData) {
@@ -184,4 +213,30 @@ export async function deleteSignup(formData: FormData) {
   if (!ctx || !id) return;
   await ctx.supabase.from("signup_requests").delete().eq("id", id).eq("teacher_id", ctx.userId);
   refresh();
+}
+
+const bookingSchema = z.object({
+  booking_enabled: z.literal("on").optional(),
+  booking_minutes: z.coerce.number().int().refine(v => (BOOKING_LENGTHS as readonly number[]).includes(v), "Alege durata lecției."),
+  booking_notice_hours: z.coerce.number().int().min(0).max(336),
+  booking_days: z.coerce.number().int().min(1).max(60)
+});
+
+/** Online booking settings of the public page (migration 0027). */
+export async function saveBooking(_: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await teacherCtx();
+  if (!ctx) return DEMO_STATE;
+  const parsed = parseForm(bookingSchema, formData);
+  if ("error" in parsed) return parsed;
+  const hours = hoursFromForm(name => { const v = formData.get(name); return typeof v === "string" ? v : null; });
+  if ("error" in hours) return hours;
+  const on = parsed.data.booking_enabled === "on";
+  if (on && !hours.hours.length) return { error: "Bifează cel puțin o zi în care primești lecții." };
+  const { error } = await ctx.supabase.from("teacher_profiles").update({
+    booking_enabled: on, booking_minutes: parsed.data.booking_minutes, booking_notice_hours: parsed.data.booking_notice_hours,
+    booking_days: parsed.data.booking_days, booking_hours: hours.hours
+  }).eq("user_id", ctx.userId);
+  if (error) return { error: /booking_/.test(error.message) ? "Programarea online nu este activată încă (lipsește migrarea 0027)." : dbError(error) };
+  refresh();
+  return { ok: on ? "Programarea online este activă." : "Programarea online este oprită." };
 }
