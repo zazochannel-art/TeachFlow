@@ -28,8 +28,8 @@ Open http://localhost:3000.
 
 Without Supabase environment variables, the dashboard displays clearly marked demo data. Authentication actions require Supabase configuration.
 
-## Mobile app
-The Android app lives in [`mobile/`](mobile/README.md) (Expo / React Native). It shows this site in a full-screen WebView and adds native push notifications (Expo push, migration 0022), the back button, file sharing and an offline screen, so every web feature is in the app and accounts are shared. The site detects the app through `window.TeachFlowNative` (`src/lib/native.ts`, `src/components/NativeBridge.tsx`). A test APK is built by the "Android APK" GitHub Actions workflow; see `mobile/README.md` for push setup and Google Play.
+## On phones
+TeachFlow is web-only: everything happens on the site, in any modern browser, on computers and phones. There is no separate mobile app. The site is an installable web app (`public/manifest.webmanifest` + `public/sw.js`): Settings → "TeachFlow pe ecran" (`src/components/InstallApp.tsx`) adds it to the home screen or desktop, where it opens full screen. Notifications are web push (VAPID keys, migration 0013), also on Android and on iPhone once added to the home screen. The old Android shell's table `native_push_tokens` (migration 0022) is no longer used.
 
 ## Commands
 ```bash

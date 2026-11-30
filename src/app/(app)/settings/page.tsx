@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/time";
 import { AvatarUpload } from "@/components/AvatarUpload";
 import { ThemePicker } from "@/components/theme/ThemeToggle";
 import { PushToggle } from "@/components/PushToggle";
+import { InstallApp } from "@/components/InstallApp";
 import { vapidPublicKey } from "@/lib/push/server";
 import { loadTeacherExtras } from "@/lib/data/teacher-extras";
 import { ActionForm } from "@/components/forms";
@@ -110,6 +111,8 @@ export default async function SettingsPage() {
         </Card>
         <div className="mt-7"><SectionTitle>{t("Notificări pe telefon")}</SectionTitle></div>
         <Card className="p-5"><PushToggle publicKey={ws.mode === "live" ? vapidPublicKey() : null} /></Card>
+        <div className="mt-7"><SectionTitle>{t("TeachFlow pe ecran")}</SectionTitle></div>
+        <Card className="p-5"><InstallApp /></Card>
         <div className="mt-7"><SectionTitle>{t("Aspect")}</SectionTitle></div>
         <Card className="p-5"><ThemePicker /></Card>
         <AccountData demo={ws.mode === "demo"} role="teacher" t={t} />

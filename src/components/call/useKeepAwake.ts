@@ -1,24 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
-import { inNativeApp, postNative } from "@/lib/native";
 
 interface WakeLockHandle { release: () => Promise<void>; released?: boolean }
 type WakeLockNavigator = Navigator & { wakeLock?: { request: (type: "screen") => Promise<WakeLockHandle> } };
 
 /**
  * Keeps the screen on while `active` (during a call), so a phone does not go dark and stop the
- * camera while the student only watches and listens. Inside the Android app the app does it
- * (expo-keep-awake, message "keep-awake"); in a browser the Screen Wake Lock API, taken again
+ * camera while the student only watches and listens. Uses the Screen Wake Lock API, taken again
  * when the tab comes back (the browser drops the lock when the tab is hidden).
  */
 export function useKeepAwake(active: boolean) {
   useEffect(() => {
     if (!active) return;
-    if (inNativeApp()) {
-      postNative({ type: "keep-awake", on: true });
-      return () => postNative({ type: "keep-awake", on: false });
-    }
     const nav = navigator as WakeLockNavigator;
     if (!nav.wakeLock) return;
     let lock: WakeLockHandle | null = null;

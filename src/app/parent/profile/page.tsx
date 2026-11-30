@@ -5,6 +5,7 @@ import { loadParentPortal } from "@/lib/data/parent";
 import { updateMyProfile } from "@/lib/actions/student";
 import { getT } from "@/lib/i18n/server";
 import { PushToggle } from "@/components/PushToggle";
+import { InstallApp } from "@/components/InstallApp";
 import { vapidPublicKey } from "@/lib/push/server";
 import { AccountData } from "@/components/AccountData";
 
@@ -32,6 +33,8 @@ export default async function ParentProfile() {
 
       <div className="mt-8"><SectionTitle>{t("Notificări pe telefon")}</SectionTitle></div>
       <Card className="p-5"><PushToggle publicKey={demo ? null : vapidPublicKey()} /></Card>
+      <div className="mt-8"><SectionTitle>{t("TeachFlow pe ecran")}</SectionTitle></div>
+      <Card className="p-5"><InstallApp /></Card>
 
       <div className="mt-8"><SectionTitle>{t("Copiii mei")}</SectionTitle></div>
       <Card className="divide-y divide-line">

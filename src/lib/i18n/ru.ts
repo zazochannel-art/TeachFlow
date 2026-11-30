@@ -1526,5 +1526,11 @@ export const ru: Record<string, string> = {
   "Ai folosit toate cererile AI incluse azi \u00een planul t\u0103u. \u00cencearc\u0103 din nou m\u00e2ine sau treci la un plan superior din pagina Abonament.": "Вы использовали все AI-запросы, включённые в ваш план на сегодня. Попробуйте завтра или перейдите на более высокий план на странице «Подписка».",
   "Limita AI nu este configurat\u0103: aplic\u0103 migrarea supabase/migrations/0023_ai_quota.sql.": "Лимит AI не настроен: примените миграцию supabase/migrations/0023_ai_quota.sql.",
   "Nu am putut verifica limita AI. \u00cencearc\u0103 din nou.": "Не удалось проверить лимит AI. Попробуйте ещё раз.",
-  "{n} cerere AI pe zi|{n} cereri AI pe zi|{n} de cereri AI pe zi": "{n} AI-запрос в день|{n} AI-запроса в день|{n} AI-запросов в день"
+  "{n} cerere AI pe zi|{n} cereri AI pe zi|{n} de cereri AI pe zi": "{n} AI-запрос в день|{n} AI-запроса в день|{n} AI-запросов в день",
+  "TeachFlow pe ecran": "TeachFlow на экране",
+  "TeachFlow este un site: îl poți pune pe ecranul telefonului sau al calculatorului și se deschide ca o aplicație, pe tot ecranul.": "TeachFlow — это сайт: его можно добавить на экран телефона или компьютера, и он будет открываться как приложение, на весь экран.",
+  "TeachFlow este deja pe acest dispozitiv.": "TeachFlow уже добавлен на это устройство.",
+  "Adaugă TeachFlow pe ecran": "Добавить TeachFlow на экран",
+  "Pe iPhone: deschide TeachFlow în Safari, apasă „Partajează”, apoi „Adaugă pe ecranul principal”.": "На iPhone: откройте TeachFlow в Safari, нажмите «Поделиться», затем «На экран „Домой“».",
+  "În Chrome sau Edge: deschide meniul browserului și alege „Instalează aplicația” sau „Adaugă pe ecranul principal”.": "В Chrome или Edge: откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран»."
 };

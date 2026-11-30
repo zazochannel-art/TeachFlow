@@ -30,13 +30,13 @@ export async function GET(request: NextRequest) {
   if (!secret && !dbKey) return NextResponse.json({ error: "CRON_SECRET is not set" }, { status: 503 });
   const db = serviceClient();
   if (dbKey) {
-    if (!db) return NextResponse.json({ error: "push not configured", missing: ["SUPABASE_SECRET_KEY"] }, { status: 503 });
+    if (!db) return NextResponse.json({ error: "push not configured", missing: ["SUPABASE_SECRET_KEY", "VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY"] }, { status: 503 });
     const { data: ok } = await db.rpc("lesson_scheduler_key_ok", { p_key: dbKey });
     if (ok !== true) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   } else if (!secret || !hasCronSecret(authorization, secret)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  if (!db || !pushConfigured()) return NextResponse.json({ error: "push not configured", missing: ["SUPABASE_SECRET_KEY"] }, { status: 503 });
+  if (!db || !pushConfigured()) return NextResponse.json({ error: "push not configured", missing: ["SUPABASE_SECRET_KEY", "VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY"] }, { status: 503 });
 
   const now = new Date();
   const from = soon ? now : new Date(now.getTime() - 14 * 3600000);
