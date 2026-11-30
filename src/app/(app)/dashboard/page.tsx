@@ -1,7 +1,10 @@
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { CourseTile, CreateCourseTile, DemoNotice, EmptyNote, FeedCard, SectionTitle } from "@/components/ui";
 import { Timetable } from "@/components/Timetable";
 import { GettingStarted, gettingStartedSteps } from "@/components/GettingStarted";
+import { RemoveSamplesButton } from "@/components/SampleData";
+import { hasSampleData } from "@/lib/sample";
 import { loadWorkspace } from "@/lib/data/workspace";
 import { colorOf, courseCards, currentLesson, daySlots, lessonSubtitle, notifications, tasks } from "@/lib/data/derive";
 import { dateKey, formatShortDay, formatTime, isDateKey } from "@/lib/time";
@@ -57,7 +60,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <div className="grid flex-1 content-start gap-7 xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-rows-[auto_1fr] xl:gap-x-8">
       <section className="min-w-0 xl:col-start-1 xl:row-start-1">
-        {ws.mode === "live" && <GettingStarted steps={gettingStartedSteps(ws)} />}
+        {ws.mode === "live" && <GettingStarted steps={gettingStartedSteps(ws)} offerSamples={!ws.students.length && !ws.courses.length} />}
+        {ws.mode === "live" && hasSampleData(ws) && (
+          <div className="mb-6 flex flex-wrap items-center gap-3 rounded-card border border-dashed border-line bg-white px-4 py-3">
+            <Sparkles className="h-4 w-4 shrink-0 text-primary" />
+            <p className="min-w-0 flex-1 text-[12px] text-muted">{t("Vezi date de exemplu, marcate cu „Exemplu”. Când adaugi elevii tăi, le poți șterge.")}</p>
+            <RemoveSamplesButton />
+          </div>
+        )}
         <WeekPulse ws={ws} now={now} t={t} greeting={hello} />
         <NextLessonHero lesson={hero} greeting="" />
         <SectionTitle action={cards.length > 4 ? <Link href="/courses" className="text-[11px] font-bold text-primary">{t("Vezi toate")}</Link> : undefined}>
