@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useT } from "@/lib/i18n/client";
+import { Logo } from "@/components/Logo";
 import {
-  BookOpen, CalendarDays, ClipboardList, Globe, GraduationCap, LayoutGrid, Library, Sparkles,
+  BookOpen, CalendarDays, ClipboardList, Globe, LayoutGrid, Library, Sparkles,
   Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Settings, X, ShieldCheck, Users, Video, Wallet
 } from "lucide-react";
 
@@ -56,8 +57,7 @@ export function Sidebar({ badges = {}, admin = false, collapsed: initial = false
       <aside className={`sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto [scrollbar-width:none] border-r border-line bg-rail py-6 text-rail-ink transition-[width] duration-200 md:flex ${collapsed ? "w-[84px] px-3" : "w-[244px] px-4"}`}>
         <div className={`mb-7 flex items-center ${collapsed ? "flex-col gap-3" : "justify-between gap-2 pl-1"}`}>
           <Link href="/dashboard" aria-label="TeachFlow" className="flex min-w-0 items-center gap-2.5">
-            <span className="tf-grad grid h-10 w-10 shrink-0 place-items-center rounded-full"><GraduationCap className="h-5 w-5" strokeWidth={2} /></span>
-            {!collapsed && <span className="truncate font-display text-[13px] font-extrabold uppercase italic tracking-tight">TeachFlow</span>}
+            {collapsed ? <Logo variant="cap" height={30} priority /> : <Logo variant="wordmark" height={40} priority />}
           </Link>
           <button type="button" onClick={toggle} aria-label={collapsed ? t("Extinde meniul") : t("Restrânge meniul")} title={collapsed ? t("Extinde meniul") : t("Restrânge meniul")}
             className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-rail-ink/55 ring-1 ring-line hover:bg-rail-ink/5 hover:text-rail-ink">

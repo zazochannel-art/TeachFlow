@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CalendarDays, GraduationCap, Users, Video } from "lucide-react";
+import { CalendarDays, Users, Video } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { getT } from "@/lib/i18n/server";
 import { LegalLinks } from "@/components/LegalPage";
@@ -13,9 +14,8 @@ export async function AuthShell({ children }: { children: ReactNode }) {
     <main className="flex min-h-screen items-center justify-center bg-canvas p-4 md:p-8">
       <div className="flex w-full max-w-[960px] overflow-hidden rounded-card border border-line bg-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.25)]">
         <aside className="relative hidden w-[380px] shrink-0 flex-col justify-between overflow-hidden border-r border-line bg-tint p-9 text-ink md:flex">
-          <Link href="/" className="relative z-10 flex items-center gap-3">
-            <span className="tf-grad grid h-10 w-10 place-items-center rounded-full"><GraduationCap className="h-5 w-5" strokeWidth={2} /></span>
-            <span className="font-display text-[18px] font-extrabold uppercase italic tracking-tight">TeachFlow</span>
+          <Link href="/" aria-label="TeachFlow" className="relative z-10 mb-8 block w-fit">
+            <Logo variant="full" height={120} priority />
           </Link>
           <div className="relative z-10">
             <span className="tf-grad inline-block px-3 py-1.5 text-[11px] font-extrabold uppercase italic tracking-wide">{t("Platforma pentru profesori independenți.")}</span>

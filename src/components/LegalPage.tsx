@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GraduationCap } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { getT } from "@/lib/i18n/server";
 import { formatDate } from "@/lib/time";
@@ -17,9 +17,8 @@ export async function LegalPage({ docs }: { docs: Record<Lang, LegalDoc> }) {
     <main className="min-h-screen bg-canvas px-4 py-8 md:py-12">
       <div className="mx-auto max-w-3xl">
         <div className="mb-6 flex items-center justify-between gap-4">
-          <Link href="/login" className="flex items-center gap-2 text-ink">
-            <GraduationCap className="h-7 w-7 text-primary" strokeWidth={1.8} />
-            <span className="text-[17px] font-extrabold tracking-tight">TeachFlow</span>
+          <Link href="/login" aria-label="TeachFlow" className="flex items-center">
+            <Logo variant="wordmark" height={34} />
           </Link>
           <LanguageSwitcher />
         </div>

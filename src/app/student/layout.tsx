@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { GraduationCap, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { Avatar } from "@/components/ui";
 import { loadStudentPortal } from "@/lib/data/student";
 import { studentSignOut } from "@/lib/actions/student";
@@ -17,8 +18,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
     <div className="flex min-h-dvh w-full flex-col bg-white">
         <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-3 tf-grad px-4 py-3.5 sm:gap-x-6 sm:px-5 sm:py-4 text-white md:px-8">
           <Link href="/student" className="flex items-center gap-2.5">
-            <GraduationCap className="h-8 w-8 text-white" fill="rgba(255,255,255,.2)" strokeWidth={1.8} />
-            <span className="hidden text-[17px] font-extrabold tracking-tight min-[400px]:inline">TeachFlow</span>
+            <span className="tf-solid-white inline-flex items-center rounded-full px-3 py-1.5 shadow-sm"><Logo variant="wordmark" height={26} tone="onLight" /></span>
           </Link>
           <PortalNav home="/student" messages="/student/messages" extra={[{ href: "/student/quizzes", label: "Teste" }, { href: "/student/achievements", label: "Realizări" }, { href: "/student/materials", label: "Materiale" }, { href: "/student/profile", label: "Profilul meu" }]} unread={unread} label="Portal elev" />
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
