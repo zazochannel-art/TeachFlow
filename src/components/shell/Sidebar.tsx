@@ -69,7 +69,7 @@ export function Sidebar({ badges = {}, admin = false, collapsed: initial = false
             <div key={g.title} className="flex flex-col gap-1">
               {collapsed
                 ? <span aria-hidden className="mx-auto mb-1 h-px w-6 bg-line" />
-                : <p className="mb-1 px-3 text-[10px] font-extrabold uppercase tracking-[.14em] text-rail-ink/40">{t(g.title)}</p>}
+                : <p className="tf-fade mb-1 px-3 text-[10px] font-extrabold uppercase tracking-[.14em] text-rail-ink/40">{t(g.title)}</p>}
               {g.items.map(({ label, href, icon: Icon }) => {
                 const active = isActive(href);
                 return (
@@ -78,15 +78,15 @@ export function Sidebar({ badges = {}, admin = false, collapsed: initial = false
                     href={href}
                     aria-current={active ? "page" : undefined}
                     title={collapsed ? t(label) : undefined}
-                    className={`relative flex items-center rounded-full transition-colors ${collapsed ? "h-11 justify-center" : "h-10 gap-3 px-3"} ${
+                    className={`group relative flex items-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-[.97] ${collapsed ? "h-11 justify-center" : "h-10 gap-3 px-3"} ${
                       active ? "tf-grad shadow-lift" : "text-rail-ink/70 hover:bg-rail-ink/5 hover:text-rail-ink"
                     }`}
                   >
                     <span className="relative">
-                      <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
+                      <Icon className="h-[18px] w-[18px] transition-transform duration-200 group-hover:scale-110" strokeWidth={2.1} />
                       {collapsed && badges[href] > 0 && <span className="absolute -right-2.5 -top-2 grid h-4 min-w-4 place-items-center tf-grad rounded-full px-1 text-[9px] font-extrabold ring-2 ring-rail">{badges[href]}</span>}
                     </span>
-                    {!collapsed && <span className="min-w-0 flex-1 truncate text-[12px] font-extrabold uppercase tracking-wide">{t(label)}</span>}
+                    {!collapsed && <span className="tf-fade min-w-0 flex-1 truncate text-[12px] font-extrabold uppercase tracking-wide">{t(label)}</span>}
                     {!collapsed && badges[href] > 0 && <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[10px] font-extrabold ${active ? "tf-solid-white" : "tf-grad"}`}>{badges[href]}</span>}
                   </Link>
                 );
@@ -114,14 +114,14 @@ function MobileNav({ items, badges, isActive }: { items: readonly NavItem[]; bad
   const restActive = rest.some(i => isActive(i.href));
   const restBadge = rest.some(i => badges[i.href] > 0);
 
-  const tab = (active: boolean) => `flex flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 ${active ? "tf-grad" : "text-rail-ink/65"}`;
+  const tab = (active: boolean) => `flex flex-1 transition-[background-color,color,transform] duration-200 active:scale-95 flex-col items-center gap-1 rounded-2xl px-1 py-2 ${active ? "tf-grad" : "text-rail-ink/65"}`;
 
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-40 bg-black/50 md:hidden" onClick={() => setOpen(false)}>
-          <div className="absolute inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] rounded-card bg-panel p-3 shadow-2xl ring-1 ring-line" onClick={e => e.stopPropagation()}>
-            <div className="grid grid-cols-3 gap-2">
+        <div className="tf-fade fixed inset-0 z-40 bg-black/50 md:hidden" onClick={() => setOpen(false)}>
+          <div className="tf-sheet absolute inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] rounded-card bg-panel p-3 shadow-2xl ring-1 ring-line" onClick={e => e.stopPropagation()}>
+            <div className="tf-stagger grid grid-cols-3 gap-2">
               {rest.map(({ label, href, icon: Icon }) => {
                 const active = isActive(href);
                 return (

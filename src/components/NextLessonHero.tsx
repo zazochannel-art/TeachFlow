@@ -58,8 +58,9 @@ export function NextLessonHero({ lesson, greeting }: { lesson: HeroLesson | null
 
   // A "ticket": gradient stub with the lesson on the left, perforated edge, actions on the right.
   return (
-    <div style={colorVar(lesson.color)} className="tf-grad tf-rise relative mb-7 overflow-hidden rounded-card shadow-lift">
-      <span aria-hidden className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
+    <div style={colorVar(lesson.color)} className="tf-grad tf-grad-flow tf-rise relative mb-7 overflow-hidden rounded-card shadow-lift">
+      <span aria-hidden className="tf-float pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
+      <span aria-hidden className="tf-sheen pointer-events-none absolute inset-0" />
       <div className="relative flex flex-col sm:flex-row">
         <div className="min-w-0 flex-1 p-5 sm:p-7">
           <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-white/85">

@@ -17,7 +17,7 @@ export function CourseTile({ card }: { card: CourseCard; index?: number }) {
     <Link
       href={`/courses#${card.id}`}
       style={colorVar(card.color)}
-      className="tf-c-tile relative flex h-[138px] min-w-0 flex-col justify-between overflow-hidden rounded-card p-4 transition-transform hover:-translate-y-0.5"
+      className="tf-c-tile relative flex h-[138px] min-w-0 flex-col justify-between overflow-hidden rounded-card p-4 tf-lift"
     >
       <SubjectIcon kind={card.subject} className="pointer-events-none absolute -bottom-3 -right-3 h-20 w-20 opacity-[0.12]" />
       <div className="line-clamp-2 font-display text-[14px] font-bold uppercase leading-[1.15] tracking-tight" title={card.title}>{card.title}</div>
@@ -67,7 +67,7 @@ export function DemoNotice() {
 export function Panel({ title, closeHref, children, aside }: { title: string; closeHref: string; children: ReactNode; aside?: ReactNode }) {
   const t = useT();
   return (
-    <Card className="mb-6 p-6">
+    <Card className="tf-rise mb-6 p-6">
       <div className="mb-5 flex items-center justify-between gap-3">
         <h2 className="font-display text-[14px] font-bold uppercase tracking-wide text-ink">{title}</h2>
         <div className="flex items-center gap-2">{aside}<Link href={closeHref} className="tf-btn-ghost px-3 py-1.5 text-[12px]">{t("Închide")}</Link></div>

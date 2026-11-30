@@ -61,7 +61,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <SectionTitle action={cards.length > 4 ? <Link href="/courses" className="text-[11px] font-bold text-primary">{t("Vezi toate")}</Link> : undefined}>
           {t("Cursurile și grupele tale")}
         </SectionTitle>
-        <div className="tf-scroll -mx-4 grid auto-cols-[minmax(150px,46%)] grid-flow-col gap-3 overflow-x-auto px-4 pb-1 sm:auto-cols-[minmax(150px,calc((100%-3rem)/4))] md:mx-0 md:gap-4 md:px-0 2xl:auto-cols-[minmax(140px,calc((100%-4rem)/5))]">
+        <div className="tf-scroll -mx-4 grid auto-cols-[minmax(150px,46%)] grid-flow-col gap-3 overflow-x-auto px-4 pb-1 sm:auto-cols-[minmax(150px,calc((100%-3rem)/4))] md:mx-0 md:gap-4 md:px-0 2xl:auto-cols-[minmax(140px,calc((100%-4rem)/5))] tf-stagger">
           {cards.map((card, i) => <CourseTile key={card.id} card={card} index={i} />)}
           <CreateCourseTile />
         </div>
@@ -79,13 +79,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div className="grid gap-7 md:grid-cols-2 md:gap-6">
           <section id="notificari" className="scroll-mt-6">
             <SectionTitle>{t("Notificări")}</SectionTitle>
-            <div className="space-y-3">
+            <div className="tf-stagger space-y-3">
               {notes.length ? notes.map(n => <FeedCard key={n.id} item={n} />) : <EmptyNote>{t("Nu ai notificări noi.")}</EmptyNote>}
             </div>
           </section>
           <section>
             <SectionTitle>{t("De făcut astăzi")}</SectionTitle>
-            <div className="space-y-3">
+            <div className="tf-stagger space-y-3">
               {todo.length ? todo.map(item => <FeedCard key={item.id} item={item} />) : <EmptyNote>{t("Totul e la zi. Nicio sarcină în așteptare.")}</EmptyNote>}
             </div>
           </section>
