@@ -124,21 +124,22 @@
 /* ---------- Dark theme ---------- */
 .dark {
   color-scheme: dark;
-  --color-navy: #000000;
-  --color-navy-2: #141414;
-  --color-rail: #0a0a0a;
-  --color-rail-ink: #f5f5f5;
-  --color-canvas: #000000;
-  --color-panel: #121212;
-  --color-soft: #1c1c1c;
-  --color-tint: #2a1d27;
+  /* Graphite greys rather than pure black: page #232428, cards #2e2f34, rows #393a40. */
+  --color-navy: #1c1d20;
+  --color-navy-2: #2e2f34;
+  --color-rail: #2a2b30;
+  --color-rail-ink: #f2f2f4;
+  --color-canvas: #232428;
+  --color-panel: #2e2f34;
+  --color-soft: #393a40;
+  --color-tint: #45363f;
   --color-primary: #f0509f;
   --color-primary-2: #ff9bd0;
-  --color-ink: #f5f5f5;
-  --color-muted: #9b9ba1;
-  --color-line: #2a2a2a;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-lift: 0 10px 28px -6px rgba(240, 80, 159, 0.4);
+  --color-ink: #f2f2f4;
+  --color-muted: #a7a8b0;
+  --color-line: #43444b;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 14px rgba(0, 0, 0, 0.18);
+  --shadow-lift: 0 10px 28px -6px rgba(240, 80, 159, 0.35);
 }
 .dark .bg-white { background-color: var(--color-panel); }
 .dark .bg-ink { background-color: var(--color-tint); }
@@ -146,7 +147,7 @@
 .dark .hover\:bg-white:hover { background-color: var(--color-tint); }
 .dark .ring-white { --tw-ring-color: var(--color-panel); }
 .dark .hover\:bg-primary-2:hover { background-color: color-mix(in srgb, var(--color-primary) 82%, #000); }
-.dark .hover\:bg-\[\#f1d6e8\]:hover, .dark .bg-\[\#f1d6e8\] { background-color: #3a2734; }
+.dark .hover\:bg-\[\#f1d6e8\]:hover, .dark .bg-\[\#f1d6e8\] { background-color: #523b49; }
 .dark .bg-\[\#fff8e8\], .dark .bg-\[\#fff4de\] { background-color: #3a2e12; }
 .dark .bg-\[\#fdecec\] { background-color: #3d1c22; }
 .dark .bg-\[\#e7f6ee\], .dark .bg-\[\#e7f7ef\] { background-color: #12352a; }
@@ -156,6 +157,6 @@
 .dark .border-\[\#f3dfb3\], .dark .border-\[\#f0c46b\] { border-color: #6b5420; }
 .dark .border-\[\#f1caca\] { border-color: #6b2a30; }
 .dark .border-\[\#e2d6dd\], .dark .border-\[\#d9ccd4\] { border-color: var(--color-line); }
-.dark .tf-scroll { scrollbar-color: #333 transparent; }
-.dark .tf-scroll::-webkit-scrollbar-thumb { background: #333; }
+.dark .tf-scroll { scrollbar-color: #55565e transparent; }
+.dark .tf-scroll::-webkit-scrollbar-thumb { background: #55565e; }
 .dark .tf-scroll::-webkit-scrollbar-track { background: transparent; }
