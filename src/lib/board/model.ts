@@ -12,7 +12,7 @@ export type Tool = "pen" | "highlighter" | "line" | "arrow" | "rect" | "ellipse"
 export const TOOLS: readonly Tool[] = ["pen", "highlighter", "line", "arrow", "rect", "ellipse", "text", "image"];
 
 /** Image source: a lesson file in Storage (lesson/<lesson id>/<file>), or a local blob: URL in demo mode. */
-const IMAGE_SRC_RE = /^(lesson\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9._-]{1,140}|blob:[A-Za-z0-9:/._%-]{1,200})$/i;
+export const IMAGE_SRC_RE = /^(lesson\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[A-Za-z0-9._-]{1,140}|blob:[A-Za-z0-9:/._%-]{1,200})$/i;
 
 export interface Stroke {
   id: string;
