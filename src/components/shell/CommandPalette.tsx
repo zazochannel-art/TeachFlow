@@ -2,10 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, CalendarPlus, ClipboardPlus, CornerDownLeft, GraduationCap, Moon, Palette, Search, Sparkles, UserPlus, Wallet, type LucideIcon } from "lucide-react";
+import { BookOpen, Globe, CalendarPlus, ClipboardPlus, CornerDownLeft, GraduationCap, Moon, Palette, Search, Sparkles, UserPlus, Wallet, type LucideIcon } from "lucide-react";
 import { navItems } from "@/components/shell/Sidebar";
 import { useT } from "@/lib/i18n/client";
 import { applyTheme } from "@/components/theme/ThemeToggle";
+import { setLanguage } from "@/lib/actions/language";
+import { LANGS, LANG_NAMES } from "@/lib/i18n/core";
 
 export const PALETTE_EVENT = "tf:palette";
 export const openPalette = () => window.dispatchEvent(new Event(PALETTE_EVENT));
@@ -43,6 +45,7 @@ export function CommandPalette({ students, courses }: { students: Array<{ id: st
       { id: "a-pay", group: t("Acțiuni"), label: t("Înregistrează plată"), icon: Wallet, run: go("/payments?new=1") },
       { id: "a-quiz", group: t("Acțiuni"), label: t("Test nou cu AI"), icon: Sparkles, run: go("/quizzes/new") },
       { id: "a-theme", group: t("Acțiuni"), label: t("Schimbă tema (luminos / întunecat)"), icon: Moon, run: () => applyTheme(document.documentElement.classList.contains("dark") ? "light" : "dark") },
+      ...LANGS.filter(l => l !== t.lang).map(l => ({ id: `a-lang-${l}`, group: t("Acțiuni"), label: `${t("Schimbă limba")}: ${LANG_NAMES[l]}`, icon: Globe, run: () => { const f = new FormData(); f.set("lang", l); void setLanguage(f); } })),
       { id: "a-accent", group: t("Acțiuni"), label: t("Alege culoarea de accent"), icon: Palette, run: go("/settings#aspect") }
     ];
     const pages: Entry[] = navItems.map(n => ({ id: `p-${n.href}`, group: t("Pagini"), label: t(n.label), icon: n.icon, run: go(n.href) }));

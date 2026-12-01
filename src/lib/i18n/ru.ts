@@ -790,6 +790,8 @@ export const ru: Record<string, string> = {
   "Bună ziua": "Добрый день",
   "Bună seara": "Добрый вечер",
   "Aspect": "Оформление",
+  "Limbă și aspect": "Язык и оформление",
+  "Schimbă limba": "Сменить язык",
   "Progresul tău · ultimele 30 de zile": "Ваш прогресс · последние 30 дней",
   "{n} absențe": "пропусков: {n}",
   "fără absențe": "без пропусков",
