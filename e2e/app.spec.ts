@@ -60,6 +60,20 @@ test.describe("public pages", () => {
     await healthy(page, errors);
   });
 
+  test("public page lets a visitor book a free time", async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto("/p/demo");
+    const picker = page.getByTestId("slot-picker");
+    await expect(picker).toBeVisible();
+    await picker.getByRole("radio").first().click();
+    await expect(picker.getByRole("radio").first()).toHaveAttribute("aria-checked", "true");
+    await page.locator("#su-name").fill("Ion Popescu");
+    await page.locator("#su-email").fill("ion@example.md");
+    await page.getByRole("button", { name: "Rezervă ora" }).click();
+    await expect(page.getByText(/este rezervată pentru tine/)).toBeVisible();
+    await healthy(page, errors);
+  });
+
   test("register asks to accept the terms", async ({ page }) => {
     await page.goto("/register");
     await expect(page.getByText("Creând contul, accepți")).toBeVisible();

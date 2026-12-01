@@ -6,7 +6,8 @@ import { CalendarCheck, MapPin, Phone, Users } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Avatar, Card, SubjectIcon } from "@/components/ui";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { loadPublicPage } from "@/lib/data/public-page";
+import { loadPublicBooking, loadPublicPage } from "@/lib/data/public-page";
+import { freeSlots } from "@/lib/booking";
 import { subjectKind } from "@/lib/data/derive";
 import { colorVar } from "@/lib/colors";
 import { formatMoney } from "@/lib/time";
@@ -28,8 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Public teacher page: who they are, what they teach, and a sign-up form (no account needed). */
 export default async function PublicTeacherPage({ params, searchParams }: Props) {
   const [{ slug }, sp, t] = await Promise.all([params, searchParams, getT()]);
-  const page = await loadPublicPage(slug);
+  const [page, booking] = await Promise.all([loadPublicPage(slug), loadPublicBooking(slug)]);
   if (!page) notFound();
+  const slots = booking ? freeSlots(booking, new Date()) : [];
   const first = page.name.split(" ")[0] || page.name;
   const money = (n: number, c: string) => formatMoney(n, c, t.locale);
 
@@ -53,7 +55,7 @@ export default async function PublicTeacherPage({ params, searchParams }: Props)
               {page.prices && page.hourly_rate != null && <span className="rounded-full bg-black/20 px-3 py-1.5">{t("de la {price} / oră", { price: money(page.hourly_rate, page.currency) })}</span>}
             </div>
           </div>
-          <a href="#inscriere" className="tf-btn w-full justify-center md:w-auto">{t("Înscrie-te la curs")}</a>
+          <a href="#inscriere" className="tf-btn w-full justify-center md:w-auto">{slots.length ? t("Programează o lecție") : t("Înscrie-te la curs")}</a>
         </div>
       </header>
 
@@ -99,8 +101,9 @@ export default async function PublicTeacherPage({ params, searchParams }: Props)
         <aside id="inscriere" className="scroll-mt-6">
           <Card className="p-6 lg:sticky lg:top-6">
             <h2 className="text-[17px] font-extrabold">{t("Înscrie-te la {name}", { name: first })}</h2>
-            <p className="mb-5 mt-1 text-[12px] text-muted">{t("Lasă datele tale și te contactez pentru o primă lecție.")}</p>
-            <SignupForm slug={page.slug} courses={page.courses.map(c => ({ id: c.id, title: c.title }))} defaultCourse={page.courses.some(c => c.id === sp.curs) ? sp.curs : undefined} turnstileKey={turnstileEnabled() ? turnstileSiteKey() : null} />
+            <p className="mb-5 mt-1 text-[12px] text-muted">{slots.length ? t("Alege o oră liberă și lasă datele tale. Profesorul confirmă lecția.") : t("Lasă datele tale și te contactez pentru o primă lecție.")}</p>
+            <SignupForm slug={page.slug} courses={page.courses.map(c => ({ id: c.id, title: c.title }))} defaultCourse={page.courses.some(c => c.id === sp.curs) ? sp.curs : undefined} turnstileKey={turnstileEnabled() ? turnstileSiteKey() : null}
+              booking={booking && slots.length ? { days: slots, timezone: booking.timezone, minutes: booking.minutes } : null} />
             {page.phone && <a href={`tel:${page.phone.replace(/[^0-9+]/g, "")}`} className="mt-5 flex items-center justify-center gap-2 border-t border-line pt-4 text-[13px] font-bold text-primary"><Phone className="h-4 w-4" />{page.phone}</a>}
           </Card>
         </aside>
