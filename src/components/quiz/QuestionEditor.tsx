@@ -2,7 +2,7 @@
 
 import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import {
-  ArrowDown, ArrowUp, Circle, CheckCircle2, Copy, GripVertical, ImagePlus, Loader2, Lock, LockOpen, Plus, Sparkles, Square, SquareCheck, Trash2, X
+  ArrowDown, ArrowUp, Circle, CheckCircle2, Copy, GripVertical, ImagePlus, Loader2, Plus, Square, SquareCheck, Trash2, X
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { FILES_BUCKET, storageName, uploadContentType } from "@/lib/files";
@@ -41,11 +41,10 @@ const iconBtn = "grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded
  * Images are uploaded straight to Storage under qz/<teacher>/<quiz>/.
  */
 export function QuestionEditor({
-  q, index, total, onChange, onDuplicate, onDelete, onMove, onAssist, assistOpen, locked, onToggleLock, imageFolder, imageUrl, onImageUrl, drag, children
+  q, index, total, onChange, onDuplicate, onDelete, onMove, imageFolder, imageUrl, onImageUrl, drag, children
 }: {
   q: QuizQuestion; index: number; total: number;
   onChange: (q: QuizQuestion) => void; onDuplicate: () => void; onDelete: () => void; onMove: (d: -1 | 1) => void;
-  onAssist: () => void; assistOpen: boolean; locked: boolean; onToggleLock: () => void;
   imageFolder: string | null; imageUrl?: string; onImageUrl: (path: string, url: string) => void;
   drag: { onDragStart: (e: DragEvent) => void; onDragOver: (e: DragEvent) => void; onDrop: (e: DragEvent) => void; onDragEnd: () => void; over: boolean };
   children?: ReactNode;
@@ -117,13 +116,6 @@ export function QuestionEditor({
           <NumberInput value={q.points} onChange={v => set({ points: Math.max(0, Math.min(100, v ?? 0)) })} label={t("Puncte")} className="tf-input w-16 px-2 py-1.5 text-[12px]" />
         </label>
         <span className="ml-auto flex flex-wrap items-center gap-0.5">
-          <button type="button" onClick={onAssist} aria-pressed={assistOpen} title={t("Asistent AI")}
-            className={`flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-bold ${assistOpen ? "bg-primary text-white" : "bg-tint text-primary-2 hover:bg-[#f1d6e8]"}`}>
-            <Sparkles className="h-3.5 w-3.5" /> {t("AI")}
-          </button>
-          <button type="button" onClick={onToggleLock} className={iconBtn} title={locked ? t("Păstrată la regenerare") : t("Poate fi înlocuită la regenerare")} aria-label={locked ? t("Păstrată la regenerare") : t("Poate fi înlocuită la regenerare")}>
-            {locked ? <Lock className="h-3.5 w-3.5 text-primary-2" /> : <LockOpen className="h-3.5 w-3.5" />}
-          </button>
           <button type="button" onClick={() => onMove(-1)} disabled={index === 0} className={iconBtn} aria-label={t("Mută în sus")}><ArrowUp className="h-3.5 w-3.5" /></button>
           <button type="button" onClick={() => onMove(1)} disabled={index === total - 1} className={iconBtn} aria-label={t("Mută în jos")}><ArrowDown className="h-3.5 w-3.5" /></button>
           <button type="button" onClick={onDuplicate} className={iconBtn} aria-label={t("Duplică întrebarea")} title={t("Duplică întrebarea")}><Copy className="h-3.5 w-3.5" /></button>
@@ -195,8 +187,8 @@ export function QuestionEditor({
           <>
             <label className="tf-label" htmlFor={`model-${q.id}`}>{t("Răspuns model și criterii de notare")}</label>
             <textarea id={`model-${q.id}`} rows={3} maxLength={3000} value={q.model_answer} onChange={e => set({ model_answer: e.target.value })} className="tf-input"
-              placeholder={t("Ce trebuie să conțină un răspuns bun. AI-ul folosește textul pentru a propune o notă.")} />
-            <p className="mt-1 text-[11px] text-muted">{t("Răspunsurile deschise le notezi tu; AI-ul poate propune o notă pe care o aprobi.")}</p>
+              placeholder={t("Ce trebuie să conțină un răspuns bun. Te ajută la notare.")} />
+            <p className="mt-1 text-[11px] text-muted">{t("Răspunsurile deschise le notezi tu, după ce elevul trimite testul.")}</p>
           </>
         )}
 

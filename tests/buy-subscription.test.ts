@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { PLANS, YEAR_MONTHS } from "@/lib/plans";
 import { canPay, formatIban, planPrice } from "@/lib/billing";
 import { mentionsUpgrade } from "@/components/UpgradeLink";
-import { QUOTA_EXCEEDED_MSG } from "@/lib/ai/quota";
 import { dbError } from "@/lib/actions/common";
 
 const sql = readFileSync(new URL("../supabase/migrations/0032_buy_subscription.sql", import.meta.url), "utf8");
@@ -51,7 +50,6 @@ describe("billing helpers", () => {
     expect(canPay({ recipient_name: null, mia_phone: "+37369000000", iban: null, bank_name: null, note: null })).toBe(true);
   });
   it("offers the upgrade link on limit messages only", () => {
-    expect(mentionsUpgrade(QUOTA_EXCEEDED_MSG)).toBe(true);
     expect(mentionsUpgrade(dbError({ message: "student_limit_reached" }))).toBe(true);
     expect(mentionsUpgrade("Introdu suma.")).toBe(false);
   });

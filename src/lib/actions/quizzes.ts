@@ -15,8 +15,6 @@ const settingsSchema = z.object({
   id: z.string().uuid().nullable().optional(),
   /** The builder picks the id of a new test up front (images are stored under it). */
   is_new: z.boolean().default(false),
-  /** Saves the questions as a new version of this test (AI variant). */
-  variant_of: z.string().uuid().nullable().optional(),
   title: z.string().trim().min(1, "Adaugă un titlu.").max(160, "Titlul e prea lung."),
   description: z.string().trim().max(2000).nullable().optional(),
   course_id: z.string().uuid().nullable().optional(),
@@ -28,7 +26,6 @@ const settingsSchema = z.object({
   time_limit_min: z.number().int().min(1).max(240).nullable().optional(),
   pass_percent: z.number().int().min(0).max(100).default(50),
   question_types: z.array(z.enum(QUIZ_TYPES as [string, ...string[]])).max(9).default([]),
-  ai_prompt: z.string().trim().max(4000).nullable().optional(),
   max_attempts: z.number().int().min(1).max(20).default(1),
   shuffle: z.boolean().default(false),
   show_answers: z.enum(["after_submit", "after_due", "never"]).default("after_submit"),
@@ -49,7 +46,7 @@ export async function saveQuizDraft(input: unknown): Promise<{ id?: string; erro
   const fields = {
     title: v.title, description: empty(v.description), course_id: v.course_id ?? null, subject: empty(v.subject), level: empty(v.level),
     language: empty(v.language), topic: empty(v.topic), difficulty: v.difficulty ?? null, time_limit_min: v.time_limit_min ?? null,
-    pass_percent: v.pass_percent, question_types: v.question_types, ai_prompt: empty(v.ai_prompt), max_attempts: v.max_attempts,
+    pass_percent: v.pass_percent, question_types: v.question_types, max_attempts: v.max_attempts,
     shuffle: v.shuffle, show_answers: v.show_answers, questions: qs.questions, updated_at: new Date().toISOString()
   };
   if (v.id && !v.is_new) {
@@ -60,16 +57,7 @@ export async function saveQuizDraft(input: unknown): Promise<{ id?: string; erro
     refresh();
     return { id: v.id };
   }
-  let family: { parent_id?: string; version?: number } = {};
-  if (v.variant_of) {
-    const { data: src } = await ctx.supabase.from("quizzes").select("id, parent_id").eq("id", v.variant_of).eq("teacher_id", ctx.userId).maybeSingle();
-    if (src) {
-      const root = (src.parent_id as string | null) ?? (src.id as string);
-      const { data: rows } = await ctx.supabase.from("quizzes").select("version").eq("teacher_id", ctx.userId).or(`id.eq.${root},parent_id.eq.${root}`);
-      family = { parent_id: root, version: Math.min(1000, Math.max(1, ...(rows ?? []).map(r => Number(r.version) || 1)) + 1) };
-    }
-  }
-  const { data, error } = await ctx.supabase.from("quizzes").insert({ ...fields, ...family, ...(v.id ? { id: v.id } : {}), teacher_id: ctx.userId, status: "draft" }).select("id").single();
+  const { data, error } = await ctx.supabase.from("quizzes").insert({ ...fields, ...(v.id ? { id: v.id } : {}), teacher_id: ctx.userId, status: "draft" }).select("id").single();
   if (error) return { error: dbError(error) };
   refresh();
   return { id: data.id as string };
@@ -101,7 +89,7 @@ export async function duplicateQuiz(formData: FormData) {
   const copy = {
     teacher_id: ctx.userId, course_id: q.course_id, description: q.description, questions: q.questions, subject: q.subject, level: q.level,
     language: q.language, topic: q.topic, difficulty: q.difficulty, time_limit_min: q.time_limit_min, pass_percent: q.pass_percent,
-    question_types: q.question_types, ai_prompt: q.ai_prompt, max_attempts: q.max_attempts, shuffle: q.shuffle, show_answers: q.show_answers,
+    question_types: q.question_types, max_attempts: q.max_attempts, shuffle: q.shuffle, show_answers: q.show_answers,
     status: "draft", version, parent_id: asVersion ? root : null,
     title: asVersion ? String(q.title).replace(/ · v\d+$/, "").slice(0, 150) + ` · v${version}` : String(`${q.title} (copie)`).slice(0, 160)
   };
