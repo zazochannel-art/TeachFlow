@@ -19,7 +19,7 @@ export default async function ParentLayout({ children }: { children: React.React
       <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-3 tf-grad px-4 py-3.5 text-white sm:gap-x-6 sm:px-5 sm:py-4 md:px-8">
         <Link href="/parent" className="flex items-center gap-2.5">
           <span className="tf-solid-white inline-flex items-center rounded-full px-3 py-1.5 shadow-sm"><Logo variant="wordmark" height={26} tone="onLight" /></span>
-          <span className="hidden rounded-lg bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white/80 md:inline">{t("Părinte")}</span>
+          <span className="hidden rounded-lg bg-white/15 px-2 py-0.5 text-[11px] font-bold text-white md:inline">{t("Părinte")}</span>
         </Link>
         <PortalNav home="/parent" messages="/parent/messages" extra={[{ href: "/parent/profile", label: "Profilul meu" }]} unread={unread} label="Portal părinte" />
         <div className="ml-auto flex items-center gap-2 sm:gap-3">

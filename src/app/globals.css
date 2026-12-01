@@ -383,12 +383,15 @@ html[class*="tfbg-"] body { background-attachment: fixed; }
   --color-soft: color-mix(in srgb, var(--color-magenta) 8%, #efede9);
   --color-rail: color-mix(in srgb, var(--color-coral) 12%, #f7f5f2);
   --color-line: color-mix(in srgb, var(--color-magenta) 10%, #dedad4);
+  /* Grey text a step darker, so small labels stay readable (≥4.5:1) on the tinted cards. */
+  --color-muted: #5f5f66;
 }
 .dark {
   --color-panel: color-mix(in srgb, var(--color-magenta) 8%, #2e2f34);
   --color-soft: color-mix(in srgb, var(--color-magenta) 9%, #393a40);
   --color-rail: color-mix(in srgb, var(--color-magenta) 6%, #2a2b30);
   --color-line: color-mix(in srgb, var(--color-magenta) 10%, #43444b);
+  --color-muted: #a7a8b0;
 }
 /* Cards and panels: a soft diagonal gradient from coral to magenta over the tinted panel. */
 .bg-white, .bg-panel {
