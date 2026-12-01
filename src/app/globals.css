@@ -299,3 +299,78 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
+
+/* ---------- Page backgrounds (html.tfbg-*, cookie tf-bg, Settings → Aspect) ----------
+   Painted on <body> and fixed to the viewport, so cards scroll over a still background.
+   Colours come from the accent tokens, so every accent set gets a matching background. */
+html[class*="tfbg-"] body { background-attachment: fixed; }
+.tf-bg-swatch { background-color: var(--color-canvas); background-size: auto; }
+/* Gradient: a full-page wash from coral through magenta to a cool violet. */
+.tfbg-gradient body, .tf-bg-swatch.tfbg-gradient {
+  background-image:
+    radial-gradient(60rem 40rem at 15% -10%, color-mix(in srgb, var(--color-coral) 38%, transparent), transparent 65%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--color-coral) 30%, var(--color-canvas)) 0%,
+      color-mix(in srgb, var(--color-magenta) 24%, var(--color-canvas)) 50%,
+      color-mix(in srgb, #5269e8 24%, var(--color-canvas)) 100%);
+}
+.dark.tfbg-gradient body, .dark .tf-bg-swatch.tfbg-gradient {
+  background-image:
+    radial-gradient(60rem 40rem at 15% -10%, color-mix(in srgb, var(--color-coral) 20%, transparent), transparent 65%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--color-coral) 16%, var(--color-canvas)) 0%,
+      color-mix(in srgb, var(--color-magenta) 15%, var(--color-canvas)) 50%,
+      color-mix(in srgb, #5269e8 16%, var(--color-canvas)) 100%);
+}
+/* Aurora: soft accent glows in the corners. */
+.tfbg-aurora body, .tf-bg-swatch.tfbg-aurora {
+  background-image:
+    radial-gradient(46rem 32rem at 22% -12%, color-mix(in srgb, var(--color-coral) 30%, transparent), transparent 70%),
+    radial-gradient(42rem 36rem at 104% 30%, color-mix(in srgb, var(--color-magenta) 18%, transparent), transparent 70%),
+    radial-gradient(46rem 30rem at 45% 112%, color-mix(in srgb, var(--color-primary) 13%, transparent), transparent 70%);
+}
+.dark.tfbg-aurora body, .dark .tf-bg-swatch.tfbg-aurora {
+  background-image:
+    radial-gradient(46rem 32rem at 22% -12%, color-mix(in srgb, var(--color-coral) 15%, transparent), transparent 70%),
+    radial-gradient(42rem 36rem at 104% 30%, color-mix(in srgb, var(--color-magenta) 12%, transparent), transparent 70%),
+    radial-gradient(46rem 30rem at 45% 112%, color-mix(in srgb, var(--color-primary) 9%, transparent), transparent 70%);
+}
+/* Dots: fine dot grid with a faint accent glow at the top. */
+.tfbg-dots body, .tf-bg-swatch.tfbg-dots {
+  background-image:
+    radial-gradient(60rem 26rem at 50% -8%, color-mix(in srgb, var(--color-magenta) 12%, transparent), transparent 70%),
+    radial-gradient(color-mix(in srgb, var(--color-ink) 16%, transparent) 1px, transparent 1.6px);
+  background-size: auto, 22px 22px;
+}
+.dark.tfbg-dots body, .dark .tf-bg-swatch.tfbg-dots {
+  background-image:
+    radial-gradient(60rem 26rem at 50% -8%, color-mix(in srgb, var(--color-magenta) 9%, transparent), transparent 70%),
+    radial-gradient(color-mix(in srgb, var(--color-ink) 11%, transparent) 1px, transparent 1.6px);
+}
+/* Grid: squared exercise-book paper, fading towards the bottom. */
+.tfbg-grid body, .tf-bg-swatch.tfbg-grid {
+  background-image:
+    linear-gradient(180deg, transparent 40%, var(--color-canvas) 100%),
+    linear-gradient(color-mix(in srgb, var(--color-ink) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-ink) 7%, transparent) 1px, transparent 1px);
+  background-size: auto, 28px 28px, 28px 28px;
+}
+.dark.tfbg-grid body, .dark .tf-bg-swatch.tfbg-grid {
+  background-image:
+    linear-gradient(180deg, transparent 40%, var(--color-canvas) 100%),
+    linear-gradient(color-mix(in srgb, var(--color-ink) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-ink) 5%, transparent) 1px, transparent 1px);
+}
+/* Sunset: a diagonal wash from coral to magenta. */
+.tfbg-sunset body, .tf-bg-swatch.tfbg-sunset {
+  background-image: linear-gradient(150deg,
+    color-mix(in srgb, var(--color-coral) 20%, var(--color-canvas)) 0%,
+    var(--color-canvas) 45%,
+    color-mix(in srgb, var(--color-magenta) 14%, var(--color-canvas)) 100%);
+}
+.dark.tfbg-sunset body, .dark .tf-bg-swatch.tfbg-sunset {
+  background-image: linear-gradient(150deg,
+    color-mix(in srgb, var(--color-coral) 12%, var(--color-canvas)) 0%,
+    var(--color-canvas) 45%,
+    color-mix(in srgb, var(--color-magenta) 10%, var(--color-canvas)) 100%);
+}

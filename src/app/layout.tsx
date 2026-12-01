@@ -5,6 +5,7 @@ import { getLang, getT } from "@/lib/i18n/server";
 import { cookies, headers } from "next/headers";
 import { SYSTEM_THEME_SCRIPT, THEME_COOKIE, isTheme } from "@/lib/theme";
 import { ACCENT_COOKIE, isAccent } from "@/lib/accent";
+import { DEFAULT_PAGE_BG, PAGE_BG_COOKIE, isPageBg, pageBgClass } from "@/lib/backdrop";
 import { Toaster } from "@/components/fx/Toaster";
 import { ErrorReporter } from "@/components/ErrorReporter";
 import { ServiceWorker } from "@/components/ServiceWorker";
@@ -45,8 +46,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const theme = isTheme(raw) ? raw : "light";
   const rawAccent = jar.get(ACCENT_COOKIE)?.value;
   const accent = isAccent(rawAccent) && rawAccent !== "festival" ? ` accent-${rawAccent}` : "";
+  const rawBg = jar.get(PAGE_BG_COOKIE)?.value;
+  const pageBg = pageBgClass(isPageBg(rawBg) ? rawBg : DEFAULT_PAGE_BG);
   return (
-    <html lang={lang} className={`${body.variable} ${head.variable}${theme === "dark" ? " dark" : ""}${accent}`} suppressHydrationWarning>
+    <html lang={lang} className={`${body.variable} ${head.variable}${theme === "dark" ? " dark" : ""}${accent}${pageBg ? ` ${pageBg}` : ""}`} suppressHydrationWarning>
       <head>{theme === "system" && <script nonce={nonce} dangerouslySetInnerHTML={{ __html: SYSTEM_THEME_SCRIPT }} />}</head>
       <body><I18nProvider lang={lang}>{children}<Toaster /></I18nProvider><ErrorReporter /><ServiceWorker /></body>
     </html>

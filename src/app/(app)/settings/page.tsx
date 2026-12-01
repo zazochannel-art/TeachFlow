@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/time";
 import { AvatarUpload } from "@/components/AvatarUpload";
 import { ThemePicker } from "@/components/theme/ThemeToggle";
 import { AccentPicker } from "@/components/theme/AccentPicker";
+import { BackgroundPicker } from "@/components/theme/BackgroundPicker";
 import { PushToggle } from "@/components/PushToggle";
 import { InstallApp } from "@/components/InstallApp";
 import { vapidPublicKey } from "@/lib/push/server";
@@ -124,7 +125,7 @@ export default async function SettingsPage() {
           {hasSampleData(ws) ? <RemoveSamplesButton demo={ws.mode === "demo"} /> : <LoadSamplesButton demo={ws.mode === "demo"} />}
         </Card>
         <div id="aspect" className="mt-7 scroll-mt-6"><SectionTitle>{t("Aspect")}</SectionTitle></div>
-        <Card className="space-y-5 p-5"><ThemePicker /><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Culoarea de accent")}</p><AccentPicker /></div></Card>
+        <Card className="space-y-5 p-5"><ThemePicker /><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Culoarea de accent")}</p><AccentPicker /></div><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Fundalul paginilor")}</p><BackgroundPicker /></div></Card>
         <AccountData demo={ws.mode === "demo"} role="teacher" t={t} />
         {ws.mode === "demo" && <DemoNotice />}
       </section>
