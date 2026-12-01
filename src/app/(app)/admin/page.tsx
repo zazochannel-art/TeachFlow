@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { Avatar, Card, PageHeader, Pill } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { loadWorkspace, requireTeacher } from "@/lib/data/workspace";
-import { adminCloseRequest, adminSetSubscription } from "@/lib/actions/billing";
+import { adminCloseRequest, adminConfirmPlanRequest, adminSaveBillingSettings, adminSetSubscription } from "@/lib/actions/billing";
+import type { BillingSettings } from "@/lib/billing";
+import { CheckCircle2 } from "lucide-react";
 import { PLANS, effectivePlan, planOf, type PlanCode } from "@/lib/plans";
 import { addDays, dateKey, formatDate } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
@@ -14,6 +16,7 @@ interface Row {
   teacher_id: string; full_name: string | null; email: string; created_at: string;
   plan_code: PlanCode | null; status: SubscriptionStatus | null; current_period_end: string | null; active_students: number;
   request_id: string | null; request_plan: PlanCode | null; request_period: "month" | "year" | null; request_note: string | null; request_at: string | null;
+  request_amount?: number | null; request_reference?: string | null; request_paid_at?: string | null;
 }
 
 /** Manual billing desk: confirm payments and set each teacher's plan. Admin role only. */
@@ -21,15 +24,34 @@ export default async function AdminPage() {
   const [{ supabase, isAdmin }, ws, t] = await Promise.all([requireTeacher(), loadWorkspace(), getT()]);
   if (!supabase || !isAdmin) notFound();
 
-  const { data, error } = await supabase.rpc("admin_list_teachers");
+  const [{ data, error }, billing] = await Promise.all([
+    supabase.rpc("admin_list_teachers"),
+    supabase.from("billing_settings").select("recipient_name, mia_phone, iban, bank_name, note").maybeSingle()
+  ]);
   const rows = (data as Row[] | null) ?? [];
+  const settings = (billing.data as BillingSettings | null) ?? null;
   const today = dateKey(new Date(), ws.timezone);
   const open = rows.filter(r => r.request_id).length;
+  const paid = rows.filter(r => r.request_paid_at).length;
 
   return (
     <div>
-      <PageHeader title={t("Administrare abonamente")} subtitle={t("{n} profesori · {open} cereri în așteptare", { n: rows.length, open })} />
+      <PageHeader title={t("Administrare abonamente")} subtitle={`${t("{n} profesori · {open} cereri în așteptare", { n: rows.length, open })}${paid ? ` · ${t("{n} plătite, de confirmat", { n: paid })}` : ""}`} />
       {error && <div className="mb-6 rounded-card border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">{t("Aplică migrarea 0005_manual_billing.sql în Supabase pentru abonamente.")} ({error.message})</div>}
+
+      <details className="mb-6 rounded-card border border-line bg-panel p-5" open={!settings?.mia_phone && !settings?.iban}>
+        <summary className="cursor-pointer text-[14px] font-extrabold">{t("Datele tale de plată")}</summary>
+        <p className="mt-1 text-[12px] text-muted">{billing.error ? t("Aplică migrarea 0032_buy_subscription.sql în Supabase pentru plata abonamentelor.") : t("Profesorii le văd când cumpără un plan. Completează cel puțin telefonul pentru MIA sau IBAN-ul.")}</p>
+        <div className="mt-4">
+          <ActionForm action={adminSaveBillingSettings} submitLabel={t("Salvează datele de plată")} className="grid gap-3 sm:grid-cols-2">
+            <input name="recipient_name" defaultValue={settings?.recipient_name ?? ""} placeholder={t("Numele destinatarului")} aria-label={t("Numele destinatarului")} className="tf-input" />
+            <input name="mia_phone" defaultValue={settings?.mia_phone ?? ""} placeholder={t("Telefon pentru MIA, de ex. +373 69 123 456")} aria-label={t("Telefon pentru MIA")} inputMode="tel" className="tf-input" />
+            <input name="iban" defaultValue={settings?.iban ?? ""} placeholder="IBAN (MD…)" aria-label="IBAN" className="tf-input" />
+            <input name="bank_name" defaultValue={settings?.bank_name ?? ""} placeholder={t("Banca, de ex. maib")} aria-label={t("Banca")} className="tf-input" />
+            <textarea name="note" defaultValue={settings?.note ?? ""} placeholder={t("Notă pentru profesori (opțional)")} aria-label={t("Notă pentru profesori")} rows={2} className="tf-input sm:col-span-2" />
+          </ActionForm>
+        </div>
+      </details>
 
       <div className="space-y-3">
         {rows.map(r => {
@@ -56,16 +78,21 @@ export default async function AdminPage() {
               </div>
 
               {r.request_id && (
-                <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-[#fff8e8] px-4 py-3 text-[12px] text-[#7a5410]">
-                  <span className="flex-1">
-                    <b>{t("Cerere: {plan}", { plan: planOf(r.request_plan).name })} · {r.request_period === "year" ? t("anual") : t("lunar")}</b>
+                <div className={`mt-4 flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-[12px] ${r.request_paid_at ? "bg-[#e6f6ec] text-[#1f5c36]" : "bg-[#fff8e8] text-[#7a5410]"}`}>
+                  <span className="min-w-0 flex-1">
+                    <b>{t("Comandă: {plan}", { plan: planOf(r.request_plan).name })} · {r.request_period === "year" ? t("anual") : t("lunar")}{r.request_amount != null && ` · ${r.request_amount} MDL`}</b>
+                    {r.request_reference && <> · {t("cod")} <b className="select-all">{r.request_reference}</b></>}
                     {r.request_at && ` · ${formatDate(r.request_at, ws.timezone, t.locale)}`}{r.request_note && ` · „${r.request_note}”`}
+                    <span className="block">{r.request_paid_at ? t("Verifică în bancă suma și codul, apoi confirmă. Plată marcată de profesor: {date}", { date: formatDate(r.request_paid_at, ws.timezone, t.locale) }) : t("Încă neplătită.")}</span>
                   </span>
+                  <form action={adminConfirmPlanRequest}><input type="hidden" name="id" value={r.request_id} />
+                    <SubmitButton className="tf-btn px-3 py-1.5 text-[12px]"><CheckCircle2 className="h-4 w-4" /> {r.request_period === "year" ? t("Confirmă plata · +1 an") : t("Confirmă plata · +1 lună")}</SubmitButton>
+                  </form>
                   <form action={adminCloseRequest}><input type="hidden" name="id" value={r.request_id} /><SubmitButton className="tf-btn-ghost px-3 py-1.5 text-[12px]">{t("Respinge cererea")}</SubmitButton></form>
                 </div>
               )}
 
-              <details className="mt-3" open={Boolean(r.request_id)}>
+              <details className="mt-3">
                 <summary className="cursor-pointer text-[12px] font-bold text-primary">{t("Setează abonamentul")}</summary>
                 <div className="mt-3">
                   <ActionForm action={adminSetSubscription} submitLabel={t("Salvează abonamentul")} className="grid gap-3 sm:grid-cols-4">

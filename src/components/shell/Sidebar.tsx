@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n/client";
 import { Logo } from "@/components/Logo";
 import {
   BookOpen, CalendarDays, ClipboardList, Globe, LayoutGrid, Library, Sparkles,
-  Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Settings, X, ShieldCheck, Users, Video, Wallet
+  Menu, MessageCircle, Rocket, PanelLeftClose, PanelLeftOpen, Settings, X, ShieldCheck, Users, Video, Wallet
 } from "lucide-react";
 
 export const navItems = [
@@ -38,7 +38,7 @@ export const NAV_COOKIE = "tf-nav";
  * Desktop menu (white in light mode, black in dark mode): wide by default (icon + label on one row, grouped), or collapsed to icons.
  * The choice is kept in the tf-nav cookie so the server renders the right width (no jump).
  */
-export function Sidebar({ badges = {}, admin = false, collapsed: initial = false }: { badges?: Record<string, number>; admin?: boolean; collapsed?: boolean }) {
+export function Sidebar({ badges = {}, admin = false, collapsed: initial = false, upgrade = false }: { badges?: Record<string, number>; admin?: boolean; collapsed?: boolean; upgrade?: boolean }) {
   const pathname = usePathname();
   const t = useT();
   const [collapsed, setCollapsed] = useState(initial);
@@ -94,10 +94,21 @@ export function Sidebar({ badges = {}, admin = false, collapsed: initial = false
             </div>
           ))}
         </nav>
+        {upgrade && !isActive("/billing") && (
+          collapsed
+            ? <Link href="/billing" title={t("Mărește planul")} aria-label={t("Mărește planul")} className="mx-auto mt-5 grid h-11 w-11 place-items-center rounded-full tf-grad shadow-lift"><Rocket className="h-[18px] w-[18px]" /></Link>
+            : (
+              <Link href="/billing" className="tf-fade mt-5 block rounded-2xl bg-rail-ink/5 p-3.5 ring-1 ring-line transition-colors hover:bg-rail-ink/10">
+                <span className="flex items-center gap-2 text-[12px] font-extrabold"><Rocket className="h-4 w-4 text-primary" />{t("Planul Free")}</span>
+                <span className="mt-1 block text-[11px] leading-snug text-rail-ink/60">{t("Mai mulți elevi și mai multe cereri AI.")}</span>
+                <span className="mt-2 inline-flex rounded-full tf-grad px-3 py-1 text-[11px] font-extrabold">{t("Mărește planul")}</span>
+              </Link>
+            )
+        )}
       </aside>
 
       {/* Mobile bottom bar: the four most used pages + "Mai mult" for the rest (no sideways scrolling). */}
-      <MobileNav items={items} badges={badges} isActive={isActive} />
+      <MobileNav items={items} badges={badges} isActive={isActive} upgrade={upgrade} />
     </>
   );
 }
@@ -105,7 +116,7 @@ export function Sidebar({ badges = {}, admin = false, collapsed: initial = false
 type NavItem = { label: string; href: string; icon: typeof LayoutGrid };
 const MOBILE_PRIMARY = ["/dashboard", "/calendar", "/students", "/messages"];
 
-function MobileNav({ items, badges, isActive }: { items: readonly NavItem[]; badges: Record<string, number>; isActive: (href: string) => boolean }) {
+function MobileNav({ items, badges, isActive, upgrade }: { items: readonly NavItem[]; badges: Record<string, number>; isActive: (href: string) => boolean; upgrade: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
 
@@ -134,6 +145,11 @@ function MobileNav({ items, badges, isActive }: { items: readonly NavItem[]; bad
                 );
               })}
             </div>
+            {upgrade && (
+              <Link href="/billing" onClick={() => setOpen(false)} className="mt-2 flex items-center justify-center gap-2 rounded-2xl tf-grad px-3 py-3 text-[12px] font-extrabold">
+                <Rocket className="h-4 w-4" />{t("Mărește planul")}
+              </Link>
+            )}
           </div>
         </div>
       )}
