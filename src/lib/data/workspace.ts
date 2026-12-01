@@ -8,6 +8,7 @@ import { readAll, type Rows } from "./paged";
 import { countLessons, lessonWindow, type LessonCount } from "./lesson-counts";
 export { LESSON_WINDOW, lessonWindow } from "./lesson-counts";
 import { pendingInviteToken } from "@/lib/invite-token";
+import { isOwnerAdmin } from "@/lib/admin";
 import type { Course, Enrollment, Homework, Lesson, Message, Payment, Profile, Student, Subscription, TeacherProfile } from "@/types/database";
 
 export interface Workspace {
@@ -91,7 +92,7 @@ export const requireTeacher = cache(async () => {
   if (!session.supabase || !session.userId) return { ...session, isAdmin: false } as const;
   const role = await loadRole(session.supabase, session.userId);
   enforceTeacherRole(role);
-  return { ...session, isAdmin: role === "admin" } as const;
+  return { ...session, isAdmin: isOwnerAdmin(role, session.email) } as const;
 });
 
 /**
@@ -160,7 +161,7 @@ export const loadWorkspace = cache(async (): Promise<Workspace> => {
     mode: "live",
     userId,
     email,
-    isAdmin: role === "admin",
+    isAdmin: isOwnerAdmin(role, email),
     timezone: p?.timezone || DEFAULT_TZ,
     profile: p,
     teacherProfile: (teacherProfile.data as TeacherProfile | null) ?? null,
