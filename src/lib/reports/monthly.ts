@@ -26,7 +26,7 @@ export interface MonthlyReport {
   lessons: { held: number; missed: number; cancelled: number; list: string[] };
   attendance: number | null;
   homework: { given: number; handedIn: number; onTime: number; grades: string[] };
-  quizzes: { done: number; average: number | null; list: string[] };
+  quizzes: { done: number; average: number | null; list: string[]; scores: Array<{ title: string; pct: number; at: string }> };
   payments: { pending: string | null; overdue: boolean };
   nextMonthLessons: number;
   hasContent: boolean;
@@ -92,7 +92,7 @@ export function buildMonthlyReport(input: ReportInput, t: T): MonthlyReport {
     lessons: { held: held.length, missed: missed.length, cancelled: cancelled.length, list: lessonList },
     attendance: counted ? Math.round((held.length / counted) * 100) : null,
     homework: { given: hw.length, handedIn: handedIn.length, onTime: onTime.length, grades },
-    quizzes: { done: quizzes.length, average, list: quizList },
+    quizzes: { done: quizzes.length, average, list: quizList, scores: quizzes.map(q => ({ title: q.title, pct: Math.round((Number(q.score) / Number(q.max_score)) * 100), at: q.submitted_at! })).sort((a, b) => a.at.localeCompare(b.at)) },
     payments: {
       pending: totals.size ? [...totals].map(([c, a]) => formatMoney(a, c, t.locale)).join(" + ") : null,
       overdue: pending.some(p => p.due_date && p.due_date < todayKey)

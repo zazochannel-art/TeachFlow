@@ -201,6 +201,26 @@ test.describe("portals (demo)", () => {
   }
 });
 
+test.describe("monthly report PDF (demo)", () => {
+  test("parent downloads the report of last month", async ({ page }) => {
+    await page.goto("/parent");
+    const link = page.getByRole("link", { name: /PDF$/ }).first();
+    await expect(link).toBeVisible();
+    const res = await page.request.get((await link.getAttribute("href"))!);
+    expect(res.headers()["content-type"]).toBe("application/pdf");
+    expect((await res.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  });
+
+  test("teacher downloads a student's report", async ({ request }) => {
+    const html = await (await request.get("/students")).text();
+    const id = /\/students\?edit=([0-9a-z-]+)/.exec(html)?.[1];
+    expect(id).toBeTruthy();
+    const res = await request.get(`/students/report?student=${id}&format=pdf`);
+    expect(res.ok()).toBe(true);
+    expect(res.headers()["content-disposition"]).toMatch(/attachment; filename="Raport-.*\.pdf"/);
+  });
+});
+
 test.describe("endpoints", () => {
   test("data export answers in demo mode", async ({ request }) => {
     const res = await request.get("/account/export");
