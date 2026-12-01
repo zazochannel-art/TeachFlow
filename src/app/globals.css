@@ -374,3 +374,32 @@ html[class*="tfbg-"] body { background-attachment: fixed; }
     var(--color-canvas) 45%,
     color-mix(in srgb, var(--color-magenta) 10%, var(--color-canvas)) 100%);
 }
+
+/* ---------- Tinted surfaces: no plain white anywhere ----------
+   Cards, panels, inputs and the side menu take a light wash of the accent colours,
+   so they follow the chosen accent set. Unlayered :root/.dark win over @theme. */
+:root {
+  --color-panel: color-mix(in srgb, var(--color-magenta) 9%, #fbf9f7);
+  --color-soft: color-mix(in srgb, var(--color-magenta) 8%, #efede9);
+  --color-rail: color-mix(in srgb, var(--color-coral) 12%, #f7f5f2);
+  --color-line: color-mix(in srgb, var(--color-magenta) 10%, #dedad4);
+}
+.dark {
+  --color-panel: color-mix(in srgb, var(--color-magenta) 8%, #2e2f34);
+  --color-soft: color-mix(in srgb, var(--color-magenta) 9%, #393a40);
+  --color-rail: color-mix(in srgb, var(--color-magenta) 6%, #2a2b30);
+  --color-line: color-mix(in srgb, var(--color-magenta) 10%, #43444b);
+}
+/* Cards and panels: a soft diagonal gradient from coral to magenta over the tinted panel. */
+.bg-white, .bg-panel {
+  background-image: linear-gradient(150deg,
+    color-mix(in srgb, var(--color-coral) 16%, transparent) 0%,
+    transparent 50%,
+    color-mix(in srgb, var(--color-magenta) 14%, transparent) 100%);
+}
+.dark .bg-white, .dark .bg-panel {
+  background-image: linear-gradient(150deg,
+    color-mix(in srgb, var(--color-coral) 8%, transparent) 0%,
+    transparent 50%,
+    color-mix(in srgb, var(--color-magenta) 8%, transparent) 100%);
+}
