@@ -26,7 +26,11 @@ const ERRORS: Record<string, string> = {
   message_too_long: "Mesajul este prea lung.",
   student_not_found: "Conversația nu a fost găsită.",
   student_account: "Acest cont este folosit de un elev. Creează un cont separat pentru părinte.",
-  phone_too_long: "Numărul de telefon este prea lung."
+  phone_too_long: "Numărul de telefon este prea lung.",
+  join_invalid: "Linkul de înscriere nu este valid. Cere profesorului linkul corect.",
+  join_disabled: "Înscrierea la acest curs este închisă. Anunță profesorul.",
+  parent_account: "Acest cont este folosit de un părinte. Creează un cont separat pentru elev.",
+  student_limit_reached: "Profesorul nu mai are locuri libere pentru elevi noi. Anunță-l ca să elibereze un loc."
 };
 
 function friendly(message: string) {
@@ -51,6 +55,21 @@ export async function acceptInvite(_: FormState, formData: FormData): Promise<Fo
   if (!supabase) return { error: "Configurează Supabase pentru a folosi invitațiile." };
   const { error } = await supabase.rpc("accept_student_invite", { p_token: token });
   if (error) return { error: friendly(error.message) };
+  revalidatePath("/", "layout");
+  redirect("/student");
+}
+
+/** Joins the course behind a sign-up link (/join/<token>): becomes the teacher's student and is enrolled. */
+export async function joinCourse(_: FormState, formData: FormData): Promise<FormState> {
+  const token = String(formData.get("token") ?? "");
+  if (!isInviteToken(token)) return { error: ERRORS.join_invalid };
+  const supabase = await client();
+  if (!supabase) return { error: "Configurează Supabase pentru a folosi invitațiile." };
+  const { error } = await supabase.rpc("join_course", { p_token: token });
+  if (error) {
+    if (/join_course/.test(error.message) && /function .* does not exist|schema cache/i.test(error.message)) return { error: "Înscrierea prin link nu este activată încă (lipsește migrarea 0031)." };
+    return { error: friendly(error.message) };
+  }
   revalidatePath("/", "layout");
   redirect("/student");
 }
