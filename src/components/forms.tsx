@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef, useState, type ReactNode } from "rea
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/lib/actions/common";
 import { useT } from "@/lib/i18n/client";
+import { UpgradeLink, mentionsUpgrade } from "@/components/UpgradeLink";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -23,7 +24,7 @@ export function ActionForm({
   return (
     <form ref={ref} action={formAction} className={className}>
       {children}
-      {state.error && <p role="alert" className="text-[12px] font-semibold text-[#c03a3a] sm:col-span-2">{t(state.error)}</p>}
+      {state.error && <p role="alert" className="text-[12px] font-semibold text-[#c03a3a] sm:col-span-2">{t(state.error)}{mentionsUpgrade(state.error) && <> <UpgradeLink /></>}</p>}
       {state.warn && (
         <div role="alert" className="rounded-xl bg-[#fff6e5] px-3.5 py-3 text-[12px] font-semibold text-[#8a5a00] sm:col-span-2">
           <p>{state.warn}</p>

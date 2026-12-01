@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { UpgradeLink, mentionsUpgrade } from "@/components/UpgradeLink";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, CopyPlus, Eye, Loader2, Plus, Save, Send, Sparkles, X } from "lucide-react";
 import { Card } from "@/components/ui-base";
@@ -307,7 +308,7 @@ export function QuizBuilder({ quiz, quizId, isNew, teacherId, courses, images: i
             {generating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
             {generating ? t("Se generează…") : questions.length ? (genMode === "replace" ? t("Regenerează cu AI") : t("Generează încă {n} întrebări", { n: s.count })) : t("Generează test cu AI")}
           </button>
-          {genError && <p role="alert" className="mt-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12px] font-semibold text-[#c03a3a]">{t(genError)}</p>}
+          {genError && <p role="alert" className="mt-3 rounded-xl bg-[#fdecec] px-3 py-2 text-[12px] font-semibold text-[#c03a3a]">{t(genError)}{mentionsUpgrade(genError) && <> <UpgradeLink /></>}</p>}
           {genNote && <p role="status" className="mt-3 text-[11px] text-muted">{genNote}</p>}
         </Card>
       </div>
@@ -372,7 +373,7 @@ export function QuizBuilder({ quiz, quizId, isNew, teacherId, courses, images: i
               <p className="flex-1 text-[13px] font-extrabold text-ink">{t("A doua variantă a testului (propunere AI)")}</p>
               <button type="button" onClick={() => setVariant(null)} className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-muted hover:bg-soft" aria-label={t("Închide")}><X className="h-4 w-4" /></button>
             </div>
-            {variant.error && <p className="text-[12px] font-semibold text-[#c03a3a]">{t(variant.error)}</p>}
+            {variant.error && <p className="text-[12px] font-semibold text-[#c03a3a]">{t(variant.error)}{mentionsUpgrade(variant.error) && <> <UpgradeLink /></>}</p>}
             {variant.questions.length > 0 && (
               <>
                 <div className="grid max-h-[420px] gap-2 overflow-y-auto pr-1 md:grid-cols-2">{variant.questions.map(q => <Proposal key={q.id} q={q} />)}</div>
