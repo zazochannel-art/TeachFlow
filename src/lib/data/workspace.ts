@@ -7,7 +7,7 @@ import { oldestFirst } from "./rows";
 import { readAll, type Rows } from "./paged";
 import { countLessons, lessonWindow, type LessonCount } from "./lesson-counts";
 export { LESSON_WINDOW, lessonWindow } from "./lesson-counts";
-import { pendingInviteToken } from "@/lib/invite-token";
+import { pendingInviteToken, pendingJoinToken } from "@/lib/invite-token";
 import { isOwnerAdmin } from "@/lib/admin";
 import type { Course, Enrollment, Homework, Lesson, Message, Payment, Profile, Student, Subscription, TeacherProfile } from "@/types/database";
 
@@ -68,7 +68,7 @@ const getSession = cache(async () => {
   if (error || !userId) redirect("/login");
 
   const email = typeof data?.claims?.email === "string" ? data.claims.email : null;
-  return { supabase, userId, email, inviteToken: pendingInviteToken(data?.claims) } as const;
+  return { supabase, userId, email, inviteToken: pendingInviteToken(data?.claims), joinToken: pendingJoinToken(data?.claims) } as const;
 });
 
 /** Same rules as the original dashboard page: students go to their portal, others to login. */
@@ -110,7 +110,7 @@ async function withFallback<T extends { error: unknown }>(query: () => PromiseLi
  * trip instead of two); the role is enforced before anything is returned.
  */
 export const loadWorkspace = cache(async (): Promise<Workspace> => {
-  const { supabase, userId, email, inviteToken } = await getSession();
+  const { supabase, userId, email, inviteToken, joinToken } = await getSession();
   if (!supabase || !userId) return buildDemoWorkspace();
 
   const window = lessonWindow();
@@ -147,6 +147,11 @@ export const loadWorkspace = cache(async (): Promise<Workspace> => {
   // as the account has no teaching data of its own. accept_student_invite re-checks all of it.
   if (role === "teacher" && inviteToken && !students.data?.length && !courses.data?.length && !lessons.data?.length) {
     const { error } = await supabase.rpc("accept_student_invite", { p_token: inviteToken });
+    if (!error) redirect("/student");
+  }
+  // Same for an account created from a course sign-up link (migration 0031).
+  if (role === "teacher" && joinToken && !students.data?.length && !courses.data?.length && !lessons.data?.length) {
+    const { error } = await supabase.rpc("join_course", { p_token: joinToken });
     if (!error) redirect("/student");
   }
 

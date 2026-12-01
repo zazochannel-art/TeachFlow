@@ -5,7 +5,7 @@ import { DEFAULT_TZ } from "@/lib/time";
 import { buildDemoWorkspace } from "./demo";
 import { oldestFirst } from "./rows";
 import { getT } from "@/lib/i18n/server";
-import { pendingInviteToken } from "@/lib/invite-token";
+import { pendingInviteToken, pendingJoinToken } from "@/lib/invite-token";
 import type { Course, Homework, Lesson, Message, Payment } from "@/types/database";
 
 /** One teacher relationship of the signed-in student (a students row linked to their account). */
@@ -66,8 +66,11 @@ export const loadStudentPortal = cache(async (): Promise<StudentPortal> => {
   // account's metadata forever, so after a teacher unlinks the account (the RPC then succeeds without
   // linking anything) a redirect would send the browser round in circles.
   const inviteToken = pendingInviteToken(data?.claims);
-  if (!rows.length && inviteToken) {
-    const accepted = await supabase.rpc("accept_student_invite", { p_token: inviteToken });
+  const joinToken = pendingJoinToken(data?.claims);
+  if (!rows.length && (inviteToken || joinToken)) {
+    const accepted = inviteToken
+      ? await supabase.rpc("accept_student_invite", { p_token: inviteToken })
+      : await supabase.rpc("join_course", { p_token: joinToken });
     if (!accepted.error) {
       const again = await supabase.rpc("my_student_records");
       if (!again.error && Array.isArray(again.data)) rows = again.data as Row[];

@@ -2,7 +2,7 @@ import { ActivityHeatmap } from "@/components/ActivityHeatmap";
 import { studentActivity } from "@/lib/data/activity";
 import Link from "next/link";
 import { AvatarUpload } from "@/components/AvatarUpload";
-import { CalendarDays, ClipboardList, Mail, MessageCircle, Pencil, Phone, Plus, Search, Users, Wallet, Download, Trophy } from "lucide-react";
+import { CalendarDays, ClipboardList, Mail, MessageCircle, Pencil, Phone, Plus, Search, Users, Wallet, Download, Link2, Trophy } from "lucide-react";
 import { Avatar, Card, DemoNotice, EmptyState, Field, PageHeader, Panel, Pill, Tabs } from "@/components/ui";
 import { ActionForm, ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { loadStudentPayments, loadWorkspace, type Workspace } from "@/lib/data/workspace";
@@ -57,6 +57,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
             </form>
             {ws.students.length > 0 && <Link href="/students/leaderboard" className="tf-btn-ghost h-11 flex-1 sm:flex-none"><Trophy className="h-4 w-4" /> {t("Clasament")}</Link>}
             {ws.students.length > 0 && <a href="/students/export" download className="tf-btn-ghost h-11 flex-1 sm:flex-none" title={t("Descarcă lista de elevi (CSV, se deschide în Excel)")}><Download className="h-4 w-4" /> {t("Exportă")}</a>}
+            {ws.courses.length > 0 && <Link href="/courses?join=1" className="tf-btn-ghost h-11 flex-1 sm:flex-none" title={t("Un link pe care elevii îl deschid și își fac singuri contul")}><Link2 className="h-4 w-4" /> {t("Link de înscriere")}</Link>}
             <Link href="/students?new=1" className="tf-btn h-11 flex-1 sm:flex-none"><Plus className="h-4 w-4" /> {t("Elev nou")}</Link>
           </div>
         }

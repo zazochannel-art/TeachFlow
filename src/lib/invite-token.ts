@@ -24,3 +24,14 @@ export function pendingInviteToken(claims: { user_metadata?: unknown } | null | 
   const token = meta && typeof meta === "object" ? (meta as Record<string, unknown>).invite_token : undefined;
   return typeof token === "string" && isInviteToken(token) ? token : null;
 }
+
+/**
+ * Course link token saved in the account's metadata when it signed up from a course sign-up link
+ * (/join/<token>, migration 0031). Lets the app finish the enrolment on its own after the e-mail
+ * confirmation, wherever the student lands.
+ */
+export function pendingJoinToken(claims: { user_metadata?: unknown } | null | undefined) {
+  const meta = claims?.user_metadata;
+  const token = meta && typeof meta === "object" ? (meta as Record<string, unknown>).join_token : undefined;
+  return typeof token === "string" && isInviteToken(token) ? token : null;
+}

@@ -1,8 +1,11 @@
 import { ViewTransition } from "react";
-import { BookOpen, CalendarClock, CalendarPlus, Pencil, Plus } from "lucide-react";
+import { BookOpen, CalendarClock, CalendarPlus, Link2, Pencil, Plus } from "lucide-react";
 import { Avatar, Card, DemoNotice, EmptyState, PageHeader, Panel, Pill, SubjectIcon } from "@/components/ui";
 import { ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { CourseForm } from "@/components/CourseForm";
+import { CourseJoinLink } from "@/components/CourseJoinLink";
+import { loadCourseJoinLinks } from "@/lib/data/join-links";
+import { requestOrigin } from "@/lib/origin";
 import { deleteCourse, setCourseActive } from "@/lib/actions/courses";
 import { enrollStudent, removeEnrollment } from "@/lib/actions/students";
 import { loadWorkspace } from "@/lib/data/workspace";
@@ -12,11 +15,16 @@ import { formatDate, formatMoney, formatTime } from "@/lib/time";
 import Link from "next/link";
 import { getT } from "@/lib/i18n/server";
 
-export default async function CoursesPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+export default async function CoursesPage({ searchParams }: { searchParams: Promise<{ edit?: string; join?: string }> }) {
   const [ws, t] = await Promise.all([loadWorkspace(), getT()]);
-  const { edit } = await searchParams;
+  const { edit, join } = await searchParams;
   const editing = edit ? ws.courses.find(c => c.id === edit) : undefined;
   const demo = ws.mode === "demo";
+  // "Link de înscriere" panel: ?join=<course id> (or ?join=1 to pick the course first).
+  const joinOpen = join !== undefined && !editing;
+  const joinCourse = joinOpen ? ws.courses.find(c => c.id === join) ?? (ws.courses.length === 1 ? ws.courses[0] : undefined) : undefined;
+  const [joinLinks, origin] = joinOpen && !demo ? await Promise.all([loadCourseJoinLinks(), requestOrigin()]) : [{ ready: false, links: [] }, ""];
+  const joinLink = joinCourse ? joinLinks.links.find(l => l.course_id === joinCourse.id) : undefined;
   const cards = courseCards(ws, true);
   const now = new Date();
   const studentName = new Map(ws.students.map(s => [s.id, s.full_name]));
@@ -25,7 +33,12 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
   return (
     <div>
       <PageHeader title={t("Cursuri și grupe")} subtitle={t("{active} active · {total} în total", { active: ws.courses.filter(c => c.is_active).length, total: ws.courses.length })}
-        action={<Link href="/courses/new" className="tf-btn"><Plus className="h-4 w-4" /> {t("Curs nou")}</Link>} />
+        action={
+          <div className="flex flex-wrap gap-2">
+            {ws.courses.length > 0 && <Link href="/courses?join=1" className="tf-btn-ghost"><Link2 className="h-4 w-4" /> {t("Link de înscriere")}</Link>}
+            <Link href="/courses/new" className="tf-btn"><Plus className="h-4 w-4" /> {t("Curs nou")}</Link>
+          </div>
+        } />
 
       {editing && (
         <Panel title={t("Editează · {name}", { name: editing.title })} closeHref="/courses" aside={
@@ -63,6 +76,32 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
         </Panel>
       )}
 
+      {joinOpen && (
+        <Panel title={t("Link de înscriere")} closeHref="/courses">
+          {ws.courses.length === 0 ? (
+            <p className="text-[12px] text-muted">{t("Creează mai întâi un curs, apoi revino aici pentru link.")} <Link href="/courses/new" className="font-bold text-primary">{t("Curs nou")}</Link></p>
+          ) : (
+            <>
+              <p className="mb-2 text-[12px] font-bold text-ink">{t("Alege cursul")}</p>
+              <div className="mb-5 flex flex-wrap gap-2">
+                {ws.courses.map(c => (
+                  <Link key={c.id} href={`/courses?join=${c.id}`} scroll={false} aria-current={c.id === joinCourse?.id ? "true" : undefined}
+                    className={`rounded-xl px-3 py-1.5 text-[12px] font-bold transition-colors ${c.id === joinCourse?.id ? "bg-primary text-white" : "bg-soft text-ink hover:bg-tint"} ${c.is_active ? "" : "opacity-60"}`}>
+                    {c.title}
+                  </Link>
+                ))}
+              </div>
+              {joinCourse ? (
+                <CourseJoinLink key={joinCourse.id} courseId={joinCourse.id} courseTitle={joinCourse.title} demo={demo} ready={joinLinks.ready}
+                  url={joinLink ? `${origin}/join/${joinLink.token}` : null} active={joinLink?.is_active ?? false} joins={joinLink?.joins ?? 0} courseActive={joinCourse.is_active} />
+              ) : (
+                <p className="text-[12px] text-muted">{t("Elevul care deschide linkul își face cont și intră direct în cursul ales.")}</p>
+              )}
+            </>
+          )}
+        </Panel>
+      )}
+
       {ws.courses.length === 0 ? (
         <EmptyState icon={BookOpen} title={t("Niciun curs încă")} text={t("Creează primul curs individual sau prima grupă. Elevii înscriși și progresul lecțiilor vor apărea pe card.")}
           action={<Link href="/courses/new" className="tf-btn">{t("Creează un curs")}</Link>} />
@@ -85,6 +124,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
                         <div className="flex shrink-0 items-center gap-2">
                           {!course.is_active && <Pill tone="gray">{t("Inactiv")}</Pill>}
                           <Link href={`/calendar?new=1&course=${course.id}`} aria-label={t("Programează o lecție")} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#f1d6e8]"><CalendarPlus className="h-3.5 w-3.5" /></Link>
+                          <Link href={`/courses?join=${course.id}`} aria-label={t("Link de înscriere")} title={t("Link de înscriere")} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#f1d6e8]"><Link2 className="h-3.5 w-3.5" /></Link>
                           <Link href={`/courses?edit=${course.id}`} aria-label={t("Editează · {name}", { name: course.title })} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#f1d6e8]"><Pencil className="h-3.5 w-3.5" /></Link>
                         </div>
                       </div>
