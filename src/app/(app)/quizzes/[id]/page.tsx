@@ -13,7 +13,6 @@ import { loadQuizDetail } from "@/lib/data/quizzes";
 import { signPaths } from "@/lib/data/files";
 import { grantQuizAttempt, publishQuiz, removeQuizAssignment, resetQuizAssignment, setQuizStatus } from "@/lib/actions/quizzes";
 import { STATUS_LABEL, STATUS_TONE, durationLabel, percent, quizStats, toPublic, totalPoints } from "@/lib/quiz";
-import { aiConfigured } from "@/lib/ai/claude";
 import { formatDate, formatTime, localInputValue } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
 import type { QuizAttempt } from "@/types/database";
@@ -58,7 +57,7 @@ export default async function QuizDetailPage({ params, searchParams }: { params:
 
   return (
     <div>
-      <Link href="/quizzes" className="mb-3 inline-flex items-center gap-1.5 text-[12px] font-bold text-muted hover:text-ink"><ArrowLeft className="h-4 w-4" /> {t("Teste AI")}</Link>
+      <Link href="/quizzes" className="mb-3 inline-flex items-center gap-1.5 text-[12px] font-bold text-muted hover:text-ink"><ArrowLeft className="h-4 w-4" /> {t("Teste")}</Link>
       <PageHeader title={quiz.title}
         subtitle={[quiz.subject, quiz.level, quiz.course_id ? course.get(quiz.course_id)?.title : null, t.n("{n} întrebare|{n} întrebări|{n} de întrebări", quiz.questions.length), t("total {n} p", { n: totalPoints(quiz.questions) }), quiz.time_limit_min ? t("{n} min", { n: quiz.time_limit_min }) : null].filter(Boolean).join(" · ")}
         action={<span className="flex flex-wrap items-center gap-2">
@@ -183,8 +182,7 @@ export default async function QuizDetailPage({ params, searchParams }: { params:
               </div>
               {openT.questions.some(q => q.type === "open") && (
                 <div className="mb-4">
-                  <OpenGrading key={openT.id} attemptId={openT.id} questions={openT.questions} answers={openT.answers} scores={openT.manual_scores} feedback={openT.feedback} aiReady={aiConfigured()}
-                    context={{ title: quiz.title, subject: quiz.subject, level: quiz.level, language: quiz.language, topic: quiz.topic }} />
+                  <OpenGrading key={openT.id} attemptId={openT.id} questions={openT.questions} answers={openT.answers} scores={openT.manual_scores} feedback={openT.feedback} />
                 </div>
               )}
               <AnswerView questions={openT.questions} answers={openT.answers} scores={openT.question_scores} feedback={openT.feedback} reveal images={images} />

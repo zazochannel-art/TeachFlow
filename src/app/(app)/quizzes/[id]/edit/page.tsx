@@ -7,10 +7,7 @@ import { PendingMigration } from "@/components/PendingMigration";
 import { loadWorkspace, requireTeacher } from "@/lib/data/workspace";
 import { loadQuizDetail } from "@/lib/data/quizzes";
 import { signPaths } from "@/lib/data/files";
-import { aiConfigured } from "@/lib/ai/claude";
 import { getT } from "@/lib/i18n/server";
-
-export const maxDuration = 60;
 
 /** Edit a test in the builder. Results already handed in keep their own copy of the questions. */
 export default async function EditQuizPage({ params }: { params: Promise<{ id: string }> }) {
@@ -26,7 +23,7 @@ export default async function EditQuizPage({ params }: { params: Promise<{ id: s
       <Link href={`/quizzes/${quiz.id}`} className="mb-3 inline-flex items-center gap-1.5 text-[12px] font-bold text-muted hover:text-ink"><ArrowLeft className="h-4 w-4" /> {quiz.title}</Link>
       <PageHeader title={t("Editează testul")} subtitle={quiz.version > 1 ? t("Versiunea {n}", { n: quiz.version }) : undefined} />
       {answered && <p className="mb-4 rounded-xl bg-[#fff8e8] p-3 text-[12px] text-[#7a5410]">{t("Rezultatele deja trimise rămân neschimbate; modificările se aplică încercărilor noi.")}</p>}
-      <QuizBuilder quiz={quiz} quizId={quiz.id} isNew={false} teacherId={session.userId ?? null} images={images} aiReady={aiConfigured()}
+      <QuizBuilder quiz={quiz} quizId={quiz.id} isNew={false} teacherId={session.userId ?? null} images={images}
         courses={ws.courses.map(c => ({ id: c.id, title: c.title }))} />
     </div>
   );

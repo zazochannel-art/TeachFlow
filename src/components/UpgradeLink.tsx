@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Limit messages (student limit, daily AI requests) point to the subscription page in their text;
+ * Limit messages (such as the student limit) point to the subscription page in their text;
  * the Romanian source text is the i18n key, so it is stable to match on.
  */
 export function mentionsUpgrade(message: string | null | undefined) {

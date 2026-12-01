@@ -221,7 +221,6 @@ export interface Quiz {
   version: number;
   parent_id: string | null;
   share_code: string | null;
-  ai_prompt: string | null;
   question_types: QuizType[];
   max_attempts: number;
   shuffle: boolean;

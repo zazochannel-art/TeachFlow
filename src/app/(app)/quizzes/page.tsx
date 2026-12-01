@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Archive, ArchiveRestore, BarChart3, Copy, GitBranch, Pencil, Plus, Search, Sparkles, Users } from "lucide-react";
+import { Archive, ArchiveRestore, BarChart3, Copy, GitBranch, Pencil, ListChecks, Plus, Search, Users } from "lucide-react";
 import { Card, DemoNotice, EmptyState, PageHeader, Pill, Tabs } from "@/components/ui";
 import { ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { PendingMigration } from "@/components/PendingMigration";
@@ -43,8 +43,8 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
 
   return (
     <div>
-      <PageHeader title={t("Teste AI")} subtitle={t("Creează teste cu AI, publică-le elevilor și vezi rezultatele corectate automat.")}
-        action={data.ready && <Link href="/quizzes/new" className="tf-btn"><Sparkles className="h-4 w-4" /> {t("Creează test cu AI")}</Link>} />
+      <PageHeader title={t("Teste")} subtitle={t("Creează teste, publică-le elevilor și vezi rezultatele corectate automat.")}
+        action={data.ready && <Link href="/quizzes/new" className="tf-btn"><Plus className="h-4 w-4" /> {t("Test nou")}</Link>} />
       {!data.ready && <PendingMigration file="0014" />}
 
       {data.ready && (
@@ -80,9 +80,9 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
       )}
 
       {data.ready && data.quizzes.length === 0 && (
-        <EmptyState icon={Sparkles} title={t("Niciun test încă")}
-          text={t("Descrie testul pe care îl vrei, iar AI-ul creează întrebările, răspunsurile și explicațiile. Tu le verifici și le publici elevilor.")}
-          action={<Link href="/quizzes/new" className="tf-btn"><Sparkles className="h-4 w-4" /> {t("Creează primul test")}</Link>} />
+        <EmptyState icon={ListChecks} title={t("Niciun test încă")}
+          text={t("Scrie întrebările, alege răspunsurile corecte și publică testul elevilor. Testul se corectează automat.")}
+          action={<Link href="/quizzes/new" className="tf-btn"><Plus className="h-4 w-4" /> {t("Creează primul test")}</Link>} />
       )}
       {data.ready && data.quizzes.length > 0 && list.length === 0 && <p className="rounded-2xl bg-white p-6 text-center text-[13px] text-muted shadow-card">{t("Niciun test nu corespunde filtrelor.")}</p>}
 
@@ -96,7 +96,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
           return (
             <Card key={q.id} className="flex h-full flex-col p-4">
               <Link href={`/quizzes/${q.id}`} className="flex items-start gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-tint text-primary-2"><Sparkles className="h-[18px] w-[18px]" /></span>
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-tint text-primary-2"><ListChecks className="h-[18px] w-[18px]" /></span>
                 <div className="min-w-0 flex-1">
                   <h4 className="truncate text-[13px] font-extrabold text-ink">{q.title}</h4>
                   <p className="mt-0.5 truncate text-[11px] text-muted">

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { Logo } from "@/components/Logo";
 import {
-  BookOpen, CalendarDays, ClipboardList, Globe, LayoutGrid, Library, Sparkles,
+  BookOpen, CalendarDays, ClipboardList, Globe, LayoutGrid, Library, ListChecks,
   Menu, MessageCircle, Rocket, PanelLeftClose, PanelLeftOpen, Settings, X, ShieldCheck, Users, Video, Wallet
 } from "lucide-react";
 
@@ -17,7 +17,7 @@ export const navItems = [
   { label: "Calendar", href: "/calendar", icon: CalendarDays },
   { label: "Lecții online", href: "/classroom", icon: Video },
   { label: "Teme", href: "/homework", icon: ClipboardList },
-  { label: "Teste AI", href: "/quizzes", icon: Sparkles },
+  { label: "Teste", href: "/quizzes", icon: ListChecks },
   { label: "Bibliotecă", href: "/library", icon: Library },
   { label: "Mesaje", href: "/messages", icon: MessageCircle },
   { label: "Finanțe", href: "/payments", icon: Wallet },
@@ -100,7 +100,7 @@ export function Sidebar({ badges = {}, admin = false, collapsed: initial = false
             : (
               <Link href="/billing" className="tf-fade mt-5 block rounded-2xl bg-rail-ink/5 p-3.5 ring-1 ring-line transition-colors hover:bg-rail-ink/10">
                 <span className="flex items-center gap-2 text-[12px] font-extrabold"><Rocket className="h-4 w-4 text-primary" />{t("Planul Free")}</span>
-                <span className="mt-1 block text-[11px] leading-snug text-rail-ink/60">{t("Mai mulți elevi și mai multe cereri AI.")}</span>
+                <span className="mt-1 block text-[11px] leading-snug text-rail-ink/60">{t("Mai mulți elevi activi în fiecare lună.")}</span>
                 <span className="mt-2 inline-flex rounded-full tf-grad px-3 py-1 text-[11px] font-extrabold">{t("Mărește planul")}</span>
               </Link>
             )

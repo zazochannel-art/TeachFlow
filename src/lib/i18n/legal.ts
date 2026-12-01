@@ -30,7 +30,7 @@ export const privacy: Record<Lang, LegalDoc> = {
         "Ca să păstrăm platforma sigură și să respectăm obligațiile legale."
       ] },
       { h: "Cui le transmitem", p: [
-        "Folosim furnizori care prelucrează date doar la instrucțiunile noastre: Supabase (bază de date, autentificare, fișiere), Vercel (găzduire), Resend (emailuri) și, când profesorul folosește „Teste AI”, Anthropic (generarea întrebărilor din textul trimis). Unii dintre ei pot prelucra date în afara Republicii Moldova și a UE, cu garanții contractuale.",
+        "Folosim furnizori care prelucrează date doar la instrucțiunile noastre: Supabase (bază de date, autentificare, fișiere), Vercel (găzduire) și Resend (emailuri). Unii dintre ei pot prelucra date în afara Republicii Moldova și a UE, cu garanții contractuale.",
         "Nu vindem date și nu le folosim pentru reclame."
       ] },
       { h: "Cât timp le păstrăm", p: [
@@ -72,7 +72,7 @@ export const privacy: Record<Lang, LegalDoc> = {
         "Чтобы поддерживать безопасность платформы и выполнять требования закона."
       ] },
       { h: "Кому мы их передаём", p: [
-        "Мы пользуемся подрядчиками, которые обрабатывают данные только по нашим инструкциям: Supabase (база данных, вход, файлы), Vercel (хостинг), Resend (письма) и, когда преподаватель использует «AI-тесты», Anthropic (составление вопросов по отправленному тексту). Некоторые из них могут обрабатывать данные за пределами Республики Молдова и ЕС с договорными гарантиями.",
+        "Мы пользуемся подрядчиками, которые обрабатывают данные только по нашим инструкциям: Supabase (база данных, вход, файлы), Vercel (хостинг) и Resend (письма). Некоторые из них могут обрабатывать данные за пределами Республики Молдова и ЕС с договорными гарантиями.",
         "Мы не продаём данные и не используем их для рекламы."
       ] },
       { h: "Как долго мы их храним", p: [
@@ -114,7 +114,7 @@ export const privacy: Record<Lang, LegalDoc> = {
         "To keep the platform secure and meet legal obligations."
       ] },
       { h: "Who we share it with", p: [
-        "We use providers that process data only on our instructions: Supabase (database, sign-in, files), Vercel (hosting), Resend (email) and, when a teacher uses \"AI quizzes\", Anthropic (writing questions from the text sent). Some of them may process data outside Moldova and the EU, under contractual safeguards.",
+        "We use providers that process data only on our instructions: Supabase (database, sign-in, files), Vercel (hosting) and Resend (email). Some of them may process data outside Moldova and the EU, under contractual safeguards.",
         "We do not sell data or use it for advertising."
       ] },
       { h: "How long we keep it", p: [

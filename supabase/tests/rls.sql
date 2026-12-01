@@ -161,17 +161,6 @@ select pg_temp.sign_in('d0000000-0000-4000-8000-00000000000d');
 select set_config('realtime.topic', 'screen:1a000000-0000-4000-8000-0000000001aa', true);
 select pg_temp.ok(pg_temp.refused($$insert into realtime.messages (topic, extension, payload, event) values ('screen:1a000000-0000-4000-8000-0000000001aa', 'broadcast', '{}', 'call')$$), 'an outsider cannot signal in the lesson''s call');
 
--- ---------------------------------------------------------------------------------------------
--- 6. AI quota: the Free plan stops after 10 units a day
--- ---------------------------------------------------------------------------------------------
-select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
-select pg_temp.ok((public.consume_ai_quota(10) ->> 'allowed')::boolean, 'a Free teacher may spend 10 units');
-select pg_temp.ok(not (public.consume_ai_quota(1) ->> 'allowed')::boolean, 'the 11th unit of the day is refused');
-select pg_temp.refused($$update public.ai_usage set units = 0$$);
-select pg_temp.ok((select units from public.ai_usage where teacher_id = 'a0000000-0000-4000-8000-00000000000a') = 10, 'a teacher cannot reset their own counter');
-select pg_temp.sign_in('c0000000-0000-4000-8000-00000000000c');
-select pg_temp.ok(pg_temp.refused($$select public.consume_ai_quota(1)$$), 'students have no AI quota');
-
 reset role;
 \o
 \pset tuples_only on

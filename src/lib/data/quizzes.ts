@@ -7,7 +7,7 @@ import type { Quiz, QuizAssignment, QuizAttempt, QuizType } from "@/types/databa
 // Quizzes (migrations 0013 + 0014). `ready: false` means migration 0014 is not applied yet.
 
 const A_COLUMNS = "id, quiz_id, student_id, course_id, title, due_at, starts_at, status, answers, correct_ids, score, max_score, submitted_at, created_at, time_limit_min, max_attempts, shuffle, show_answers, attempts_used, needs_review, last_attempt_id, time_spent_sec";
-const Q_COLUMNS = "id, course_id, title, description, questions, created_at, updated_at, subject, level, language, topic, difficulty, time_limit_min, pass_percent, status, version, parent_id, share_code, ai_prompt, question_types, max_attempts, shuffle, show_answers";
+const Q_COLUMNS = "id, course_id, title, description, questions, created_at, updated_at, subject, level, language, topic, difficulty, time_limit_min, pass_percent, status, version, parent_id, share_code, question_types, max_attempts, shuffle, show_answers";
 const T_COLUMNS = "id, assignment_id, quiz_id, student_id, attempt_no, status, questions, answers, question_scores, manual_scores, feedback, auto_score, score, max_score, needs_review, started_at, deadline_at, submitted_at";
 
 const num = (v: unknown) => (v == null ? null : Number(v));

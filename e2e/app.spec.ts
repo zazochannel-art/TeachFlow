@@ -121,12 +121,6 @@ test.describe("teacher workspace (demo)", () => {
     await healthy(page, errors);
   });
 
-  test("billing lists the daily AI requests of each plan", async ({ page }) => {
-    await page.goto("/billing");
-    await expect(page.getByText("10 cereri AI pe zi")).toBeVisible();
-    await expect(page.getByText("250 de cereri AI pe zi")).toBeVisible();
-  });
-
   test("lesson room: the teacher records the board and replays it", async ({ page, isMobile }) => {
     test.skip(isMobile, "recording is checked on desktop");
     const errors = trackErrors(page);
@@ -260,12 +254,6 @@ test.describe("endpoints", () => {
     const res = await request.get("/account/export");
     expect(res.ok()).toBe(true);
     expect((await res.json()).demo).toBe(true);
-  });
-
-  test("AI test builder refuses without a configured backend", async ({ request }) => {
-    const res = await request.post("/api/ai/quiz", { data: { action: "assist", question: {}, command: "x" } });
-    expect(res.status()).toBe(503);
-    expect(typeof (await res.json()).error).toBe("string");
   });
 
   test("cron jobs refuse without the secret", async ({ request }) => {

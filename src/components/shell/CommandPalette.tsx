@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Globe, CalendarPlus, ClipboardPlus, CornerDownLeft, GraduationCap, Moon, Palette, Search, Sparkles, UserPlus, Wallet, type LucideIcon } from "lucide-react";
+import { BookOpen, Globe, CalendarPlus, ClipboardPlus, CornerDownLeft, GraduationCap, Moon, Palette, ListChecks, Search, UserPlus, Wallet, type LucideIcon } from "lucide-react";
 import { navItems } from "@/components/shell/Sidebar";
 import { useT } from "@/lib/i18n/client";
 import { applyTheme } from "@/components/theme/ThemeToggle";
@@ -43,7 +43,7 @@ export function CommandPalette({ students, courses }: { students: Array<{ id: st
       { id: "a-course", group: t("Acțiuni"), label: t("Curs nou"), icon: BookOpen, run: go("/courses/new") },
       { id: "a-homework", group: t("Acțiuni"), label: t("Temă nouă"), icon: ClipboardPlus, run: go("/homework?new=1") },
       { id: "a-pay", group: t("Acțiuni"), label: t("Înregistrează plată"), icon: Wallet, run: go("/payments?new=1") },
-      { id: "a-quiz", group: t("Acțiuni"), label: t("Test nou cu AI"), icon: Sparkles, run: go("/quizzes/new") },
+      { id: "a-quiz", group: t("Acțiuni"), label: t("Test nou"), icon: ListChecks, run: go("/quizzes/new") },
       { id: "a-theme", group: t("Acțiuni"), label: t("Schimbă tema (luminos / întunecat)"), icon: Moon, run: () => applyTheme(document.documentElement.classList.contains("dark") ? "light" : "dark") },
       ...LANGS.filter(l => l !== t.lang).map(l => ({ id: `a-lang-${l}`, group: t("Acțiuni"), label: `${t("Schimbă limba")}: ${LANG_NAMES[l]}`, icon: Globe, run: () => { const f = new FormData(); f.set("lang", l); void setLanguage(f); } })),
       { id: "a-accent", group: t("Acțiuni"), label: t("Alege culoarea de accent"), icon: Palette, run: go("/settings#aspect") }
