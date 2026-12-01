@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n/client";
 import { Logo } from "@/components/Logo";
 import {
   BookOpen, CalendarDays, ClipboardList, Globe, LayoutGrid, Library, Sparkles,
-  Menu, MessageCircle, Rocket, PanelLeftClose, PanelLeftOpen, Settings, X, ShieldCheck, Users, Video, Wallet
+  CreditCard, Menu, MessageCircle, Rocket, PanelLeftClose, PanelLeftOpen, Settings, X, ShieldCheck, Users, Video, Wallet
 } from "lucide-react";
 
 export const navItems = [
@@ -22,6 +22,7 @@ export const navItems = [
   { label: "Mesaje", href: "/messages", icon: MessageCircle },
   { label: "Finanțe", href: "/payments", icon: Wallet },
   { label: "Pagina mea", href: "/public-page", icon: Globe },
+  { label: "Abonament", href: "/billing", icon: CreditCard },
   { label: "Setări", href: "/settings", icon: Settings }
 ] as const;
 
@@ -29,7 +30,7 @@ export const navItems = [
 const GROUPS: Array<{ title: string; hrefs: string[] }> = [
   { title: "Predare", hrefs: ["/dashboard", "/students", "/courses", "/calendar", "/classroom", "/homework", "/quizzes", "/library"] },
   { title: "Comunicare", hrefs: ["/messages", "/payments", "/public-page"] },
-  { title: "Cont", hrefs: ["/settings", "/admin"] }
+  { title: "Cont", hrefs: ["/billing", "/settings", "/admin"] }
 ];
 
 export const NAV_COOKIE = "tf-nav";
