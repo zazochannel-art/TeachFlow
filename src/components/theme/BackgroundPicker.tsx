@@ -22,14 +22,14 @@ export function applyPageBg(v: PageBg) {
   listeners.forEach(fn => fn());
 }
 
-const LABEL: Record<PageBg, string> = { aurora: "Aurora", dots: "Puncte", grid: "Caiet", sunset: "Apus", plain: "Simplu" };
+const LABEL: Record<PageBg, string> = { gradient: "Gradient", aurora: "Aurora", dots: "Puncte", grid: "Caiet", sunset: "Apus", plain: "Simplu" };
 
 /** Page background choice; each swatch is painted with the same CSS class as the real page. */
 export function BackgroundPicker() {
   const t = useT();
   const current = useSyncExternalStore(subscribe, read, () => DEFAULT_PAGE_BG);
   return (
-    <div role="radiogroup" aria-label={t("Fundalul paginilor")} className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+    <div role="radiogroup" aria-label={t("Fundalul paginilor")} className="grid grid-cols-3 gap-2">
       {PAGE_BGS.map(v => (
         <button key={v} type="button" role="radio" aria-checked={current === v}
           onClick={() => { applyPageBg(v); toast(t("Fundalul a fost schimbat."), "info"); }}

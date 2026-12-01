@@ -305,6 +305,23 @@
    Colours come from the accent tokens, so every accent set gets a matching background. */
 html[class*="tfbg-"] body { background-attachment: fixed; }
 .tf-bg-swatch { background-color: var(--color-canvas); background-size: auto; }
+/* Gradient: a full-page wash from coral through magenta to a cool violet. */
+.tfbg-gradient body, .tf-bg-swatch.tfbg-gradient {
+  background-image:
+    radial-gradient(60rem 40rem at 15% -10%, color-mix(in srgb, var(--color-coral) 38%, transparent), transparent 65%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--color-coral) 30%, var(--color-canvas)) 0%,
+      color-mix(in srgb, var(--color-magenta) 24%, var(--color-canvas)) 50%,
+      color-mix(in srgb, #5269e8 24%, var(--color-canvas)) 100%);
+}
+.dark.tfbg-gradient body, .dark .tf-bg-swatch.tfbg-gradient {
+  background-image:
+    radial-gradient(60rem 40rem at 15% -10%, color-mix(in srgb, var(--color-coral) 20%, transparent), transparent 65%),
+    linear-gradient(135deg,
+      color-mix(in srgb, var(--color-coral) 16%, var(--color-canvas)) 0%,
+      color-mix(in srgb, var(--color-magenta) 15%, var(--color-canvas)) 50%,
+      color-mix(in srgb, #5269e8 16%, var(--color-canvas)) 100%);
+}
 /* Aurora: soft accent glows in the corners. */
 .tfbg-aurora body, .tf-bg-swatch.tfbg-aurora {
   background-image:

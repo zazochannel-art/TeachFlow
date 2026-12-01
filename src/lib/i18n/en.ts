@@ -1651,6 +1651,7 @@ export const en: Record<string, string> = {
   "{n}% din lecțiile săptămânii": "{n}% of this week's lessons",
   "Fundalul paginilor": "Page background",
   "Fundalul a fost schimbat.": "Background changed.",
+  "Gradient": "Gradient",
   "Aurora": "Aurora",
   "Caiet": "Notebook",
   "Apus": "Sunset",

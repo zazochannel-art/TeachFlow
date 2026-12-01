@@ -1651,6 +1651,7 @@ export const ru: Record<string, string> = {
   "{n}% din lecțiile săptămânii": "{n}% уроков недели",
   "Fundalul paginilor": "Фон страниц",
   "Fundalul a fost schimbat.": "Фон изменён.",
+  "Gradient": "Градиент",
   "Aurora": "Аврора",
   "Caiet": "Тетрадь",
   "Apus": "Закат",
