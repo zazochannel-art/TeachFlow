@@ -82,11 +82,8 @@ export function NextLessonHero({ lesson, greeting }: { lesson: HeroLesson | null
             )}
           </div>
         </div>
-        {/* Perforation: dashed line with a notch cut out at each end. */}
-        <div aria-hidden className="relative mx-5 border-t-2 border-dashed border-black/25 sm:mx-0 sm:my-5 sm:border-l-2 sm:border-t-0">
-          <span className="absolute -left-[31px] -top-[11px] h-5 w-5 rounded-full bg-canvas sm:-left-[11px] sm:-top-[31px]" />
-          <span className="absolute -right-[31px] -top-[11px] h-5 w-5 rounded-full bg-canvas sm:-bottom-[31px] sm:-left-[11px] sm:right-auto sm:top-auto" />
-        </div>
+        {/* Perforation: dashed line (no notches, so it works over any page background). */}
+        <div aria-hidden className="mx-5 border-t-2 border-dashed border-black/25 sm:mx-0 sm:my-5 sm:border-l-2 sm:border-t-0" />
         <div className="flex shrink-0 flex-row flex-wrap items-center gap-2 p-5 sm:w-[230px] sm:flex-col sm:items-stretch sm:justify-center sm:p-7">
           <Link href={`/classroom/${lesson.id}`} className="inline-flex items-center justify-center gap-2 tf-solid-white rounded-full px-5 py-3 text-[12px] font-extrabold uppercase tracking-wide shadow-md hover:brightness-95">
             <Video className="h-4 w-4" fill="currentColor" /> {t("Intră în lecție")}
