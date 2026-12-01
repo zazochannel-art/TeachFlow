@@ -9,6 +9,7 @@ import { getT } from "@/lib/i18n/server";
 import { formatDate } from "@/lib/time";
 import { AvatarUpload } from "@/components/AvatarUpload";
 import { ThemePicker } from "@/components/theme/ThemeToggle";
+import { LanguagePicker } from "@/components/LanguageSwitcher";
 import { AccentPicker } from "@/components/theme/AccentPicker";
 import { BackgroundPicker } from "@/components/theme/BackgroundPicker";
 import { PushToggle } from "@/components/PushToggle";
@@ -124,8 +125,8 @@ export default async function SettingsPage() {
             : t("Adaugă 4 elevi, 3 cursuri, lecții, teme, mesaje și plăți de exemplu, ca să vezi cum arată TeachFlow plin.")}</p>
           {hasSampleData(ws) ? <RemoveSamplesButton demo={ws.mode === "demo"} /> : <LoadSamplesButton demo={ws.mode === "demo"} />}
         </Card>
-        <div id="aspect" className="mt-7 scroll-mt-6"><SectionTitle>{t("Aspect")}</SectionTitle></div>
-        <Card className="space-y-5 p-5"><ThemePicker /><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Culoarea de accent")}</p><AccentPicker /></div><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Fundalul paginilor")}</p><BackgroundPicker /></div></Card>
+        <div id="aspect" className="mt-7 scroll-mt-6"><SectionTitle>{t("Limbă și aspect")}</SectionTitle></div>
+        <Card className="space-y-5 p-5"><div id="limba" className="scroll-mt-6"><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Limba interfeței")}</p><LanguagePicker /></div><ThemePicker /><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Culoarea de accent")}</p><AccentPicker /></div><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Fundalul paginilor")}</p><BackgroundPicker /></div></Card>
         <AccountData demo={ws.mode === "demo"} role="teacher" t={t} />
         {ws.mode === "demo" && <DemoNotice />}
       </section>
