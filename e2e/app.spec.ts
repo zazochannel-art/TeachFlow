@@ -112,6 +112,26 @@ test.describe("teacher workspace (demo)", () => {
     await expect(page.getByText("250 de cereri AI pe zi")).toBeVisible();
   });
 
+  test("lesson room: the teacher records the board and replays it", async ({ page, isMobile }) => {
+    test.skip(isMobile, "recording is checked on desktop");
+    const errors = trackErrors(page);
+    await page.goto("/classroom");
+    await page.locator('a[href^="/classroom/"]').first().click();
+    await page.getByRole("button", { name: "Înregistrează lecția" }).click();
+    await expect(page.getByTestId("recording-time")).toBeVisible();
+    await expect(page.getByTestId("board-recording")).toBeVisible();
+    const box = (await page.locator("canvas").first().boundingBox())!;
+    await page.mouse.move(box.x + 60, box.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 300, box.y + 200, { steps: 10 });
+    await page.mouse.up();
+    await page.waitForTimeout(1500);
+    await page.getByRole("button", { name: "Oprește înregistrarea" }).click();
+    await expect(page.getByTestId("recording-video")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId("board-recording")).toBeHidden();
+    await healthy(page, errors);
+  });
+
   test("lesson room: the teacher draws on the whiteboard, undoes and redoes", async ({ page, isMobile }) => {
     test.skip(isMobile, "drawing is checked with a mouse on desktop");
     const errors = trackErrors(page);
@@ -168,7 +188,7 @@ test.describe("endpoints", () => {
   });
 
   test("cron jobs refuse without the secret", async ({ request }) => {
-    for (const path of ["/api/cron/reminders", "/api/cron/lesson-push", "/api/cron/parent-reports"]) {
+    for (const path of ["/api/cron/reminders", "/api/cron/lesson-push", "/api/cron/parent-reports", "/api/cron/recordings"]) {
       expect([401, 503]).toContain((await request.get(path, { headers: { Authorization: "Bearer wrong" } })).status());
     }
   });

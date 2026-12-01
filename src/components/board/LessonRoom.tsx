@@ -7,6 +7,8 @@ import { VideoCall } from "./VideoCall";
 import { CallAttendance } from "@/components/call/CallAttendance";
 import { DemoNotice } from "@/components/ui";
 import { FocusToggle } from "./FocusToggle";
+import { RecordLesson } from "./RecordLesson";
+import { RecordingsSection } from "./RecordingsSection";
 import type { BoardRoom } from "@/lib/data/board";
 import { formatDate, formatTime } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
@@ -60,6 +62,8 @@ export async function LessonRoom({ room, backHref, backLabel, toolbar }: { room:
 
       <Whiteboard lessonId={lesson.id} initial={room.board} live={live} me={room.me} title={lesson.title} access={room.access} />
 
+      {isTeacher && (live || room.mode === "demo") && <RecordLesson lessonId={lesson.id} live={live} />}
+
       <p data-focus-hide className="mt-3 text-[11px] text-muted">
         {isTeacher
           ? room.access.ready
@@ -69,6 +73,7 @@ export async function LessonRoom({ room, backHref, backLabel, toolbar }: { room:
             ? t("Apelul video și tabla sunt comune cu profesorul: vezi în timp real ce scrie. Poți desena și tu când profesorul îți dă acces. Când profesorul îți partajează ecranul, îl vezi deasupra tablei.")
             : t("Apelul video și tabla sunt comune cu profesorul: vezi în timp real ce scrie și poți desena și tu. Când profesorul îți partajează ecranul, îl vezi deasupra tablei.")}
       </p>
+      {room.mode === "live" && <RecordingsSection lessonId={lesson.id} timezone={tz} teacher={isTeacher} />}
       {room.mode === "demo" && <DemoNotice />}
     </div>
   );

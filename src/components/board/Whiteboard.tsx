@@ -75,6 +75,9 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
   const [filesVersion, setFilesVersion] = useState(0);
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // "This lesson is being recorded" (the teacher's recorder announces it every 15 s).
+  const [recording, setRecording] = useState(false);
+  const recSeenRef = useRef(0);
   const imagesRef = useRef(new Map<string, HTMLImageElement | "loading" | "error">());
 
   const frameRef = useRef<HTMLDivElement>(null);
@@ -328,6 +331,11 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
       });
       channelRef.current = channel;
       channel
+        .on("broadcast", { event: "rec" }, ({ payload }) => {
+          const on = (payload as { on?: unknown } | null)?.on === true;
+          recSeenRef.current = on ? Date.now() : 0;
+          setRecording(on);
+        })
         .on("broadcast", { event: "board" }, ({ payload }) => onRemote(payload))
         .on("broadcast", { event: "files" }, () => setFilesVersion(v => v + 1))
         .on("broadcast", { event: "access" }, () => { void refreshAccess(); })
@@ -581,6 +589,26 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
     return () => window.removeEventListener("paste", onPaste);
   }, [addFiles]);
 
+  // The teacher's recorder (RecordLesson) announces itself through this board's channel.
+  useEffect(() => {
+    if (!isTeacher) return;
+    const onRec = (e: Event) => {
+      const on = (e as CustomEvent<{ on?: boolean }>).detail?.on === true;
+      setRecording(on);
+      const ch = channelRef.current;
+      if (ch) void ch.send({ type: "broadcast", event: "rec", payload: { on } });
+    };
+    window.addEventListener("tf-recording", onRec);
+    return () => window.removeEventListener("tf-recording", onRec);
+  }, [isTeacher]);
+
+  // A recording whose reminders stopped (teacher left) is no longer shown.
+  useEffect(() => {
+    if (isTeacher || !recording) return;
+    const id = window.setInterval(() => { if (Date.now() - recSeenRef.current > 40_000) setRecording(false); }, 5000);
+    return () => clearInterval(id);
+  }, [isTeacher, recording]);
+
   // ---------- keyboard ----------
 
   useEffect(() => {
@@ -676,6 +704,11 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
         )}
 
         <div className="ml-auto flex items-center gap-3 px-2 text-[11px] font-bold">
+          {recording && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fdecec] px-2.5 py-1 text-[#c03a3a]" data-testid="board-recording" title={t("Lecția se înregistrează")}>
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#e0414f]" /> {t("Se înregistrează")}
+            </span>
+          )}
           <PeersBadge peers={peers} />
           <StatusDot conn={conn} save={save} />
         </div>
@@ -711,6 +744,7 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
           <canvas
             ref={canvasRef}
             role="img"
+            data-board-canvas
             aria-label={`${t("Tabla lecției")} ${title}`}
             data-strokes={strokes.length}
             className="block h-full w-full touch-none select-none"
