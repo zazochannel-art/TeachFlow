@@ -14,7 +14,7 @@ export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
         return (
           <button key={lang} name="lang" value={lang} aria-pressed={active}
             className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide ${
-              active ? (dark ? "bg-white text-navy" : "bg-white text-ink shadow-card") : dark ? "text-white/70 hover:text-white" : "text-muted hover:text-ink"
+              active ? (dark ? "tf-solid-white" : "bg-white text-ink shadow-card") : dark ? "text-white/70 hover:text-white" : "text-muted hover:text-ink"
             }`}>
             {lang}
           </button>
