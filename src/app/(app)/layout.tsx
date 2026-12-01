@@ -30,7 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const name = ws.profile?.full_name || ws.email?.split("@")[0] || t("Profesor");
 
   return (
-    <div className="flex min-h-dvh w-full bg-canvas">
+    <div className="flex min-h-dvh w-full">
       <Sidebar badges={badges(ws)} admin={ws.isAdmin} collapsed={jar.get(NAV_COOKIE)?.value === "mini"} />
       <div data-shell-main className="flex min-w-0 flex-1 flex-col px-4 pb-28 pt-5 md:px-8 md:pb-7 md:pt-7 xl:px-10 2xl:px-12">
         <Suspense fallback={<div data-shell className="mb-7 h-[54px]" />}>
