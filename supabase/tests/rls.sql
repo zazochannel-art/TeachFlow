@@ -195,6 +195,17 @@ select pg_temp.ok(pg_temp.refused($$update public.lesson_packages set lessons_to
 select pg_temp.sign_in('d0000000-0000-4000-8000-00000000000d');
 select pg_temp.ok((select count(*) from public.lesson_package_usage) = 0, 'other students see no packages');
 
+-- ---------------------------------------------------------------------------------------------
+-- 8. Monthly bills (migration 0035): one bill per student, course and month
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+insert into public.payments (teacher_id, student_id, course_id, amount, status, due_date, billing_month) values
+  ('a0000000-0000-4000-8000-00000000000a', '5a000000-0000-4000-8000-00000000005a', 'ca000000-0000-4000-8000-0000000000ca', 500, 'pending', current_date, '2026-11');
+select pg_temp.ok(pg_temp.refused($$insert into public.payments (teacher_id, student_id, course_id, amount, status, due_date, billing_month) values
+  ('a0000000-0000-4000-8000-00000000000a', '5a000000-0000-4000-8000-00000000005a', 'ca000000-0000-4000-8000-0000000000ca', 500, 'pending', current_date, '2026-11')$$), 'the same month is not billed twice');
+select pg_temp.ok(pg_temp.refused($$insert into public.payments (teacher_id, student_id, amount, status, due_date, billing_month) values
+  ('a0000000-0000-4000-8000-00000000000a', '5a000000-0000-4000-8000-00000000005a', 500, 'pending', current_date, '2026-13')$$), 'billing_month must be a month');
+
 reset role;
 \o
 \pset tuples_only on
