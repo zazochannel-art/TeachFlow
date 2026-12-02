@@ -6,6 +6,7 @@ import { cookies, headers } from "next/headers";
 import { SYSTEM_THEME_SCRIPT, THEME_COOKIE, isTheme } from "@/lib/theme";
 import { ACCENT_COOKIE, isAccent } from "@/lib/accent";
 import { DEFAULT_PAGE_BG, PAGE_BG_COOKIE, isPageBg, pageBgClass } from "@/lib/backdrop";
+import { CARD_STYLE_COOKIE, DEFAULT_CARD_STYLE, cardStyleClass, isCardStyle } from "@/lib/cardstyle";
 import { Toaster } from "@/components/fx/Toaster";
 import { ErrorReporter } from "@/components/ErrorReporter";
 import { ServiceWorker } from "@/components/ServiceWorker";
@@ -48,8 +49,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const accent = isAccent(rawAccent) && rawAccent !== "festival" ? ` accent-${rawAccent}` : "";
   const rawBg = jar.get(PAGE_BG_COOKIE)?.value;
   const pageBg = pageBgClass(isPageBg(rawBg) ? rawBg : DEFAULT_PAGE_BG);
+  const rawCards = jar.get(CARD_STYLE_COOKIE)?.value;
+  const cards = cardStyleClass(isCardStyle(rawCards) ? rawCards : DEFAULT_CARD_STYLE);
   return (
-    <html lang={lang} className={`${body.variable} ${head.variable}${theme === "dark" ? " dark" : ""}${accent}${pageBg ? ` ${pageBg}` : ""}`} suppressHydrationWarning>
+    <html lang={lang} className={`${body.variable} ${head.variable}${theme === "dark" ? " dark" : ""}${accent}${pageBg ? ` ${pageBg}` : ""}${cards ? ` ${cards}` : ""}`} suppressHydrationWarning>
       <head>{theme === "system" && <script nonce={nonce} dangerouslySetInnerHTML={{ __html: SYSTEM_THEME_SCRIPT }} />}</head>
       <body><I18nProvider lang={lang}>{children}<Toaster /></I18nProvider><ErrorReporter /><ServiceWorker /></body>
     </html>
