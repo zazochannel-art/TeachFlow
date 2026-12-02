@@ -178,6 +178,23 @@ select pg_temp.ok((select count(*) from public.lesson_attendance) = 0, 'other st
 select pg_temp.sign_in('b0000000-0000-4000-8000-00000000000b');
 select pg_temp.ok((select count(*) from public.lesson_attendance) = 0, 'other teachers see no attendance');
 
+-- ---------------------------------------------------------------------------------------------
+-- 7. Lesson packages (migration 0034): absent lessons do not count; only the student and teacher see it
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+insert into public.lesson_packages (id, teacher_id, student_id, course_id, lessons_total, starts_at) values
+  ('9a000000-0000-4000-8000-0000000009aa', 'a0000000-0000-4000-8000-00000000000a', '5a000000-0000-4000-8000-00000000005a', 'ca000000-0000-4000-8000-0000000000ca', 8, now() - interval '30 days');
+select pg_temp.ok((select lessons_used from public.lesson_package_usage where package_id = '9a000000-0000-4000-8000-0000000009aa') = 0, 'a lesson the student missed does not use the package');
+update public.lesson_attendance set present = true where lesson_id = '1a000000-0000-4000-8000-0000000002aa';
+select pg_temp.ok((select lessons_used from public.lesson_package_usage where package_id = '9a000000-0000-4000-8000-0000000009aa') = 1, 'a lesson the student attended uses one lesson');
+select pg_temp.ok(pg_temp.refused($$insert into public.lesson_packages (teacher_id, student_id, lessons_total) values
+  ('a0000000-0000-4000-8000-00000000000a', '5b000000-0000-4000-8000-00000000005b', 4)$$), 'a teacher cannot sell a package to another teacher''s student');
+select pg_temp.sign_in('c0000000-0000-4000-8000-00000000000c');
+select pg_temp.ok((select lessons_used from public.lesson_package_usage where package_id = '9a000000-0000-4000-8000-0000000009aa') = 1, 'the student sees their package usage');
+select pg_temp.ok(pg_temp.refused($$update public.lesson_packages set lessons_total = 100$$) or (select lessons_total from public.lesson_packages limit 1) = 8, 'a student cannot change their package');
+select pg_temp.sign_in('d0000000-0000-4000-8000-00000000000d');
+select pg_temp.ok((select count(*) from public.lesson_package_usage) = 0, 'other students see no packages');
+
 reset role;
 \o
 \pset tuples_only on

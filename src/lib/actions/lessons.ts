@@ -6,7 +6,7 @@ import { z } from "zod";
 import { addDays, dateKey, formatDate, formatTime, zonedToUtc } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
 import { safeNext } from "@/lib/auth-errors";
-import { notifyHomeworkAssigned, notifyLessons } from "@/lib/push/notify";
+import { notifyHomeworkAssigned, notifyLessons, notifyPackageLow } from "@/lib/push/notify";
 import { DEMO_STATE, type FormState, optId, optText, optUrl, parseForm, refresh, teacherCtx, teacherTimezone, dbError } from "./common";
 
 const lessonSchema = z.object({
@@ -126,6 +126,7 @@ export async function setLessonStatus(formData: FormData) {
   if (!parsed.success) return;
   const { error } = await ctx.supabase.from("lessons").update({ status: parsed.data.status }).eq("id", parsed.data.id).eq("teacher_id", ctx.userId);
   if (!error && parsed.data.status === "cancelled") notifyLessons([parsed.data.id], "cancelled");
+  if (!error && parsed.data.status === "completed") notifyPackageLow(parsed.data.id);
   refresh();
 }
 
@@ -217,6 +218,7 @@ export async function closeLesson(_: FormState, formData: FormData): Promise<For
     notifyHomeworkAssigned(participants, v.hw_title);
   }
 
+  if (status === "completed") notifyPackageLow(v.id);
   refresh();
   redirect(safeNext(v.back, `/calendar?lesson=${v.id}`));
 }

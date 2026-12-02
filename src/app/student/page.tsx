@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LessonNotes, wasPresent } from "@/components/LessonNotes";
+import { PortalPackages } from "@/components/Packages";
 import { CalendarDays, ClipboardCheck, FileText, PlayCircle, Star, Video, Wallet } from "lucide-react";
 import { Card, DemoNotice, EmptyNote, Pill, SectionTitle, SubjectIcon } from "@/components/ui";
 import { ActionForm } from "@/components/forms";
@@ -143,6 +144,7 @@ export default async function StudentHome() {
       </div>
 
       <aside className="space-y-8">
+        <PortalPackages packages={p.packages} courses={p.courses} tz={tz} t={t} />
         {progress && <section><SectionTitle action={<Link href="/student/achievements" className="text-[11px] font-bold text-primary">{t("Toate insignele")} →</Link>}>{t("Realizările mele")}</SectionTitle><ProgressSummary p={progress} t={t} href="/student/achievements" /></section>}
         <section>
           <SectionTitle>{t("Orar")}</SectionTitle>

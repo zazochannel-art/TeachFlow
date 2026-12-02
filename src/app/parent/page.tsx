@@ -5,6 +5,7 @@ import { percent } from "@/lib/quiz";
 import { Avatar, Card, DemoNotice, EmptyNote, Pill, SectionTitle, SubjectIcon } from "@/components/ui";
 import { loadParentPortal, lessonsOfChild } from "@/lib/data/parent";
 import { LessonNotes, wasPresent } from "@/components/LessonNotes";
+import { PortalPackages } from "@/components/Packages";
 import { colorOf, currencyTotals, subjectKind } from "@/lib/data/derive";
 import { colorVar } from "@/lib/colors";
 import { ageOn, dateKey, formatDate, formatMoney, formatTime } from "@/lib/time";
@@ -128,6 +129,7 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
         </div>
 
         <aside className="space-y-8">
+          <PortalPackages packages={p.packages} courses={p.courses} studentId={child.studentId} tz={tz} t={t} />
           {progress && (
             <section>
               <SectionTitle>{t("Puncte și insigne")}</SectionTitle>

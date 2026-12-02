@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { clip, pushConfigured, pushToUsers, serviceClient } from "./server";
 import { formatDate, formatTime, DEFAULT_TZ } from "@/lib/time";
 import type { T } from "@/lib/i18n/core";
+import { currentPackages, readPackages, remaining } from "@/lib/data/packages";
 
 /**
  * Push notifications for app events. Each helper runs after the response is sent (next/server
@@ -128,5 +129,32 @@ export function notifyLessons(lessonIds: string[], kind: "new" | "cancelled") {
     const ids = [...studentIds];
     await pushToUsers(db, await studentUsers(db, ids), build("/student"));
     return pushToUsers(db, await parentUsers(db, ids), build("/parent"));
+  });
+}
+
+/**
+ * After a lesson is closed: when a student's lesson package (migration 0034) has just one lesson
+ * left or is used up, tell the student and their parents, so the next payment is no surprise.
+ */
+export function notifyPackageLow(lessonId: string) {
+  later(async db => {
+    const { data: l } = await db.from("lessons").select("student_id, course_id, status").eq("id", lessonId).maybeSingle();
+    if (!l || l.status !== "completed") return;
+    let ids: string[] = l.student_id ? [l.student_id as string] : [];
+    if (!l.student_id && l.course_id) {
+      const { data: en } = await db.from("course_enrollments").select("student_id").eq("course_id", l.course_id).eq("status", "active");
+      ids = (en ?? []).map(e => e.student_id as string);
+    }
+    const ending = currentPackages(await readPackages(db, ids)).filter(p => remaining(p) === 1 || remaining(p) === 0);
+    for (const p of ending) {
+      const left = remaining(p);
+      const msg = (t: T) => ({
+        title: t("Pachet de lecții"),
+        body: left === 1 ? t("Rămâne o singură lecție din pachet.") : t("Lecțiile din pachet s-au terminat."),
+        tag: `package-${p.id}`
+      });
+      await pushToUsers(db, await studentUsers(db, [p.student_id]), t => ({ ...msg(t), url: "/student" }));
+      await pushToUsers(db, await parentUsers(db, [p.student_id]), t => ({ ...msg(t), url: "/parent" }));
+    }
   });
 }

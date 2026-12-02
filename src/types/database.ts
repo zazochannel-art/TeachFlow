@@ -281,3 +281,18 @@ export interface QuizAttempt {
   deadline_at: string | null;
   submitted_at: string | null;
 }
+
+/** Lessons paid in advance by a student (migration 0034); `lessons_used` comes from lesson_package_usage. */
+export interface LessonPackage {
+  id: string;
+  student_id: string;
+  course_id: string | null;
+  lessons_total: number;
+  price: number | null;
+  currency: Currency;
+  starts_at: string;
+  payment_id: string | null;
+  note: string | null;
+  created_at: string;
+  lessons_used: number;
+}
