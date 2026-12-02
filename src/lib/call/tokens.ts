@@ -71,7 +71,8 @@ export function callTransport(lesson: { course_id: string | null; student_id: st
   return lesson.course_id && !lesson.student_id ? "sfu" : "p2p";
 }
 
-export const liveKitRoomName = (lessonId: string) => `lesson_${lessonId}`;
+/** LiveKit room of a lesson; breakout groups (lesson tools) get a room each. */
+export const liveKitRoomName = (lessonId: string, breakout: number | null = null) => (breakout === null ? `lesson_${lessonId}` : `lesson_${lessonId}_g${breakout}`);
 
 const b64url = (v: Buffer | string) => Buffer.from(v).toString("base64url");
 

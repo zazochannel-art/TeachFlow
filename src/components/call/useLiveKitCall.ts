@@ -18,7 +18,7 @@ const CHAT_TOPIC = "chat";
  * The access token comes from /api/rtc/token, which checks lesson membership; name and role in the
  * call are the ones the server put in the token.
  */
-export function useLiveKitCall({ lessonId, live, me, tokenUrl = "/api/rtc/token" }: CallProps): CallEngine {
+export function useLiveKitCall({ lessonId, live, me, tokenUrl = "/api/rtc/token", room: breakout = null }: CallProps): CallEngine {
   const t = useT();
   const problemText = useMediaProblemText();
   const [joined, setJoined] = useState(false);
@@ -123,7 +123,7 @@ export function useLiveKitCall({ lessonId, live, me, tokenUrl = "/api/rtc/token"
     if (!live) { setError(t("Apelul de grup pornește după configurarea Supabase.")); return; }
     setJoining(mode);
     try {
-      const res = await fetch(tokenUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lessonId }), cache: "no-store" });
+      const res = await fetch(tokenUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(breakout === null ? { lessonId } : { lessonId, room: breakout }), cache: "no-store" });
       const body = (await res.json().catch(() => ({}))) as { url?: string; token?: string; error?: string };
       if (!res.ok || !body.url || !body.token) {
         setError(res.status === 403 ? t("Nu ai acces la apelul acestei lecții.") : t("Nu am putut porni apelul de grup. Încearcă din nou peste câteva secunde."));

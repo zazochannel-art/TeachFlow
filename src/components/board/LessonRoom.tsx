@@ -9,6 +9,9 @@ import { DemoNotice } from "@/components/ui";
 import { FocusToggle } from "./FocusToggle";
 import { RecordLesson } from "./RecordLesson";
 import { RecordingsSection } from "./RecordingsSection";
+import { LessonLiveProvider } from "@/components/lesson/LessonLive";
+import { LessonTools } from "@/components/lesson/LessonTools";
+import { LessonOverlay } from "@/components/lesson/LessonOverlay";
 import type { BoardRoom } from "@/lib/data/board";
 import { formatDate, formatTime } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
@@ -21,7 +24,10 @@ export async function LessonRoom({ room, backHref, backLabel, toolbar }: { room:
   const live = room.mode === "live" && room.boardReady;
 
   return (
+    <LessonLiveProvider lessonId={lesson.id} live={live} ready={room.liveReady} me={room.me} teacherId={room.teacherId}
+      students={room.access.students} initial={room.liveState}>
     <div>
+      <LessonOverlay />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <Link href={backHref} aria-label={backLabel} title={backLabel} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-soft text-muted hover:text-primary">
@@ -45,6 +51,8 @@ export async function LessonRoom({ room, backHref, backLabel, toolbar }: { room:
       </div>
 
       {toolbar && <div data-focus-hide>{toolbar}</div>}
+
+      {isTeacher && <LessonTools title={lesson.title} endsAt={lesson.ends_at} />}
 
       {room.mode === "live" && !room.boardReady && (
         <p className="mb-4 rounded-2xl border border-dashed border-[#f0c46b] bg-[#fff8e8] p-4 text-[12px] text-[#7a5208]">
@@ -76,5 +84,6 @@ export async function LessonRoom({ room, backHref, backLabel, toolbar }: { room:
       {room.mode === "live" && <RecordingsSection lessonId={lesson.id} timezone={tz} teacher={isTeacher} />}
       {room.mode === "demo" && <DemoNotice />}
     </div>
+    </LessonLiveProvider>
   );
 }
