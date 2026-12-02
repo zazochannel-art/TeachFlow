@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const SKIP = [/src[\\/]lib[\\/]i18n[\\/]/, /src[\\/]lib[\\/]data[\\/]demo\.ts$/];
+const SKIP = [/src[\\/]lib[\\/]i18n[\\/]/, /src[\\/]lib[\\/]data[\\/]demo(-extras)?\.ts$/];
 const ALLOW = new Set(["Română"]);
 
 function files(dir) {
