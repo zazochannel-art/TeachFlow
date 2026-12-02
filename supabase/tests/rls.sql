@@ -161,6 +161,23 @@ select pg_temp.sign_in('d0000000-0000-4000-8000-00000000000d');
 select set_config('realtime.topic', 'screen:1a000000-0000-4000-8000-0000000001aa', true);
 select pg_temp.ok(pg_temp.refused($$insert into realtime.messages (topic, extension, payload, event) values ('screen:1a000000-0000-4000-8000-0000000001aa', 'broadcast', '{}', 'call')$$), 'an outsider cannot signal in the lesson''s call');
 
+-- ---------------------------------------------------------------------------------------------
+-- 6. Lesson notes and attendance (migration 0033)
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+insert into public.lesson_attendance (lesson_id, student_id, teacher_id, present) values
+  ('1a000000-0000-4000-8000-0000000002aa', '5a000000-0000-4000-8000-00000000005a', 'a0000000-0000-4000-8000-00000000000a', false);
+select pg_temp.ok(pg_temp.refused($$insert into public.lesson_attendance (lesson_id, student_id, teacher_id, present) values
+  ('1a000000-0000-4000-8000-0000000002aa', '5b000000-0000-4000-8000-00000000005b', 'a0000000-0000-4000-8000-00000000000a', true)$$), 'a teacher cannot mark another teacher''s student');
+select pg_temp.sign_in('c0000000-0000-4000-8000-00000000000c');
+select pg_temp.ok((select count(*) from public.lesson_attendance) = 1, 'the student sees their own attendance');
+select pg_temp.ok(pg_temp.refused($$insert into public.lesson_attendance (lesson_id, student_id, teacher_id, present) values
+  ('1a000000-0000-4000-8000-0000000001aa', '5a000000-0000-4000-8000-00000000005a', 'a0000000-0000-4000-8000-00000000000a', true)$$), 'a student cannot write attendance');
+select pg_temp.sign_in('d0000000-0000-4000-8000-00000000000d');
+select pg_temp.ok((select count(*) from public.lesson_attendance) = 0, 'other students see no attendance');
+select pg_temp.sign_in('b0000000-0000-4000-8000-00000000000b');
+select pg_temp.ok((select count(*) from public.lesson_attendance) = 0, 'other teachers see no attendance');
+
 reset role;
 \o
 \pset tuples_only on

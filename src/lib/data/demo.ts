@@ -2,7 +2,7 @@ import { DEFAULT_TZ, addDays, dateKey, zonedToUtc } from "@/lib/time";
 import type { Workspace } from "./workspace";
 import type { PublicPage } from "./public-page";
 import { countLessons, lessonWindow } from "./lesson-counts";
-import type { Course, Enrollment, Homework, Lesson, Message, Payment, Student } from "@/types/database";
+import type { Course, Enrollment, Homework, Lesson, LessonAttendance, Message, Payment, Student } from "@/types/database";
 
 // Shown only when Supabase is not configured (see README). The UI labels it as demo data.
 
@@ -77,6 +77,17 @@ export function buildDemoWorkspace(): Omit<Workspace, "homework"> & { homework: 
     add(key, 18, 0, 60, 1, "scheduled");
   }
   lessons.sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  // Notes of the latest closed lessons (what students and parents read).
+  const notes: Record<string, string> = {
+    "demo-c0": "Present Perfect vs Past Simple: exerciții orale și 10 propoziții scrise. Data viitoare: test scurt.",
+    "demo-c1": "Ecuații de gradul II: discriminantul și formulele lui Viète. Am rezolvat fișa 2.",
+    "demo-c2": "Vocabular: familia și casa. Am citit dialogul de la pagina 14.",
+    "demo-c3": "Gama Do major cu ambele mâini, tempo 70. Începem piesa nouă."
+  };
+  for (const cid of Object.keys(notes)) {
+    const last = lessons.filter(l => l.course_id === cid && l.status === "completed").at(-1);
+    if (last) last.summary = notes[cid];
+  }
 
   const ago = (days: number, h = 0) => new Date(now.getTime() - days * 86400000 - h * 3600000).toISOString();
   const homework: Homework[] = [
@@ -129,3 +140,17 @@ export const DEMO_INVOICE_DETAILS = {
 
 /** Demo mode only: a sample bonus from the teacher. */
 export const DEMO_REWARD_REASON = "Activ la lecție";
+
+/**
+ * Demo attendance: the latest closed group lessons, with one absent student each, so the notes,
+ * the parent's attendance list and the lesson panel have something to show.
+ */
+export function demoAttendance(): LessonAttendance[] {
+  const ws = buildDemoWorkspace();
+  const rows: LessonAttendance[] = [];
+  for (const l of ws.lessons.filter(x => x.status === "completed" && !x.student_id && x.summary)) {
+    const ids = ws.enrollments.filter(e => e.course_id === l.course_id).map(e => e.student_id);
+    ids.forEach((student_id, i) => rows.push({ lesson_id: l.id, student_id, present: i !== 1 }));
+  }
+  return rows;
+}

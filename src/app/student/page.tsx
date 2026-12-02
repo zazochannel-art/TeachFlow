@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LessonNotes, wasPresent } from "@/components/LessonNotes";
 import { CalendarDays, ClipboardCheck, FileText, PlayCircle, Star, Video, Wallet } from "lucide-react";
 import { Card, DemoNotice, EmptyNote, Pill, SectionTitle, SubjectIcon } from "@/components/ui";
 import { ActionForm } from "@/components/forms";
@@ -51,8 +52,8 @@ export default async function StudentHome() {
   // Progress over the last 30 days (the window the portal loads).
   const monthAgo = now.getTime() - 30 * 86400000;
   const recent = p.lessons.filter(l => new Date(l.starts_at).getTime() >= monthAgo && new Date(l.ends_at) <= now && l.status !== "cancelled");
-  const held = recent.filter(l => l.status === "completed").length;
-  const missed = recent.filter(l => l.status === "no_show").length;
+  const held = recent.filter(l => wasPresent(l, p.attendance) === true).length;
+  const missed = recent.filter(l => wasPresent(l, p.attendance) === false).length;
   const hwRecent = p.homework.filter(h => new Date(h.created_at).getTime() >= monthAgo);
   const hwDone = hwRecent.filter(h => h.status !== "assigned").length;
   const graded = p.homework.filter(h => h.status === "reviewed" && h.grade).length;
@@ -118,6 +119,11 @@ export default async function StudentHome() {
               ))}
             </Card>
           )}
+        </section>
+
+        <section className="mt-8">
+          <SectionTitle>{t("Ce am făcut la lecții")}</SectionTitle>
+          <LessonNotes lessons={p.lessons.filter(l => l.summary || p.attendance.some(a => a.lesson_id === l.id))} attendance={p.attendance} tz={tz} t={t} limit={5} empty={t("Profesorul nu a scris încă notițe la lecții.")} />
         </section>
 
         <section className="mt-8">

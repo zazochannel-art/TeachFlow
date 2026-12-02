@@ -6,7 +6,7 @@ import { z } from "zod";
 import { addDays, dateKey, formatDate, formatTime, zonedToUtc } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
 import { safeNext } from "@/lib/auth-errors";
-import { notifyLessons } from "@/lib/push/notify";
+import { notifyHomeworkAssigned, notifyLessons } from "@/lib/push/notify";
 import { DEMO_STATE, type FormState, optId, optText, optUrl, parseForm, refresh, teacherCtx, teacherTimezone, dbError } from "./common";
 
 const lessonSchema = z.object({
@@ -154,4 +154,69 @@ export async function deleteLesson(formData: FormData) {
   await ctx.supabase.from("lessons").delete().eq("id", id).eq("teacher_id", ctx.userId);
   refresh();
   redirect("/calendar");
+}
+
+const closeSchema = z.object({
+  id: z.string().uuid(),
+  summary: optText(4000),
+  hw_title: optText(160),
+  hw_description: optText(4000),
+  hw_due: z.string().optional().transform(v => (v ? v : null)).refine(v => !v || /^\d{4}-\d{2}-\d{2}$/.test(v), "Dată invalidă."),
+  back: z.string().optional()
+});
+
+/**
+ * Closes a lesson in one step: what was done (summary, migration 0033), who was there
+ * (lesson_attendance) and, optionally, the homework for everybody in the lesson.
+ * Nobody present marks the lesson "Absent"; editing a closed lesson rewrites the same rows.
+ */
+export async function closeLesson(_: FormState, formData: FormData): Promise<FormState> {
+  const ctx = await teacherCtx();
+  if (!ctx) return DEMO_STATE;
+  const parsed = parseForm(closeSchema, formData);
+  if ("error" in parsed) return parsed;
+  const v = parsed.data;
+
+  const { data: lesson } = await ctx.supabase.from("lessons").select("id, course_id, student_id, starts_at")
+    .eq("id", v.id).eq("teacher_id", ctx.userId).maybeSingle();
+  if (!lesson) return { error: "Lecția nu a fost găsită." };
+
+  // Who belongs to the lesson: the student of a 1:1 lesson, or the active students of the course.
+  let participants: string[] = [];
+  if (lesson.student_id) participants = [lesson.student_id as string];
+  else if (lesson.course_id) {
+    const { data } = await ctx.supabase.from("course_enrollments").select("student_id").eq("course_id", lesson.course_id).eq("teacher_id", ctx.userId).eq("status", "active");
+    participants = (data ?? []).map(r => r.student_id as string);
+  }
+  const ticked = new Set(formData.getAll("present").map(String));
+  const present = participants.filter(id => ticked.has(id));
+  const status = participants.length > 0 && present.length === 0 ? "no_show" : "completed";
+
+  let res = await ctx.supabase.from("lessons").update({ status, summary: v.summary }).eq("id", v.id).eq("teacher_id", ctx.userId);
+  // Before migration 0033 there is no summary column: still close the lesson.
+  if (res.error && /summary/.test(res.error.message)) res = await ctx.supabase.from("lessons").update({ status }).eq("id", v.id).eq("teacher_id", ctx.userId);
+  if (res.error) return { error: dbError(res.error) };
+
+  if (participants.length) {
+    const rows = participants.map(student_id => ({ lesson_id: v.id, student_id, teacher_id: ctx.userId, present: ticked.has(student_id) }));
+    const { error } = await ctx.supabase.from("lesson_attendance").upsert(rows, { onConflict: "lesson_id,student_id" });
+    if (error && !/lesson_attendance/.test(error.message)) console.error("attendance", error.message);
+  }
+
+  if (v.hw_title && participants.length) {
+    let due_at: string | null = null;
+    if (v.hw_due) {
+      const tz = await teacherTimezone(ctx);
+      const [y, m, d] = v.hw_due.split("-").map(Number);
+      due_at = zonedToUtc(y, m, d, 23, 59, tz).toISOString();
+    }
+    const { error } = await ctx.supabase.from("homework").insert(participants.map(student_id => ({
+      teacher_id: ctx.userId, student_id, course_id: lesson.course_id, lesson_id: v.id, title: v.hw_title, description: v.hw_description, due_at
+    })));
+    if (error) return { error: dbError(error) };
+    notifyHomeworkAssigned(participants, v.hw_title);
+  }
+
+  refresh();
+  redirect(safeNext(v.back, `/calendar?lesson=${v.id}`));
 }

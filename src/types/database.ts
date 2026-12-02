@@ -82,6 +82,15 @@ export interface Lesson {
   meeting_url: string | null;
   /** Shared by the lessons of one weekly series (migration 0017). */
   series_id?: string | null;
+  /** What was done, written when the lesson is closed; students and parents see it (migration 0033). */
+  summary?: string | null;
+}
+
+/** Who was at a lesson (migration 0033): one row per student, written when the lesson is closed. */
+export interface LessonAttendance {
+  lesson_id: string;
+  student_id: string;
+  present: boolean;
 }
 
 export interface Subscription {

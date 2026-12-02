@@ -3,7 +3,8 @@ import { Check, ChevronLeft, ChevronRight, Plus, Video } from "lucide-react";
 import { DemoNotice, PageHeader, Panel, Pill } from "@/components/ui";
 import { ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { LessonForm } from "@/components/LessonForm";
-import { loadLesson, loadLessonsBetween, loadWorkspace } from "@/lib/data/workspace";
+import { loadAttendance, loadLesson, loadLessonsBetween, loadWorkspace } from "@/lib/data/workspace";
+import { CloseLessonForm } from "@/components/CloseLessonForm";
 import { currentLesson, lessonsBetween, toSlot } from "@/lib/data/derive";
 import { deleteLesson, setLessonStatus } from "@/lib/actions/lessons";
 import { getT } from "@/lib/i18n/server";
@@ -15,7 +16,7 @@ import { colorVar } from "@/lib/colors";
 const statusLabel = { scheduled: "Programată", completed: "Finalizată", cancelled: "Anulată", no_show: "Absent" } as const;
 const statusTone = { scheduled: "blue", completed: "green", cancelled: "gray", no_show: "red" } as const;
 
-type Params = { date?: string; new?: string; lesson?: string; course?: string; back?: string; time?: string };
+type Params = { date?: string; new?: string; lesson?: string; course?: string; back?: string; time?: string; close?: string };
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<Params> }) {
   const [ws, t] = await Promise.all([loadWorkspace(), getT()]);
@@ -23,6 +24,10 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const now = new Date();
   const today = dateKey(now, ws.timezone);
   const selected = (sp.lesson ? await loadLesson(ws, sp.lesson) : null) ?? undefined;
+  // A lesson that has started (or was closed already) gets the closing form: attendance, notes, homework.
+  const closing = selected && (sp.close === "1" || selected.status === "completed" || selected.status === "no_show"
+    || (selected.status === "scheduled" && new Date(selected.starts_at) <= now));
+  const attendance = closing && selected ? await loadAttendance(ws, [selected.id]) : [];
   const key = isDateKey(sp.date) ? sp.date : selected ? dateKey(new Date(selected.starts_at), ws.timezone) : today;
   const monday = startOfWeek(key);
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
@@ -86,7 +91,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               </form>
             ))}
           </div>
-          <LessonForm ws={ws} lesson={selected} date={key} back={back} />
+          {closing ? (
+            <>
+              <h3 className="mb-3 font-display text-[12px] font-bold uppercase tracking-wide text-muted">{selected.status === "scheduled" ? t("Încheie lecția") : t("Notițele lecției")}</h3>
+              <CloseLessonForm ws={ws} lesson={selected} attendance={attendance} back={back} />
+              <details className="mt-6 border-t border-line pt-4">
+                <summary className="cursor-pointer text-[12px] font-extrabold text-muted hover:text-ink">{t("Editează ora, durata sau cursul")}</summary>
+                <div className="mt-4"><LessonForm ws={ws} lesson={selected} date={key} back={back} /></div>
+              </details>
+            </>
+          ) : <LessonForm ws={ws} lesson={selected} date={key} back={back} />}
         </Panel>
       )}
 

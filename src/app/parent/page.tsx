@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { CalendarDays, CheckCircle2, ClipboardCheck, ListChecks, MessageCircle, Wallet, XCircle, FileText, FileDown } from "lucide-react";
+import { CalendarDays, ClipboardCheck, ListChecks, MessageCircle, Wallet, FileText, FileDown } from "lucide-react";
 import { loadMyQuizAssignments } from "@/lib/data/quizzes";
 import { percent } from "@/lib/quiz";
 import { Avatar, Card, DemoNotice, EmptyNote, Pill, SectionTitle, SubjectIcon } from "@/components/ui";
 import { loadParentPortal, lessonsOfChild } from "@/lib/data/parent";
+import { LessonNotes, wasPresent } from "@/components/LessonNotes";
 import { colorOf, currencyTotals, subjectKind } from "@/lib/data/derive";
 import { colorVar } from "@/lib/colors";
 import { ageOn, dateKey, formatDate, formatMoney, formatTime } from "@/lib/time";
@@ -39,8 +40,9 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
   const past = lessons.filter(l => new Date(l.ends_at) <= now && l.status !== "scheduled").reverse();
   const monthAgo = now.getTime() - 30 * 86400000;
   const recent = past.filter(l => new Date(l.starts_at).getTime() >= monthAgo && l.status !== "cancelled");
-  const held = recent.filter(l => l.status === "completed").length;
-  const missed = recent.filter(l => l.status === "no_show").length;
+  // Attendance rows (migration 0033) say whether this child was at a group lesson.
+  const held = recent.filter(l => wasPresent(l, p.attendance, child.studentId) === true).length;
+  const missed = recent.filter(l => wasPresent(l, p.attendance, child.studentId) === false).length;
   const homework = p.homework.filter(h => h.student_id === child.studentId);
   const todo = homework.filter(h => h.status === "assigned");
   const payments = p.payments.filter(x => x.student_id === child.studentId);
@@ -77,25 +79,7 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
           </div>
 
           <div className="mt-8"><SectionTitle>{t("Prezența")}</SectionTitle></div>
-          {past.length === 0 ? <EmptyNote>{t("Nicio lecție încă.")}</EmptyNote> : (
-            <Card className="divide-y divide-line">
-              {past.slice(0, 12).map(l => {
-                const group = !l.student_id;
-                const label = l.status === "cancelled" ? t("Anulată") : l.status === "no_show" ? t("Absent") : group ? t("Ținută") : t("Prezent");
-                const tone = l.status === "no_show" ? "red" : l.status === "cancelled" ? "gray" : "green";
-                return (
-                  <div key={l.id} className="flex items-center gap-3 px-4 py-3 text-[12px]">
-                    {l.status === "no_show" ? <XCircle className="h-4 w-4 shrink-0 text-[#c03a3a]" /> : <CheckCircle2 className={`h-4 w-4 shrink-0 ${l.status === "cancelled" ? "text-muted" : "text-[#1b8a5a]"}`} />}
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-extrabold text-ink">{l.title}</p>
-                      <p className="text-[11px] text-muted">{formatDate(l.starts_at, tz, t.locale)}, {formatTime(l.starts_at, tz, t.locale)}{group ? ` · ${t("lecție de grup")}` : ""}</p>
-                    </div>
-                    <Pill tone={tone}>{label}</Pill>
-                  </div>
-                );
-              })}
-            </Card>
-          )}
+          <LessonNotes lessons={lessons} attendance={p.attendance} studentId={child.studentId} tz={tz} t={t} limit={12} empty={t("Nicio lecție încă.")} />
 
           <div className="mt-8"><SectionTitle>{t("Teme")}</SectionTitle></div>
           {homework.length === 0 ? <EmptyNote>{t("Nicio temă încă.")}</EmptyNote> : (

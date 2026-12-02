@@ -6,7 +6,10 @@ import { buildDemoWorkspace } from "./demo";
 import { oldestFirst } from "./rows";
 import { getT } from "@/lib/i18n/server";
 import { pendingInviteToken, pendingJoinToken } from "@/lib/invite-token";
-import type { Course, Homework, Lesson, Message, Payment } from "@/types/database";
+import type { Course, Homework, Lesson, LessonAttendance, Message, Payment } from "@/types/database";
+import { demoAttendance } from "./demo";
+
+export const PORTAL_LESSON_COLS = "id, course_id, student_id, title, description, starts_at, ends_at, status, meeting_url";
 
 /** One teacher relationship of the signed-in student (a students row linked to their account). */
 export interface StudentLink { studentId: string; teacherId: string; teacherName: string; studentName: string; phone?: string | null }
@@ -25,6 +28,8 @@ export interface StudentPortal {
   homework: Homework[];
   messages: Message[];
   payments: Payment[];
+  /** The student's own attendance rows (migration 0033). */
+  attendance: LessonAttendance[];
 }
 
 /**
@@ -49,13 +54,16 @@ export const loadStudentPortal = cache(async (): Promise<StudentPortal> => {
     // Own students rows without the teacher's notes (migration 0016); before it, the table directly.
     supabase.rpc("my_student_records").then(r => r.error ? supabase.from("students").select("id, teacher_id, full_name, phone").eq("user_id", userId) : r),
     supabase.from("courses").select("id, title, description, subject, level, format, price, currency, is_active, created_at, color").order("title"),
-    supabase.from("lessons").select("id, course_id, student_id, title, description, starts_at, ends_at, status, meeting_url").gte("starts_at", since).order("starts_at").limit(500),
+    // summary comes with migration 0033; before it, the lessons without it.
+    supabase.from("lessons").select(`${PORTAL_LESSON_COLS}, summary`).gte("starts_at", since).order("starts_at").limit(500)
+      .then(r => r.error ? supabase.from("lessons").select(PORTAL_LESSON_COLS).gte("starts_at", since).order("starts_at").limit(500) : r),
     supabase.from("homework").select("id, student_id, course_id, lesson_id, title, description, due_at, status, submitted_at, grade, feedback, created_at, submission, attachments, submission_files").order("created_at", { ascending: false }).limit(300),
     supabase.from("messages").select("id, student_id, direction, body, read_at, created_at").order("created_at", { ascending: false }).limit(1000),
     supabase.from("payments").select("id, student_id, course_id, amount, currency, status, due_date, paid_at, method, note, created_at").order("created_at", { ascending: false }).limit(300)
   ]);
 
   if (role.data?.role === "parent") redirect("/parent");
+  const attendance = await supabase.from("lesson_attendance").select("lesson_id, student_id, present").gte("created_at", since).limit(1000);
   if (role.data?.role !== "student") redirect("/dashboard");
 
   type Row = { id: string; teacher_id: string; full_name: string; phone: string | null };
@@ -94,7 +102,8 @@ export const loadStudentPortal = cache(async (): Promise<StudentPortal> => {
     lessons: (lessons.data as Lesson[] | null) ?? [],
     homework: (homework.data as Homework[] | null) ?? [],
     messages: oldestFirst(messages.data as Message[] | null),
-    payments: ((payments.data as Payment[] | null) ?? []).map(x => ({ ...x, amount: Number(x.amount) }))
+    payments: ((payments.data as Payment[] | null) ?? []).map(x => ({ ...x, amount: Number(x.amount) })),
+    attendance: attendance.error ? [] : ((attendance.data ?? []) as LessonAttendance[])
   };
 });
 
@@ -114,6 +123,7 @@ function demoPortal(): StudentPortal {
     lessons: ws.lessons.filter(l => l.student_id === me.id || (!l.student_id && l.course_id && courseIds.has(l.course_id))),
     homework: ws.homework.filter(h => h.student_id === me.id),
     messages: ws.messages.filter(m => m.student_id === me.id),
-    payments: ws.payments.filter(p => p.student_id === me.id)
+    payments: ws.payments.filter(p => p.student_id === me.id),
+    attendance: demoAttendance().filter(a => a.student_id === me.id)
   };
 }
