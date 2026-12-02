@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LessonNotes, wasPresent } from "@/components/LessonNotes";
 import { PortalPackages } from "@/components/Packages";
+import { PortalMoveLesson } from "@/components/LessonRequests";
 import { CalendarDays, ClipboardCheck, FileText, PlayCircle, Star, Video, Wallet } from "lucide-react";
 import { Card, DemoNotice, EmptyNote, Pill, SectionTitle, SubjectIcon } from "@/components/ui";
 import { ActionForm } from "@/components/forms";
@@ -165,6 +166,7 @@ export default async function StudentHome() {
             })}
           </Card>
         </section>
+        <PortalMoveLesson lessons={p.lessons} requests={p.requests} tz={tz} t={t} demo={p.mode === "demo"} />
 
         {recordings.length > 0 && (
           <section>

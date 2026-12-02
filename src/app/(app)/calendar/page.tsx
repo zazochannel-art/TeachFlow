@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight, Plus, Video } from "lucide-react";
 import { DemoNotice, PageHeader, Panel, Pill } from "@/components/ui";
+import { TeacherRequests } from "@/components/LessonRequests";
+import { loadLessonRequests } from "@/lib/data/requests";
 import { ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { LessonForm } from "@/components/LessonForm";
 import { loadAttendance, loadLesson, loadLessonsBetween, loadWorkspace } from "@/lib/data/workspace";
@@ -27,7 +29,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   // A lesson that has started (or was closed already) gets the closing form: attendance, notes, homework.
   const closing = selected && (sp.close === "1" || selected.status === "completed" || selected.status === "no_show"
     || (selected.status === "scheduled" && new Date(selected.starts_at) <= now));
-  const attendance = closing && selected ? await loadAttendance(ws, [selected.id]) : [];
+  const [attendance, requests] = await Promise.all([closing && selected ? loadAttendance(ws, [selected.id]) : [], loadLessonRequests(ws)]);
   const key = isDateKey(sp.date) ? sp.date : selected ? dateKey(new Date(selected.starts_at), ws.timezone) : today;
   const monday = startOfWeek(key);
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
@@ -64,6 +66,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             <Link href={`/calendar?new=1&date=${key}`} className="tf-btn"><Plus className="h-4 w-4" /> {t("Lecție nouă")}</Link>
           </div>
         } />
+
+      <TeacherRequests ws={ws} requests={requests} t={t} />
 
       {sp.new && (
         <Panel title={t("Programează o lecție")} closeHref={self}>

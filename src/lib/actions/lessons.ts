@@ -6,7 +6,7 @@ import { z } from "zod";
 import { addDays, dateKey, formatDate, formatTime, zonedToUtc } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
 import { safeNext } from "@/lib/auth-errors";
-import { notifyHomeworkAssigned, notifyLessons, notifyPackageLow } from "@/lib/push/notify";
+import { notifyHomeworkAssigned, notifyLessonRequestAnswered, notifyLessons, notifyPackageLow } from "@/lib/push/notify";
 import { DEMO_STATE, type FormState, optId, optText, optUrl, parseForm, refresh, teacherCtx, teacherTimezone, dbError } from "./common";
 
 const lessonSchema = z.object({
@@ -221,4 +221,31 @@ export async function closeLesson(_: FormState, formData: FormData): Promise<For
   if (status === "completed") notifyPackageLow(v.id);
   refresh();
   redirect(safeNext(v.back, `/calendar?lesson=${v.id}`));
+}
+
+/**
+ * Answer a request to move a lesson (migration 0036). Accepting moves the lesson to the asked time
+ * (same length) and tells its students; either way the one who asked gets a notification.
+ */
+export async function answerLessonRequest(formData: FormData) {
+  const ctx = await teacherCtx();
+  if (!ctx) return;
+  const parsed = z.object({ id: z.string().uuid(), answer: z.enum(["accept", "decline"]) }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const { id, answer } = parsed.data;
+  const { data: r } = await ctx.supabase.from("lesson_requests").select("lesson_id, proposed_starts_at, status").eq("id", id).eq("teacher_id", ctx.userId).maybeSingle();
+  if (!r || r.status !== "pending") return refresh();
+  if (answer === "accept") {
+    const { data: l } = await ctx.supabase.from("lessons").select("starts_at, ends_at, status").eq("id", r.lesson_id).eq("teacher_id", ctx.userId).maybeSingle();
+    if (!l || l.status !== "scheduled") return refresh();
+    const length = new Date(l.ends_at).getTime() - new Date(l.starts_at).getTime();
+    const starts = new Date(r.proposed_starts_at);
+    const { error } = await ctx.supabase.from("lessons").update({ starts_at: starts.toISOString(), ends_at: new Date(starts.getTime() + length).toISOString() })
+      .eq("id", r.lesson_id).eq("teacher_id", ctx.userId);
+    if (error) return refresh();
+    notifyLessons([r.lesson_id], "new");
+  }
+  await ctx.supabase.from("lesson_requests").update({ status: answer === "accept" ? "accepted" : "declined", decided_at: new Date().toISOString() }).eq("id", id).eq("teacher_id", ctx.userId);
+  notifyLessonRequestAnswered(id);
+  refresh();
 }

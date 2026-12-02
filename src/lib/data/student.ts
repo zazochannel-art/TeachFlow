@@ -6,8 +6,9 @@ import { buildDemoWorkspace } from "./demo";
 import { oldestFirst } from "./rows";
 import { getT } from "@/lib/i18n/server";
 import { pendingInviteToken, pendingJoinToken } from "@/lib/invite-token";
-import type { Course, Homework, Lesson, LessonAttendance, LessonPackage, Message, Payment } from "@/types/database";
+import type { Course, Homework, Lesson, LessonAttendance, LessonPackage, LessonRequest, Message, Payment } from "@/types/database";
 import { demoAttendance } from "./demo";
+import { demoRequests, readRequests } from "./requests";
 import { demoPackages, readPackages } from "./packages";
 
 export const PORTAL_LESSON_COLS = "id, course_id, student_id, title, description, starts_at, ends_at, status, meeting_url";
@@ -33,6 +34,8 @@ export interface StudentPortal {
   attendance: LessonAttendance[];
   /** Lesson packages with their used lessons (migration 0034). */
   packages: LessonPackage[];
+  /** Requests to move a lesson (migration 0036). */
+  requests: LessonRequest[];
 }
 
 /**
@@ -67,7 +70,7 @@ export const loadStudentPortal = cache(async (): Promise<StudentPortal> => {
 
   if (role.data?.role === "parent") redirect("/parent");
   // Attendance (0033) and packages (0034); both come back empty before their migrations.
-  const [attendance, packages] = await Promise.all([supabase.from("lesson_attendance").select("lesson_id, student_id, present").gte("created_at", since).limit(1000), readPackages(supabase)]);
+  const [attendance, packages, requests] = await Promise.all([supabase.from("lesson_attendance").select("lesson_id, student_id, present").gte("created_at", since).limit(1000), readPackages(supabase), readRequests(supabase)]);
   if (role.data?.role !== "student") redirect("/dashboard");
 
   type Row = { id: string; teacher_id: string; full_name: string; phone: string | null };
@@ -108,7 +111,8 @@ export const loadStudentPortal = cache(async (): Promise<StudentPortal> => {
     messages: oldestFirst(messages.data as Message[] | null),
     payments: ((payments.data as Payment[] | null) ?? []).map(x => ({ ...x, amount: Number(x.amount) })),
     attendance: attendance.error ? [] : ((attendance.data ?? []) as LessonAttendance[]),
-    packages
+    packages,
+    requests
   };
 });
 
@@ -130,6 +134,7 @@ function demoPortal(): StudentPortal {
     messages: ws.messages.filter(m => m.student_id === me.id),
     payments: ws.payments.filter(p => p.student_id === me.id),
     attendance: demoAttendance().filter(a => a.student_id === me.id),
-    packages: demoPackages().filter(x => x.student_id === me.id)
+    packages: demoPackages().filter(x => x.student_id === me.id),
+    requests: demoRequests().filter(x => x.student_id === me.id)
   };
 }

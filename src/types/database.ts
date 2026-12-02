@@ -296,3 +296,16 @@ export interface LessonPackage {
   created_at: string;
   lessons_used: number;
 }
+
+/** A student's or parent's request to move a lesson (migration 0036). */
+export interface LessonRequest {
+  id: string;
+  lesson_id: string;
+  student_id: string;
+  from_parent: boolean;
+  proposed_starts_at: string;
+  message: string | null;
+  status: "pending" | "accepted" | "declined";
+  created_at: string;
+  decided_at: string | null;
+}

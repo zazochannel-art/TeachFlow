@@ -158,3 +158,31 @@ export function notifyPackageLow(lessonId: string) {
     }
   });
 }
+
+/** A student or parent asked to move a lesson (migration 0036): tell the teacher. */
+export function notifyLessonRequest(requestId: string) {
+  later(async db => {
+    const { data: r } = await db.from("lesson_requests").select("teacher_id, student_id, proposed_starts_at, from_parent").eq("id", requestId).maybeSingle();
+    if (!r) return;
+    const [{ data: s }, tz] = await Promise.all([db.from("students").select("full_name").eq("id", r.student_id).maybeSingle(), teacherTz(db, r.teacher_id)]);
+    return pushToUsers(db, [r.teacher_id], t => ({
+      title: r.from_parent ? t("Părintele lui {name}", { name: s?.full_name ?? t("Elev") }) : (s?.full_name ?? t("Elev")),
+      body: clip(t("Cere mutarea lecției pe {when}", { when: `${formatDate(r.proposed_starts_at, tz, t.locale)}, ${formatTime(r.proposed_starts_at, tz, t.locale)}` })),
+      url: "/calendar#cereri", tag: `move-${requestId}`
+    }));
+  });
+}
+
+/** The teacher answered a request to move a lesson: tell the student or parent who asked. */
+export function notifyLessonRequestAnswered(requestId: string) {
+  later(async db => {
+    const { data: r } = await db.from("lesson_requests").select("teacher_id, requested_by, from_parent, status, proposed_starts_at").eq("id", requestId).maybeSingle();
+    if (!r || r.status === "pending") return;
+    const tz = await teacherTz(db, r.teacher_id);
+    return pushToUsers(db, [r.requested_by], t => ({
+      title: r.status === "accepted" ? t("Lecția a fost mutată") : t("Profesorul nu poate muta lecția"),
+      body: clip(`${formatDate(r.proposed_starts_at, tz, t.locale)}, ${formatTime(r.proposed_starts_at, tz, t.locale)}`),
+      url: r.from_parent ? "/parent" : "/student", tag: `move-${requestId}`
+    }));
+  });
+}

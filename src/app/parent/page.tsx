@@ -6,6 +6,7 @@ import { Avatar, Card, DemoNotice, EmptyNote, Pill, SectionTitle, SubjectIcon } 
 import { loadParentPortal, lessonsOfChild } from "@/lib/data/parent";
 import { LessonNotes, wasPresent } from "@/components/LessonNotes";
 import { PortalPackages } from "@/components/Packages";
+import { PortalMoveLesson } from "@/components/LessonRequests";
 import { colorOf, currencyTotals, subjectKind } from "@/lib/data/derive";
 import { colorVar } from "@/lib/colors";
 import { ageOn, dateKey, formatDate, formatMoney, formatTime } from "@/lib/time";
@@ -174,6 +175,7 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
               })}
             </Card>
           </section>
+          <PortalMoveLesson lessons={lessons} requests={p.requests} studentId={child.studentId} tz={tz} t={t} demo={p.mode === "demo"} />
 
           <section>
             <SectionTitle>{t("Plăți")}</SectionTitle>

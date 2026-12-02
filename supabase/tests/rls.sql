@@ -206,6 +206,32 @@ select pg_temp.ok(pg_temp.refused($$insert into public.payments (teacher_id, stu
 select pg_temp.ok(pg_temp.refused($$insert into public.payments (teacher_id, student_id, amount, status, due_date, billing_month) values
   ('a0000000-0000-4000-8000-00000000000a', '5a000000-0000-4000-8000-00000000005a', 500, 'pending', current_date, '2026-13')$$), 'billing_month must be a month');
 
+-- ---------------------------------------------------------------------------------------------
+-- 9. Requests to move a lesson (migration 0036): only through request_lesson_move(), for one's own lessons
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+insert into public.lessons (id, teacher_id, course_id, title, starts_at, ends_at) values
+  ('1a000000-0000-4000-8000-0000000003aa', 'a0000000-0000-4000-8000-00000000000a', 'ca000000-0000-4000-8000-0000000000ca', 'Engleză', now() + interval '2 days', now() + interval '2 days 1 hour');
+select pg_temp.sign_in('c0000000-0000-4000-8000-00000000000c');
+select public.request_lesson_move('1a000000-0000-4000-8000-0000000003aa', '5a000000-0000-4000-8000-00000000005a', now() + interval '3 days', 'Am olimpiadă');
+select public.request_lesson_move('1a000000-0000-4000-8000-0000000003aa', null, now() + interval '4 days', null);
+select pg_temp.ok((select count(*) from public.lesson_requests) = 1, 'a new request replaces the student''s pending one');
+select pg_temp.ok((select student_id from public.lesson_requests) = '5a000000-0000-4000-8000-00000000005a', 'without a student id the request is made for the caller''s own record');
+select pg_temp.ok(pg_temp.refused($$insert into public.lesson_requests (teacher_id, lesson_id, student_id, requested_by, proposed_starts_at) values
+  ('a0000000-0000-4000-8000-00000000000a', '1a000000-0000-4000-8000-0000000003aa', '5a000000-0000-4000-8000-00000000005a', 'c0000000-0000-4000-8000-00000000000c', now() + interval '1 day')$$), 'a student cannot write requests directly');
+select pg_temp.ok(pg_temp.refused($$select public.request_lesson_move('1a000000-0000-4000-8000-0000000002aa', '5a000000-0000-4000-8000-00000000005a', now() + interval '3 days', null)$$), 'a past lesson cannot be moved');
+select pg_temp.ok(pg_temp.refused($$select public.request_lesson_move('1a000000-0000-4000-8000-0000000003aa', '5a000000-0000-4000-8000-00000000005a', now() - interval '1 day', null)$$), 'the new time must be in the future');
+select pg_temp.sign_in('d0000000-0000-4000-8000-00000000000d');
+select pg_temp.ok(pg_temp.refused($$select public.request_lesson_move('1a000000-0000-4000-8000-0000000003aa', '5b000000-0000-4000-8000-00000000005b', now() + interval '3 days', null)$$), 'another teacher''s student cannot ask to move the lesson');
+select pg_temp.ok(pg_temp.refused($$select public.request_lesson_move('1a000000-0000-4000-8000-0000000003aa', '5a000000-0000-4000-8000-00000000005a', now() + interval '3 days', null)$$), 'nobody can ask in another student''s name');
+select pg_temp.ok((select count(*) from public.lesson_requests) = 0, 'other students see no requests');
+select pg_temp.sign_in('b0000000-0000-4000-8000-00000000000b');
+select pg_temp.ok((select count(*) from public.lesson_requests) = 0, 'other teachers see no requests');
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+update public.lesson_requests set status = 'accepted', decided_at = now();
+select pg_temp.ok((select status from public.lesson_requests limit 1) = 'accepted', 'the teacher answers the request');
+select pg_temp.ok(pg_temp.refused($$update public.lesson_requests set proposed_starts_at = now()$$), 'the teacher cannot change what was asked');
+
 reset role;
 \o
 \pset tuples_only on
