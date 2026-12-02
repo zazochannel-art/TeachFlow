@@ -1,5 +1,5 @@
 import { ViewTransition } from "react";
-import { BookOpen, CalendarClock, CalendarPlus, Link2, Pencil, Plus } from "lucide-react";
+import { BookOpen, CalendarClock, CalendarPlus, Link2, Pencil, Plus, MessagesSquare } from "lucide-react";
 import { Avatar, Card, DemoNotice, EmptyState, PageHeader, Panel, Pill, SubjectIcon } from "@/components/ui";
 import { ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { CourseForm } from "@/components/CourseForm";
@@ -124,6 +124,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
                         <div className="flex shrink-0 items-center gap-2">
                           {!course.is_active && <Pill tone="gray">{t("Inactiv")}</Pill>}
                           <Link href={`/calendar?new=1&course=${course.id}`} aria-label={t("Programează o lecție")} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#f1d6e8]"><CalendarPlus className="h-3.5 w-3.5" /></Link>
+                          <Link href={`/messages?group=${course.id}`} aria-label={t("Mesaj către grupă")} title={t("Mesaj către grupă")} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#f1d6e8]"><MessagesSquare className="h-3.5 w-3.5" /></Link>
                           <Link href={`/courses?join=${course.id}`} aria-label={t("Link de înscriere")} title={t("Link de înscriere")} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#f1d6e8]"><Link2 className="h-3.5 w-3.5" /></Link>
                           <Link href={`/courses?edit=${course.id}`} aria-label={t("Editează · {name}", { name: course.title })} className="grid h-8 w-8 place-items-center rounded-full bg-tint text-primary-2 hover:bg-[#f1d6e8]"><Pencil className="h-3.5 w-3.5" /></Link>
                         </div>

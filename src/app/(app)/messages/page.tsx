@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Mail, MessageCircle, Phone, Search, ChevronLeft } from "lucide-react";
-import { Avatar, Card, DemoNotice, EmptyState, MigrationNotice, PageHeader } from "@/components/ui";
+import { Mail, MessageCircle, Phone, Search, ChevronLeft, Users } from "lucide-react";
+import { Avatar, Card, DemoNotice, EmptyState, MigrationNotice, PageHeader, Panel } from "@/components/ui";
+import { GroupMessageForm } from "@/components/GroupMessage";
 import { ActionForm } from "@/components/forms";
 import { loadMessages, loadWorkspace } from "@/lib/data/workspace";
 import { addMessage, markConversationRead } from "@/lib/actions/messages";
@@ -8,7 +9,7 @@ import { dateKey, formatDate, formatTime } from "@/lib/time";
 import { colorOf } from "@/lib/data/derive";
 import { getT } from "@/lib/i18n/server";
 
-export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ student?: string; q?: string; with?: string }> }) {
+export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ student?: string; q?: string; with?: string; group?: string }> }) {
   const [ws, all, t] = await Promise.all([loadWorkspace(), loadMessages(), getT()]);
   const sp = await searchParams;
   const missing = ws.missingTables.includes("messages");
@@ -41,8 +42,14 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   const firstColor = (id: string) => { const e = ws.enrollments.find(x => x.student_id === id && x.status === "active"); return e ? colorOf(ws, e.course_id) : null; };
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <PageHeader title={t("Mesaje")} subtitle={t("Conversațiile cu elevii și părinții, într-un singur loc")} />
+      <PageHeader title={t("Mesaje")} subtitle={t("Conversațiile cu elevii și părinții, într-un singur loc")}
+        action={!missing && ws.enrollments.length > 0 && <Link href="/messages?group=1" className="tf-btn"><Users className="h-4 w-4" /> {t("Mesaj către grupă")}</Link>} />
       {missing && <MigrationNotice table="messages" />}
+      {sp.group && !missing && (
+        <Panel title={t("Mesaj către toată grupa")} closeHref="/messages">
+          <GroupMessageForm ws={ws} courseId={ws.courses.some(c => c.id === sp.group) ? sp.group : undefined} t={t} />
+        </Panel>
+      )}
 
       <div className="grid flex-1 gap-6 lg:min-h-[560px] lg:grid-cols-[320px_minmax(0,1fr)]">
         <Card className={`min-h-0 flex-col p-2 ${picked ? "hidden lg:flex" : "flex"}`}>
