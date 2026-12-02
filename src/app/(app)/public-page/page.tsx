@@ -12,6 +12,8 @@ import { acceptSignup, declineSignup, deleteSignup, saveBooking, savePublicPage 
 import { suggestSlug } from "@/lib/slug";
 import { addDays, formatDate, formatShortDay, formatTime } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
+import { loadTeacherReviews } from "@/lib/data/reviews";
+import { TeacherReviews } from "@/components/Reviews";
 
 type Params = { status?: string };
 
@@ -38,6 +40,7 @@ export default async function PublicPageSettings({ searchParams }: { searchParam
   const filter = sp.status === "all" ? "all" : "new";
   const requests = req.requests.filter(r => filter === "all" || r.status === "new");
   const fresh = req.requests.filter(r => r.status === "new").length;
+  const reviews = await loadTeacherReviews(ws.userId, demo);
 
   return (
     <div>
@@ -90,6 +93,7 @@ export default async function PublicPageSettings({ searchParams }: { searchParam
               ))}
             </div>
           )}
+          <TeacherReviews reviews={reviews.reviews} ready={reviews.ready} tz={ws.timezone} t={t} demo={demo} />
         </section>
 
         <section>

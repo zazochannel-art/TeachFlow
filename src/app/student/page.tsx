@@ -17,7 +17,13 @@ import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n/core";
 import { FileAttach } from "@/components/FileAttach";
 import { FileList } from "@/components/FileList";
-import { storedFiles } from "@/lib/files";
+import { demoFileLinks, storedFiles } from "@/lib/files";
+import { loadCorrections, type CorrectedFile } from "@/lib/data/corrections";
+import { CorrectedPhotos } from "@/components/CorrectedPhotos";
+import { loadTopics } from "@/lib/data/topics";
+import { TopicProgress } from "@/components/TopicProgress";
+import { loadMyReviews } from "@/lib/data/reviews";
+import { ReviewForm } from "@/components/ReviewForm";
 import { signFiles } from "@/lib/data/files";
 import { demoProgress, loadPortalProgress } from "@/lib/data/progress";
 import { ProgressSummary } from "@/components/ProgressView";
@@ -44,8 +50,16 @@ export default async function StudentHome() {
   const pending = p.payments.filter(x => x.status === "pending");
   const first = p.name.split(" ")[0];
   const files = p.mode === "live";
+  const demo = p.mode === "demo";
+  // Migration 0039: photos the teacher corrected, progress per topic, and the student's own review.
+  const [corrections, topics, myReviews] = await Promise.all([
+    loadCorrections(done.map(h => h.id), demo),
+    loadTopics(p.links.map(l => l.studentId), demo),
+    loadMyReviews(p.userId, demo)
+  ]);
+  const allFiles = [...todo, ...done].flatMap(h => [...storedFiles(h.attachments), ...storedFiles(h.submission_files), ...(corrections[h.id] ?? [])]);
   const [links, progress, recordings] = await Promise.all([
-    files ? signFiles([...todo, ...done].flatMap(h => [...storedFiles(h.attachments), ...storedFiles(h.submission_files)])) : Promise.resolve({} as Record<string, string>),
+    files ? signFiles(allFiles) : Promise.resolve(demo ? demoFileLinks(allFiles) : {} as Record<string, string>),
     p.mode === "demo" ? Promise.resolve(demoProgress(p, tz)) : loadPortalProgress(p.links, tz),
     p.mode === "live" ? loadMyRecordings(5) : Promise.resolve([])
   ]);
@@ -123,6 +137,13 @@ export default async function StudentHome() {
           )}
         </section>
 
+        {topics.ready && topics.rows.length > 0 && (
+          <section className="mt-8">
+            <SectionTitle>{t("Ce stăpânesc și ce recapitulez")}</SectionTitle>
+            <TopicProgress rows={topics.rows} courses={p.courses} t={t} />
+          </section>
+        )}
+
         <section className="mt-8">
           <SectionTitle>{t("Ce am făcut la lecții")}</SectionTitle>
           <LessonNotes lessons={p.lessons.filter(l => l.summary || p.attendance.some(a => a.lesson_id === l.id))} attendance={p.attendance} tz={tz} t={t} limit={5} empty={t("Profesorul nu a scris încă notițe la lecții.")} />
@@ -138,7 +159,7 @@ export default async function StudentHome() {
         {done.length > 0 && (
           <section className="mt-8">
             <SectionTitle>{t("Teme predate")}</SectionTitle>
-            <div className="space-y-3">{done.map(h => <HomeworkCard key={h.id} h={h} tz={tz} courseTitle={h.course_id ? course.get(h.course_id)?.title : undefined} t={t} links={links} />)}</div>
+            <div className="space-y-3">{done.map(h => <HomeworkCard key={h.id} h={h} tz={tz} courseTitle={h.course_id ? course.get(h.course_id)?.title : undefined} t={t} links={links} corrected={corrections[h.id]} />)}</div>
           </section>
         )}
         {p.mode === "demo" && <DemoNotice />}
@@ -167,6 +188,12 @@ export default async function StudentHome() {
           </Card>
         </section>
         <PortalMoveLesson lessons={p.lessons} requests={p.requests} tz={tz} t={t} demo={p.mode === "demo"} />
+        {myReviews.ready && p.links.map(l => (
+          <section key={l.studentId}>
+            <SectionTitle>{t("Recenzie pentru {name}", { name: l.teacherName })}</SectionTitle>
+            <Card className="p-5"><ReviewForm studentId={l.studentId} defaultName={p.name} existing={myReviews.byTeacher[l.teacherId]} demo={demo} /></Card>
+          </section>
+        ))}
 
         {recordings.length > 0 && (
           <section>
@@ -211,7 +238,7 @@ export default async function StudentHome() {
   );
 }
 
-function HomeworkCard({ h, tz, courseTitle, t, open = false, links, folder }: { h: Homework; tz: string; courseTitle?: string; t: T; open?: boolean; links: Record<string, string>; folder?: string }) {
+function HomeworkCard({ h, tz, courseTitle, t, open = false, links, folder, corrected }: { h: Homework; tz: string; courseTitle?: string; t: T; open?: boolean; links: Record<string, string>; folder?: string; corrected?: CorrectedFile[] }) {
   const overdue = h.status === "assigned" && h.due_at && new Date(h.due_at) < new Date();
   return (
     <Card className="p-5">
@@ -227,6 +254,7 @@ function HomeworkCard({ h, tz, courseTitle, t, open = false, links, folder }: { 
       <FileList files={storedFiles(h.attachments)} links={links} className="mt-3" />
       {h.submission && !open && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-soft px-3 py-2 text-[12px] text-ink"><b>{t("Răspunsul tău:")}</b> {h.submission}</p>}
       {!open && <FileList files={storedFiles(h.submission_files)} links={links} className="mt-2" />}
+      {!open && <CorrectedPhotos files={corrected} links={links} t={t} className="mt-3" />}
       {h.status === "reviewed" && (h.grade || h.feedback) && (
         <p className="mt-3 rounded-xl bg-[#e7f6ee] px-3 py-2 text-[12px] text-[#11603f]">{h.grade && <b>{t("Nota: {grade}", { grade: h.grade })}. </b>}{h.feedback}</p>
       )}

@@ -92,3 +92,8 @@ export function parseFileRefs(raw: unknown, prefix: string): FileRef[] {
 
 /** Reads a stored list without a prefix check (rows already passed RLS). */
 export const storedFiles = (raw: unknown): FileRef[] => parseFileRefs(raw, "");
+
+/** Demo mode (no Supabase): example photos under demo/ are served from /public/demo. */
+export function demoFileLinks(files: FileRef[]): Record<string, string> {
+  return Object.fromEntries(files.filter(f => f.path.startsWith("demo/")).map(f => [f.path, `/${f.path}`]));
+}

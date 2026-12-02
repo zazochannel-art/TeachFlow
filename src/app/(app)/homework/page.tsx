@@ -11,7 +11,11 @@ import type { HomeworkStatus } from "@/types/database";
 import { getT } from "@/lib/i18n/server";
 import { FileAttach } from "@/components/FileAttach";
 import { FileList } from "@/components/FileList";
-import { storedFiles } from "@/lib/files";
+import { demoFileLinks, isImage, storedFiles, type FileRef } from "@/lib/files";
+import { loadCorrections, type CorrectedFile } from "@/lib/data/corrections";
+import { CorrectedPhotos } from "@/components/CorrectedPhotos";
+import { PhotoCorrector, type CorrectablePhoto } from "@/components/PhotoCorrector";
+import { deleteHomeworkCorrection } from "@/lib/actions/corrections";
 import { signFiles } from "@/lib/data/files";
 import { loadTeacherLibrary } from "@/lib/data/library";
 
@@ -46,7 +50,17 @@ export default async function HomeworkPage({ searchParams }: { searchParams: Pro
   const tpl = templates.find(x => x.id === sp.tpl);
   const keep = [sp.course && `course=${sp.course}`, sp.student && `student=${sp.student}`].filter(Boolean).join("&");
   const attachedPaths = new Set(storedFiles(editing?.attachments ?? tpl?.attachments).map(f => f.path));
-  const links = files ? await signFiles([...list, ...(reviewing ? [reviewing] : [])].flatMap(h => [...storedFiles(h.attachments), ...storedFiles(h.submission_files)])) : {};
+  const shown = [...list, ...(reviewing ? [reviewing] : [])];
+  // Photos the teacher corrected (migration 0039); none before it.
+  const corrections = await loadCorrections(shown.filter(h => h.status !== "assigned").map(h => h.id), demo);
+  const allFiles = shown.flatMap(h => [...storedFiles(h.attachments), ...storedFiles(h.submission_files), ...(corrections[h.id] ?? [])]);
+  const links = files ? await signFiles(allFiles) : demo ? demoFileLinks(allFiles) : {};
+  const folder = files && ws.userId ? `hw/${ws.userId}` : null;
+  /** The student's photos to draw on; a photo already corrected opens its corrected copy. */
+  const photosOf = (h: { id: string; submission_files?: unknown }): CorrectablePhoto[] => storedFiles(h.submission_files).filter(f => isImage(f) && links[f.path]).map((f: FileRef) => {
+    const done: CorrectedFile | undefined = (corrections[h.id] ?? []).find(c => c.source === f.path && links[c.path]);
+    return done ? { path: done.path, name: f.name, url: links[done.path], corrected: true } : { path: f.path, name: f.name, url: links[f.path] };
+  });
 
   return (
     <div>
@@ -130,6 +144,19 @@ export default async function HomeworkPage({ searchParams }: { searchParams: Pro
             <div className="mb-5">
               <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted">{t("Fișierele elevului")}</p>
               <FileList files={storedFiles(reviewing.submission_files)} links={links} />
+              {photosOf(reviewing).length > 0 && (
+                <div className="mt-3 rounded-2xl bg-soft p-3.5">
+                  <p className="mb-2 text-[12px] text-muted">{t("Desenează direct pe poza temei: încercuiește greșelile, pune ✓ și ✗, scrie comentarii. Elevul și părinții văd poza corectată.")}</p>
+                  <PhotoCorrector homeworkId={reviewing.id} photos={photosOf(reviewing)} folder={folder} demo={demo} />
+                </div>
+              )}
+              <CorrectedPhotos files={corrections[reviewing.id]} links={links} t={t} className="mt-4" />
+              {!demo && (corrections[reviewing.id] ?? []).map(c => (
+                <form key={c.path} action={deleteHomeworkCorrection} className="mt-2 inline-block pr-2">
+                  <input type="hidden" name="id" value={reviewing.id} /><input type="hidden" name="path" value={c.path} />
+                  <ConfirmSubmit label={t("Șterge corectura · {name}", { name: c.name })} confirm={t("Confirmă")} className="py-1 text-[11px]" />
+                </form>
+              ))}
             </div>
           )}
           <ActionForm action={reviewHomework} demo={demo} submitLabel={t("Salvează evaluarea")}>
@@ -194,8 +221,10 @@ export default async function HomeworkPage({ searchParams }: { searchParams: Pro
                     <div className="mt-2">
                       <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-muted">{t("Predat de elev")}</p>
                       <FileList files={storedFiles(h.submission_files)} links={links} />
+                      {h.status === "submitted" && photosOf(h).length > 0 && <div className="mt-2"><PhotoCorrector homeworkId={h.id} photos={photosOf(h)} folder={folder} demo={demo} /></div>}
                     </div>
                   )}
+                  {(corrections[h.id] ?? []).length > 0 && <CorrectedPhotos files={corrections[h.id]} links={links} t={t} className="mt-2 max-w-sm" />}
                   {h.feedback && <p className="mt-2 rounded-xl bg-soft px-3 py-2 text-ink">{h.feedback}</p>}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {h.status === "assigned" && (

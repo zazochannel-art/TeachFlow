@@ -20,7 +20,8 @@ import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n/core";
 import { StudentPoints } from "@/components/StudentPoints";
 import { loadTeacherExtras } from "@/lib/data/teacher-extras";
-import { FileDown } from "lucide-react";
+import { FileDown, Target } from "lucide-react";
+import { StudentTopics } from "@/components/StudentTopics";
 
 type Params = { q?: string; new?: string; edit?: string; status?: string };
 
@@ -58,6 +59,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
               <input name="q" defaultValue={q} placeholder={t("Caută după nume, email, telefon")} aria-label={t("Caută elevi")} className="min-w-0 flex-1 bg-transparent text-[12px] outline-none sm:w-56 sm:flex-none" />
               {filter !== "active" && <input type="hidden" name="status" value={filter} />}
             </form>
+            {ws.students.length > 0 && <Link href="/students/topics" className="tf-btn-ghost h-11 flex-1 sm:flex-none"><Target className="h-4 w-4" /> {t("Progres pe teme")}</Link>}
             {ws.students.length > 0 && <Link href="/students/leaderboard" className="tf-btn-ghost h-11 flex-1 sm:flex-none"><Trophy className="h-4 w-4" /> {t("Clasament")}</Link>}
             {ws.students.length > 0 && <a href="/students/export" download className="tf-btn-ghost h-11 flex-1 sm:flex-none" title={t("Descarcă lista de elevi (CSV, se deschide în Excel)")}><Download className="h-4 w-4" /> {t("Exportă")}</a>}
             {ws.courses.length > 0 && <Link href="/courses?join=1" className="tf-btn-ghost h-11 flex-1 sm:flex-none" title={t("Un link pe care elevii îl deschid și își fac singuri contul")}><Link2 className="h-4 w-4" /> {t("Link de înscriere")}</Link>}
@@ -79,6 +81,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           <Enrollments ws={ws} student={editing} t={t} />
           <StudentPackages ws={ws} student={editing} packages={packages} t={t} />
           <StudentAccess studentId={editing.id} studentName={editing.full_name} linked={Boolean(editing.user_id)} demo={demo} />
+          <StudentTopics ws={ws} student={editing} t={t} />
           {extras?.gamification && <StudentPoints studentId={editing.id} timezone={ws.timezone} t={t} />}
           <ParentAccess studentId={editing.id} parents={parents} demo={demo} />
           <div className="mt-6 border-t border-line pt-5">

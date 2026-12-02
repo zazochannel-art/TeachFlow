@@ -2,6 +2,7 @@ import { DEFAULT_TZ, addDays, dateKey, zonedToUtc } from "@/lib/time";
 import type { Workspace } from "./workspace";
 import type { PublicPage } from "./public-page";
 import { countLessons, lessonWindow } from "./lesson-counts";
+import { DEMO_PHOTO, DEMO_PHOTO_2 } from "./demo-extras";
 import type { Course, Enrollment, Homework, HomeworkTemplate, Lesson, LessonAttendance, Message, Payment, Student } from "@/types/database";
 
 // Shown only when Supabase is not configured (see README). The UI labels it as demo data.
@@ -91,10 +92,11 @@ export function buildDemoWorkspace(): Omit<Workspace, "homework"> & { homework: 
 
   const ago = (days: number, h = 0) => new Date(now.getTime() - days * 86400000 - h * 3600000).toISOString();
   const homework: Homework[] = [
-    { id: "demo-h0", student_id: "demo-s0", course_id: "demo-c0", lesson_id: null, title: "Essay: My city", description: "200 de cuvinte", due_at: ago(-2), status: "submitted", submitted_at: ago(0, 3), grade: null, feedback: null, created_at: ago(5) },
+    { id: "demo-h0", student_id: "demo-s0", course_id: "demo-c0", lesson_id: null, title: "Essay: My city", description: "200 de cuvinte", due_at: ago(-2), status: "submitted", submitted_at: ago(0, 3), grade: null, feedback: null, created_at: ago(5), submission: "Am scris eseul de mână, vedeți poza.", submission_files: [DEMO_PHOTO] },
     { id: "demo-h1", student_id: "demo-s1", course_id: "demo-c0", lesson_id: null, title: "Essay: My city", description: "200 de cuvinte", due_at: ago(-2), status: "submitted", submitted_at: ago(1), grade: null, feedback: null, created_at: ago(5) },
     { id: "demo-h2", student_id: "demo-s4", course_id: "demo-c1", lesson_id: null, title: "Ecuații de gradul II — fișa 3", description: null, due_at: ago(-4), status: "assigned", submitted_at: null, grade: null, feedback: null, created_at: ago(2) },
-    { id: "demo-h3", student_id: "demo-s2", course_id: "demo-c3", lesson_id: null, title: "Gama Do major", description: null, due_at: ago(1), status: "reviewed", submitted_at: ago(2), grade: "9", feedback: "Ritm bun, atenție la degetul 4.", created_at: ago(8) }
+    { id: "demo-h3", student_id: "demo-s2", course_id: "demo-c3", lesson_id: null, title: "Gama Do major", description: null, due_at: ago(1), status: "reviewed", submitted_at: ago(2), grade: "9", feedback: "Ritm bun, atenție la degetul 4.", created_at: ago(8) },
+    { id: "demo-h4", student_id: "demo-s0", course_id: "demo-c0", lesson_id: null, title: "Present Perfect — exercițiile 1–6", description: "Pagina 42 din manual", due_at: ago(3), status: "reviewed", submitted_at: ago(4), grade: "8", feedback: "Bine! Uită-te la corecturile de pe poză: „since” cu un moment, „for” cu o perioadă.", created_at: ago(7), submission_files: [DEMO_PHOTO_2] }
   ];
   const messages: Message[] = [
     { id: "demo-m0", student_id: "demo-s0", direction: "incoming", body: "Bună ziua! Am trimis eseul, puteți să-l verificați?", read_at: null, created_at: ago(0, 2) },
