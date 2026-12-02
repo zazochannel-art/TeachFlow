@@ -406,3 +406,101 @@ html[class*="tfbg-"] body { background-attachment: fixed; }
     transparent 50%,
     color-mix(in srgb, var(--color-magenta) 8%, transparent) 100%);
 }
+
+/* ---------- Glass cards (html.tfcards-glass, cookie tf-cards, Settings → Aspect) ----------
+   Frosted glass: see-through cards that blur the page background, a fine light rim and a
+   top highlight. Soft accent orbs drift slowly behind the page so the glass has colour to blur. */
+.tfcards-glass .rounded-card:is(.bg-white, .bg-panel),
+.tf-cardstyle-glass .tf-cardstyle-card {
+  background-color: color-mix(in srgb, var(--color-panel) 46%, transparent);
+  background-image: linear-gradient(150deg,
+    rgb(255 255 255 / .6) 0%,
+    rgb(255 255 255 / .14) 48%,
+    color-mix(in srgb, var(--color-magenta) 9%, transparent) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border-color: rgb(255 255 255 / .72);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .85),
+    0 1px 2px rgb(16 16 24 / .04),
+    0 14px 36px -18px color-mix(in srgb, var(--color-magenta) 40%, transparent);
+  transition: border-color .2s ease, box-shadow .25s ease, transform .25s ease;
+}
+.dark.tfcards-glass .rounded-card:is(.bg-white, .bg-panel),
+.dark .tf-cardstyle-glass .tf-cardstyle-card {
+  background-color: color-mix(in srgb, var(--color-panel) 44%, transparent);
+  background-image: linear-gradient(150deg,
+    rgb(255 255 255 / .1) 0%,
+    rgb(255 255 255 / .025) 48%,
+    color-mix(in srgb, var(--color-magenta) 7%, transparent) 100%);
+  border-color: rgb(255 255 255 / .13);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .12),
+    0 18px 44px -20px rgb(0 0 0 / .7);
+}
+@media (hover: hover) {
+  .tfcards-glass .rounded-card:is(.bg-white, .bg-panel):hover {
+    border-color: rgb(255 255 255 / .95);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / .95),
+      0 1px 2px rgb(16 16 24 / .04),
+      0 18px 44px -18px color-mix(in srgb, var(--color-magenta) 50%, transparent);
+  }
+  .dark.tfcards-glass .rounded-card:is(.bg-white, .bg-panel):hover {
+    border-color: rgb(255 255 255 / .22);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 22px 50px -20px rgb(0 0 0 / .75);
+  }
+}
+/* Side menu and phone tab bar become glass too. */
+.tfcards-glass aside[data-shell], .tfcards-glass nav[data-shell] {
+  background-color: color-mix(in srgb, var(--color-rail) 55%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border-color: rgb(255 255 255 / .6);
+}
+.dark.tfcards-glass aside[data-shell], .dark.tfcards-glass nav[data-shell] {
+  background-color: color-mix(in srgb, var(--color-rail) 60%, transparent);
+  border-color: rgb(255 255 255 / .1);
+}
+/* Accent orbs behind everything (fixed, under the page; body has no stacking context). */
+.tfcards-glass body::before {
+  content: "";
+  position: fixed;
+  inset: -10vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(28vmax 28vmax at 18% 22%, color-mix(in srgb, var(--color-coral) 42%, transparent), transparent 70%),
+    radial-gradient(32vmax 32vmax at 82% 30%, color-mix(in srgb, var(--color-magenta) 34%, transparent), transparent 70%),
+    radial-gradient(30vmax 30vmax at 55% 88%, color-mix(in srgb, var(--color-primary) 26%, transparent), transparent 70%);
+  animation: tf-orbs 38s ease-in-out infinite alternate;
+}
+.dark.tfcards-glass body::before { opacity: .55; }
+@keyframes tf-orbs {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(3vmax, -2vmax, 0) rotate(8deg); }
+  100% { transform: translate3d(-2vmax, 2vmax, 0) rotate(-6deg); }
+}
+/* Settings swatches: a card over the gradient, in each style. */
+.tf-cardstyle-swatch {
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--color-coral) 70%, transparent), transparent 45%),
+    radial-gradient(circle at 80% 75%, color-mix(in srgb, var(--color-magenta) 60%, transparent), transparent 50%);
+}
+.tf-cardstyle-tinted .tf-cardstyle-card {
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-line);
+}
+.tf-cardstyle-glass .tf-cardstyle-card { border: 1px solid; }
+@media (prefers-reduced-motion: reduce) {
+  .tfcards-glass body::before { animation: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tfcards-glass .rounded-card:is(.bg-white, .bg-panel) { background-color: var(--color-panel); }
+}
+/* Dialogs, sheets and pop-overs sit over busy content: keep them almost solid so text stays readable. */
+.tfcards-glass :is(.fixed, [role="dialog"], .absolute) .rounded-card:is(.bg-white, .bg-panel),
+.tfcards-glass .rounded-card:is(.bg-white, .bg-panel):is(.fixed, .absolute, [role="dialog"]) {
+  background-color: color-mix(in srgb, var(--color-panel) 92%, transparent);
+}

@@ -12,6 +12,7 @@ import { ThemePicker } from "@/components/theme/ThemeToggle";
 import { LanguagePicker } from "@/components/LanguageSwitcher";
 import { AccentPicker } from "@/components/theme/AccentPicker";
 import { BackgroundPicker } from "@/components/theme/BackgroundPicker";
+import { CardStylePicker } from "@/components/theme/CardStylePicker";
 import { PushToggle } from "@/components/PushToggle";
 import { InstallApp } from "@/components/InstallApp";
 import { vapidPublicKey } from "@/lib/push/server";
@@ -126,7 +127,7 @@ export default async function SettingsPage() {
           {hasSampleData(ws) ? <RemoveSamplesButton demo={ws.mode === "demo"} /> : <LoadSamplesButton demo={ws.mode === "demo"} />}
         </Card>
         <div id="aspect" className="mt-7 scroll-mt-6"><SectionTitle>{t("Limbă și aspect")}</SectionTitle></div>
-        <Card className="space-y-5 p-5"><div id="limba" className="scroll-mt-6"><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Limba interfeței")}</p><LanguagePicker /></div><ThemePicker /><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Culoarea de accent")}</p><AccentPicker /></div><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Fundalul paginilor")}</p><BackgroundPicker /></div></Card>
+        <Card className="space-y-5 p-5"><div id="limba" className="scroll-mt-6"><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Limba interfeței")}</p><LanguagePicker /></div><ThemePicker /><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Culoarea de accent")}</p><AccentPicker /></div><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Fundalul paginilor")}</p><BackgroundPicker /></div><div><p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("Stilul cardurilor")}</p><CardStylePicker /></div></Card>
         <AccountData demo={ws.mode === "demo"} role="teacher" t={t} />
         {ws.mode === "demo" && <DemoNotice />}
       </section>
