@@ -15,6 +15,14 @@ import { ChildPicker } from "./ChildPicker";
 import { demoProgress, loadPortalProgress } from "@/lib/data/progress";
 import { ProgressSummary } from "@/components/ProgressView";
 import { monthLabel, previousMonth } from "@/lib/reports/monthly";
+import { loadCorrections } from "@/lib/data/corrections";
+import { CorrectedPhotos } from "@/components/CorrectedPhotos";
+import { signFiles } from "@/lib/data/files";
+import { demoFileLinks } from "@/lib/files";
+import { loadTopics } from "@/lib/data/topics";
+import { TopicProgress } from "@/components/TopicProgress";
+import { loadMyReviews } from "@/lib/data/reviews";
+import { ReviewForm } from "@/components/ReviewForm";
 
 const hwLabel = { assigned: "De făcut", submitted: "Predată", reviewed: "Verificată" } as const;
 const hwTone = { assigned: "amber", submitted: "blue", reviewed: "green" } as const;
@@ -54,6 +62,15 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
   const unread = p.messages.filter(m => m.student_id === child.studentId && m.direction === "outgoing" && !m.read_at).length;
   const q = p.children.length > 1 ? `?c=${child.studentId}` : "";
   const quizzes = quizData.assignments.filter(a => a.student_id === child.studentId).slice(0, 10);
+  const demo = p.mode === "demo";
+  // Migration 0039: corrected photos, progress per topic, and this parent's review of the teacher.
+  const [corrections, topics, myReviews] = await Promise.all([
+    loadCorrections(homework.filter(h => h.status !== "assigned").slice(0, 15).map(h => h.id), demo),
+    loadTopics([child.studentId], demo),
+    loadMyReviews(p.userId, demo)
+  ]);
+  const corrected = Object.values(corrections).flat();
+  const links = demo ? demoFileLinks(corrected) : await signFiles(corrected);
   const progress = p.mode === "demo"
     ? demoProgress({ homework, lessons }, tz)
     : await loadPortalProgress([{ studentId: child.studentId, teacherId: child.teacherId }], tz);
@@ -80,6 +97,13 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
             <Tile label={t("De achitat")} value={dueTotal ?? t("La zi")} tone={dueTotal ? "amber" : "green"} />
           </div>
 
+          {topics.ready && topics.rows.length > 0 && (
+            <>
+              <div className="mt-8"><SectionTitle>{t("Progres pe teme")}</SectionTitle></div>
+              <TopicProgress rows={topics.rows} courses={p.courses} t={t} />
+            </>
+          )}
+
           <div className="mt-8"><SectionTitle>{t("Prezența")}</SectionTitle></div>
           <LessonNotes lessons={lessons} attendance={p.attendance} studentId={child.studentId} tz={tz} t={t} limit={12} empty={t("Nicio lecție încă.")} />
 
@@ -100,6 +124,7 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
                       <Pill tone={overdue ? "red" : hwTone[h.status]}>{overdue ? t("Întârziată") : t(hwLabel[h.status])}</Pill>
                     </div>
                     {h.status === "reviewed" && h.feedback && <p className="ml-7 mt-2 rounded-xl bg-[#e7f6ee] px-3 py-2 text-[12px] text-[#11603f]">{h.feedback}</p>}
+                    <CorrectedPhotos files={corrections[h.id]} links={links} t={t} className="ml-7 mt-2 max-w-md" />
                   </div>
                 );
               })}
@@ -175,6 +200,12 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
               })}
             </Card>
           </section>
+          {myReviews.ready && (
+            <section>
+              <SectionTitle>{t("Recenzie pentru {name}", { name: child.teacherName })}</SectionTitle>
+              <Card className="p-5"><ReviewForm studentId={child.studentId} defaultName={t("Părintele lui {name}", { name: child.name.split(" ")[0] })} existing={myReviews.byTeacher[child.teacherId]} demo={demo} /></Card>
+            </section>
+          )}
           <PortalMoveLesson lessons={lessons} requests={p.requests} studentId={child.studentId} tz={tz} t={t} demo={p.mode === "demo"} />
 
           <section>

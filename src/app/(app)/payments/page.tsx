@@ -13,6 +13,9 @@ import { FinanceChart } from "@/components/FinanceChart";
 import { MonthlyBilling, shiftMonth } from "@/components/MonthlyBilling";
 import { loadMonthBilling } from "@/lib/data/billing";
 import { isMonthKey } from "@/lib/reports/monthly";
+import { IncomeStats } from "@/components/IncomeStats";
+import { incomeStats } from "@/lib/income";
+import { demoPaymentHistory } from "@/lib/data/demo-extras";
 
 const methods = { cash: "Numerar", card: "Card", transfer: "Transfer", other: "Altă metodă" } as const;
 type Params = { status?: string; new?: string; edit?: string; student?: string; bill?: string };
@@ -84,6 +87,8 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       </div>
 
       {!missing && <FinanceChart ws={ws} now={now} t={t} />}
+      {!missing && <IncomeStats t={t} students={ws.students}
+        s={incomeStats({ payments: demo ? [...payments, ...demoPaymentHistory(now)] : payments, lessons: ws.lessons, courses: ws.courses, enrollments: ws.enrollments }, now, ws.timezone, ws.teacherProfile?.currency ?? "MDL")} />}
       {billing && <MonthlyBilling ws={ws} billing={billing} current={thisMonth} t={t} />}
 
       {!missing && (

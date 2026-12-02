@@ -66,6 +66,24 @@ export function notifyHomeworkReviewed(homeworkId: string) {
   });
 }
 
+/** The teacher corrected a photo of the homework: tell the student. */
+export function notifyHomeworkCorrected(homeworkId: string) {
+  later(async db => {
+    const { data: h } = await db.from("homework").select("title, student_id").eq("id", homeworkId).maybeSingle();
+    if (!h) return;
+    return pushToUsers(db, await studentUsers(db, [h.student_id]), t => ({
+      title: t("Profesorul ți-a corectat tema pe poză"), body: clip(h.title), url: "/student#teme", tag: "homework"
+    }));
+  });
+}
+
+/** A parent or student wrote (or changed) a review: the teacher approves it. */
+export function notifyNewReview(teacherId: string, author: string) {
+  later(async db => pushToUsers(db, [teacherId], t => ({
+    title: t("Recenzie nouă"), body: clip(t("{name} a scris o recenzie. Aprob-o ca să apară pe pagina ta.", { name: author })), url: "/public-page#recenzii", tag: "review"
+  })));
+}
+
 /** A message in a conversation; `from` says who wrote it. */
 export function notifyMessage(m: { studentId: string; from: "teacher" | "student" | "parent"; channel: "student" | "parent"; body: string }) {
   later(async db => {

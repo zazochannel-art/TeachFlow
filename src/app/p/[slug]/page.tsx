@@ -12,6 +12,8 @@ import { subjectKind } from "@/lib/data/derive";
 import { colorVar } from "@/lib/colors";
 import { formatMoney } from "@/lib/time";
 import { getT } from "@/lib/i18n/server";
+import { loadPublicReviews } from "@/lib/data/reviews";
+import { PublicReviewList, Stars } from "@/components/Reviews";
 import { SignupForm } from "./SignupForm";
 import { turnstileEnabled, turnstileSiteKey } from "@/lib/security/turnstile";
 
@@ -29,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Public teacher page: who they are, what they teach, and a sign-up form (no account needed). */
 export default async function PublicTeacherPage({ params, searchParams }: Props) {
   const [{ slug }, sp, t] = await Promise.all([params, searchParams, getT()]);
-  const [page, booking] = await Promise.all([loadPublicPage(slug), loadPublicBooking(slug)]);
+  const [page, booking, reviews] = await Promise.all([loadPublicPage(slug), loadPublicBooking(slug), loadPublicReviews(slug)]);
   if (!page) notFound();
   const slots = booking ? freeSlots(booking, new Date()) : [];
   const first = page.name.split(" ")[0] || page.name;
@@ -52,6 +54,7 @@ export default async function PublicTeacherPage({ params, searchParams }: Props)
               {page.city && <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><MapPin className="h-3.5 w-3.5" />{page.city}</span>}
               {page.lessons_done >= 10 && <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><CalendarCheck className="h-3.5 w-3.5" />{t.n("{n} lecție ținută|{n} lecții ținute|{n} de lecții ținute", page.lessons_done)}</span>}
               {page.students >= 3 && <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><Users className="h-3.5 w-3.5" />{t.n("{n} elev activ|{n} elevi activi|{n} de elevi activi", page.students)}</span>}
+              {reviews?.average != null && <a href="#recenzii" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5"><Stars value={reviews.average} size="h-3.5 w-3.5" label={t("Nota medie {n} din 5", { n: reviews.average.toLocaleString(t.locale) })} />{reviews.average.toLocaleString(t.locale, { minimumFractionDigits: 1 })} · {t.n("{n} recenzie|{n} recenzii|{n} de recenzii", reviews.count)}</a>}
               {page.prices && page.hourly_rate != null && <span className="rounded-full bg-black/20 px-3 py-1.5">{t("de la {price} / oră", { price: money(page.hourly_rate, page.currency) })}</span>}
             </div>
           </div>
@@ -96,6 +99,7 @@ export default async function PublicTeacherPage({ params, searchParams }: Props)
               </div>
             )}
           </section>
+          {reviews && reviews.items.length > 0 && <PublicReviewList data={reviews} t={t} locale={t.locale} />}
         </div>
 
         <aside id="inscriere" className="scroll-mt-6">
