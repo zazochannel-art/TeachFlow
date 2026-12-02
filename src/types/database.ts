@@ -309,3 +309,13 @@ export interface LessonRequest {
   created_at: string;
   decided_at: string | null;
 }
+
+/** Homework saved for reuse (migration 0037). */
+export interface HomeworkTemplate {
+  id: string;
+  course_id: string | null;
+  title: string;
+  description: string | null;
+  attachments: unknown;
+  updated_at: string;
+}

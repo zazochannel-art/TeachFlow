@@ -2,7 +2,7 @@ import { DEFAULT_TZ, addDays, dateKey, zonedToUtc } from "@/lib/time";
 import type { Workspace } from "./workspace";
 import type { PublicPage } from "./public-page";
 import { countLessons, lessonWindow } from "./lesson-counts";
-import type { Course, Enrollment, Homework, Lesson, LessonAttendance, Message, Payment, Student } from "@/types/database";
+import type { Course, Enrollment, Homework, HomeworkTemplate, Lesson, LessonAttendance, Message, Payment, Student } from "@/types/database";
 
 // Shown only when Supabase is not configured (see README). The UI labels it as demo data.
 
@@ -154,3 +154,13 @@ export function demoAttendance(): LessonAttendance[] {
   }
   return rows;
 }
+
+/** Demo mode only: saved homework templates. */
+export const DEMO_TEMPLATES: HomeworkTemplate[] = [
+  { id: "demo-tp0", course_id: "demo-c0", title: "Essay: 200 words", description: "Scrie un eseu de 200 de cuvinte pe tema lecției. Folosește cel puțin 5 cuvinte noi.", attachments: [], updated_at: "2026-11-20T10:00:00Z" },
+  { id: "demo-tp1", course_id: "demo-c1", title: "Fișa de exerciții — capitolul curent", description: "Rezolvă exercițiile 1–10. Scrie rezolvarea completă, nu doar răspunsul.", attachments: [], updated_at: "2026-11-18T10:00:00Z" },
+  { id: "demo-tp2", course_id: "demo-c3", title: "Exersează 15 minute pe zi", description: "Gama și piesa nouă, tempo lent. Trimite o înregistrare scurtă la final.", attachments: [], updated_at: "2026-11-10T10:00:00Z" }
+];
+
+/** Demo mode only: why the demo student asks to move a lesson. */
+export const DEMO_MOVE_MESSAGE = "Am concurs de șah în ziua aceea. Putem muta lecția pe a doua zi, la aceeași oră?";

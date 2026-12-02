@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { buildDemoWorkspace } from "./demo";
+import { DEMO_MOVE_MESSAGE, buildDemoWorkspace } from "./demo";
 import type { Workspace } from "./workspace";
 import type { LessonRequest } from "@/types/database";
 
@@ -29,7 +29,7 @@ export function demoRequests(): LessonRequest[] {
   return [{
     id: "demo-rq0", lesson_id: next.id, student_id: "demo-s0", from_parent: false,
     proposed_starts_at: new Date(new Date(next.starts_at).getTime() + 86400000).toISOString(),
-    message: "Am concurs de șah în ziua aceea. Putem muta lecția pe a doua zi, la aceeași oră?",
+    message: DEMO_MOVE_MESSAGE,
     status: "pending", created_at: new Date(now - 3 * 3600000).toISOString(), decided_at: null
   }];
 }

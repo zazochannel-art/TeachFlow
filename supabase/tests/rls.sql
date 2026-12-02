@@ -232,6 +232,19 @@ update public.lesson_requests set status = 'accepted', decided_at = now();
 select pg_temp.ok((select status from public.lesson_requests limit 1) = 'accepted', 'the teacher answers the request');
 select pg_temp.ok(pg_temp.refused($$update public.lesson_requests set proposed_starts_at = now()$$), 'the teacher cannot change what was asked');
 
+-- ---------------------------------------------------------------------------------------------
+-- 10. Homework templates (migration 0037): private to the teacher
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+insert into public.homework_templates (teacher_id, course_id, title) values
+  ('a0000000-0000-4000-8000-00000000000a', 'ca000000-0000-4000-8000-0000000000ca', 'Eseu de 200 de cuvinte');
+select pg_temp.ok(pg_temp.refused($$insert into public.homework_templates (teacher_id, title) values ('a0000000-0000-4000-8000-00000000000a', 'Eseu de 200 de cuvinte')$$), 'one template per title');
+select pg_temp.sign_in('b0000000-0000-4000-8000-00000000000b');
+select pg_temp.ok((select count(*) from public.homework_templates) = 0, 'other teachers see no templates');
+select pg_temp.ok(pg_temp.refused($$insert into public.homework_templates (teacher_id, course_id, title) values ('b0000000-0000-4000-8000-00000000000b', 'ca000000-0000-4000-8000-0000000000ca', 'x')$$), 'a template cannot point to another teacher''s course');
+select pg_temp.sign_in('c0000000-0000-4000-8000-00000000000c');
+select pg_temp.ok((select count(*) from public.homework_templates) = 0, 'students see no templates');
+
 reset role;
 \o
 \pset tuples_only on

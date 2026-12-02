@@ -1847,4 +1847,7 @@ export const en: Record<string, string> = {
   "Cere mutarea lecției pe {when}": "Asks to move the lesson to {when}",
   "Lecția a fost mutată": "The lesson was moved",
   "Profesorul nu poate muta lecția": "The teacher cannot move the lesson",
+  "Din șabloane": "From templates",
+  "Șterge șablonul · {title}": "Delete template · {title}",
+  "Salvează și ca șablon, pentru altă dată": "Also save as a template for next time",
 };
