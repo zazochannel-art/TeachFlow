@@ -1,3 +1,5 @@
+import { requestTasks } from "@/components/LessonRequests";
+import { loadLessonRequests } from "@/lib/data/requests";
 import { Sparkles } from "lucide-react";
 import { DashboardStats } from "@/components/DashboardStats";
 import Link from "next/link";
@@ -7,6 +9,7 @@ import { GettingStarted, gettingStartedSteps } from "@/components/GettingStarted
 import { RemoveSamplesButton } from "@/components/SampleData";
 import { hasSampleData } from "@/lib/sample";
 import { loadWorkspace } from "@/lib/data/workspace";
+import { loadPackages, packageTasks } from "@/lib/data/packages";
 import { colorOf, courseCards, currentLesson, daySlots, lessonSubtitle, notifications, tasks } from "@/lib/data/derive";
 import { dateKey, formatShortDay, formatTime, isDateKey } from "@/lib/time";
 import { NextLessonHero, type HeroLesson } from "@/components/NextLessonHero";
@@ -52,7 +55,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const cards = courseCards(ws);
   const slots = daySlots(ws, key, now, t);
   const notes = notifications(ws, now, t, true);
-  const todo = tasks(ws, now, t);
+  const [packages, moveRequests] = await Promise.all([loadPackages(ws), loadLessonRequests(ws)]);
+  const todo = [...requestTasks(ws, moveRequests, t), ...packageTasks(ws, packages, t), ...tasks(ws, now, t)].slice(0, 4);
   const hero = heroLesson(ws, now, t);
   const hello = greeting(now, ws.timezone, t, ws.profile?.full_name || (ws.mode === "demo" ? "" : ws.email?.split("@")[0] ?? ""));
 

@@ -4,7 +4,8 @@ import { Avatar, Card, DemoNotice, EmptyState, Field, MigrationNotice, PageHeade
 import { ActionForm, ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { loadHomework, loadWorkspace } from "@/lib/data/workspace";
 import { subjectKind } from "@/lib/data/derive";
-import { deleteHomework, markHomeworkSubmitted, reviewHomework, saveHomework } from "@/lib/actions/homework";
+import { deleteHomework, deleteHomeworkTemplate, markHomeworkSubmitted, reviewHomework, saveHomework } from "@/lib/actions/homework";
+import { loadHomeworkTemplates } from "@/lib/data/templates";
 import { addDays, dateKey, formatDate } from "@/lib/time";
 import type { HomeworkStatus } from "@/types/database";
 import { getT } from "@/lib/i18n/server";
@@ -16,7 +17,7 @@ import { loadTeacherLibrary } from "@/lib/data/library";
 
 const labels: Record<HomeworkStatus, string> = { assigned: "Atribuită", submitted: "De verificat", reviewed: "Verificată" };
 const tones = { assigned: "blue", submitted: "amber", reviewed: "green" } as const;
-type Params = { status?: string; new?: string; edit?: string; review?: string; course?: string; student?: string; c?: string; lib?: string };
+type Params = { status?: string; new?: string; edit?: string; review?: string; course?: string; student?: string; c?: string; lib?: string; tpl?: string };
 
 export default async function HomeworkPage({ searchParams }: { searchParams: Promise<Params> }) {
   const [ws, homework, t] = await Promise.all([loadWorkspace(), loadHomework(), getT()]);
@@ -41,7 +42,10 @@ export default async function HomeworkPage({ searchParams }: { searchParams: Pro
   const files = ws.mode === "live";
   const lib = files && (sp.new || editing) ? await loadTeacherLibrary() : { ready: false, items: [] };
   const libFiles = lib.items.filter(i => i.kind === "file").sort((a, b) => Number(b.course_id === (editing?.course_id ?? sp.course)) - Number(a.course_id === (editing?.course_id ?? sp.course)));
-  const attachedPaths = new Set(storedFiles(editing?.attachments).map(f => f.path));
+  const templates = sp.new && !editing ? await loadHomeworkTemplates(ws) : [];
+  const tpl = templates.find(x => x.id === sp.tpl);
+  const keep = [sp.course && `course=${sp.course}`, sp.student && `student=${sp.student}`].filter(Boolean).join("&");
+  const attachedPaths = new Set(storedFiles(editing?.attachments ?? tpl?.attachments).map(f => f.path));
   const links = files ? await signFiles([...list, ...(reviewing ? [reviewing] : [])].flatMap(h => [...storedFiles(h.attachments), ...storedFiles(h.submission_files)])) : {};
 
   return (
@@ -53,13 +57,26 @@ export default async function HomeworkPage({ searchParams }: { searchParams: Pro
       {(sp.new || editing) && !missing && (
         <Panel title={editing ? t("Editează tema") : t("Temă nouă")} closeHref={close}
           aside={editing && <form action={deleteHomework}><input type="hidden" name="id" value={editing.id} /><ConfirmSubmit label={t("Șterge tema")} confirm={t("Confirmă")} className="py-1.5" /></form>}>
-          <ActionForm action={saveHomework} demo={demo} submitLabel={editing ? t("Salvează") : t("Atribuie tema")}>
+          {templates.length > 0 && (
+            <div className="mb-5 rounded-2xl bg-soft p-3.5">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted">{t("Din șabloane")}</p>
+              <div className="flex flex-wrap gap-2">
+                {templates.map(x => (
+                  <span key={x.id} className={`inline-flex items-center rounded-full text-[12px] font-bold ${x.id === tpl?.id ? "bg-primary text-white" : "bg-white text-ink"}`}>
+                    <Link href={`/homework?new=1&tpl=${x.id}${keep ? `&${keep}` : ""}`} scroll={false} className="py-1.5 pl-3.5 pr-2">{x.title}</Link>
+                    {!demo && <form action={deleteHomeworkTemplate}><input type="hidden" name="id" value={x.id} /><button aria-label={t("Șterge șablonul · {title}", { title: x.title })} className="cursor-pointer py-1.5 pl-1 pr-3 opacity-60 hover:opacity-100">×</button></form>}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          <ActionForm key={tpl?.id ?? "blank"} action={saveHomework} demo={demo} submitLabel={editing ? t("Salvează") : t("Atribuie tema")}>
             {editing && <input type="hidden" name="id" value={editing.id} />}
-            <Field label={t("Titlu")} htmlFor="title" wide><input id="title" name="title" required defaultValue={editing?.title} className="tf-input" placeholder={t("ex. Exercițiile 3–7, pagina 42")} /></Field>
+            <Field label={t("Titlu")} htmlFor="title" wide><input id="title" name="title" required defaultValue={editing?.title ?? tpl?.title} className="tf-input" placeholder={t("ex. Exercițiile 3–7, pagina 42")} /></Field>
             {!editing && (
               <>
                 <Field label={t("Pentru tot cursul")} htmlFor="course_id">
-                  <select id="course_id" name="course_id" defaultValue={sp.course ?? ""} className="tf-input">
+                  <select id="course_id" name="course_id" defaultValue={sp.course ?? (sp.student ? "" : tpl?.course_id ?? "")} className="tf-input">
                     <option value="">—</option>
                     {ws.courses.filter(c => c.is_active).map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
                   </select>
@@ -73,8 +90,8 @@ export default async function HomeworkPage({ searchParams }: { searchParams: Pro
               </>
             )}
             <Field label={t("Termen")} htmlFor="due"><input id="due" name="due" type="date" defaultValue={editing?.due_at ? dateKey(new Date(editing.due_at), ws.timezone) : addDays(today, 7)} className="tf-input" /></Field>
-            <Field label={t("Descriere")} htmlFor="description" wide><textarea id="description" name="description" rows={3} defaultValue={editing?.description ?? ""} className="tf-input" /></Field>
-            {files && ws.userId && <FileAttach name="attachments" folder={`hw/${ws.userId}`} initial={storedFiles(editing?.attachments)} label={t("Atașează fișiere pentru elevi")} />}
+            <Field label={t("Descriere")} htmlFor="description" wide><textarea id="description" name="description" rows={3} defaultValue={editing?.description ?? tpl?.description ?? ""} className="tf-input" /></Field>
+            {files && ws.userId && <FileAttach name="attachments" folder={`hw/${ws.userId}`} initial={storedFiles(editing?.attachments ?? tpl?.attachments)} label={t("Atașează fișiere pentru elevi")} />}
             {libFiles.length > 0 && (
               <details className="rounded-2xl bg-soft p-3.5 sm:col-span-2" open={!!sp.lib}>
                 <summary className="cursor-pointer text-[12px] font-bold text-primary-2">{t("Din bibliotecă")} · {libFiles.length}</summary>
@@ -93,6 +110,9 @@ export default async function HomeworkPage({ searchParams }: { searchParams: Pro
                 </div>
               </details>
             )}
+            <label className="flex cursor-pointer items-center gap-2 text-[12px] font-semibold sm:col-span-2">
+              <input type="checkbox" name="save_template" defaultChecked={false} className="h-4 w-4 accent-primary" /> {t("Salvează și ca șablon, pentru altă dată")}
+            </label>
           </ActionForm>
         </Panel>
       )}

@@ -8,6 +8,8 @@
     { "path": "/api/cron/recordings", "schedule": "30 3 * * *" },
     { "path": "/api/cron/parent-reports", "schedule": "0 7 1 * *" },
     { "path": "/api/cron/parent-reports", "schedule": "0 8 1 * *" },
-    { "path": "/api/cron/parent-reports", "schedule": "0 9 1 * *" }
+    { "path": "/api/cron/parent-reports", "schedule": "0 9 1 * *" },
+    { "path": "/api/cron/monthly-billing", "schedule": "0 6 1 * *" },
+    { "path": "/api/cron/monthly-billing", "schedule": "30 6 1 * *" }
   ]
 }

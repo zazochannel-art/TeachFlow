@@ -10,9 +10,12 @@ import type { Lesson, Payment } from "@/types/database";
 import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n/core";
 import { FinanceChart } from "@/components/FinanceChart";
+import { MonthlyBilling, shiftMonth } from "@/components/MonthlyBilling";
+import { loadMonthBilling } from "@/lib/data/billing";
+import { isMonthKey } from "@/lib/reports/monthly";
 
 const methods = { cash: "Numerar", card: "Card", transfer: "Transfer", other: "Altă metodă" } as const;
-type Params = { status?: string; new?: string; edit?: string; student?: string };
+type Params = { status?: string; new?: string; edit?: string; student?: string; bill?: string };
 
 export default async function PaymentsPage({ searchParams }: { searchParams: Promise<Params> }) {
   // The page lists every payment; the workspace (shared by all pages) only holds the recent ones.
@@ -25,6 +28,9 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const [y, m] = today.split("-").map(Number);
   const monthStart = dayRange(`${y}-${String(m).padStart(2, "0")}-01`, ws.timezone).start;
   const monthEnd = dayRange(new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10), ws.timezone).start;
+  const thisMonth = today.slice(0, 7);
+  const billMonth = isMonthKey(sp.bill) && sp.bill <= thisMonth ? sp.bill : shiftMonth(thisMonth, -1);
+  const billing = missing ? null : await loadMonthBilling(ws, billMonth);
   const monthName = new Intl.DateTimeFormat(t.locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, 15)));
 
   const course = new Map(ws.courses.map(c => [c.id, c]));
@@ -78,6 +84,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       </div>
 
       {!missing && <FinanceChart ws={ws} now={now} t={t} />}
+      {billing && <MonthlyBilling ws={ws} billing={billing} current={thisMonth} t={t} />}
 
       {!missing && (
         <>

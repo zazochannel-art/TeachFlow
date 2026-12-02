@@ -8,7 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { isInviteToken } from "@/lib/invite-token";
 import type { FormState } from "./common";
 import { dbError } from "./common";
-import { notifyHomeworkSubmitted, notifyMessage } from "@/lib/push/notify";
+import { notifyHomeworkSubmitted, notifyLessonRequest, notifyMessage } from "@/lib/push/notify";
+import { DEFAULT_TZ, zonedToUtc } from "@/lib/time";
 
 const ERRORS: Record<string, string> = {
   invite_invalid: "Linkul de invitație nu mai este valabil. Cere profesorului unul nou.",
@@ -30,6 +31,9 @@ const ERRORS: Record<string, string> = {
   join_invalid: "Linkul de înscriere nu este valid. Cere profesorului linkul corect.",
   join_disabled: "Înscrierea la acest curs este închisă. Anunță profesorul.",
   parent_account: "Acest cont este folosit de un părinte. Creează un cont separat pentru elev.",
+  lesson_not_open: "Lecția nu mai poate fi mutată (a început sau a fost anulată).",
+  bad_time: "Alege o oră nouă în viitor, în următoarele 4 luni.",
+  not_allowed: "Nu poți cere mutarea acestei lecții.",
   student_limit_reached: "Profesorul nu mai are locuri libere pentru elevi noi. Anunță-l ca să elibereze un loc."
 };
 
@@ -37,6 +41,7 @@ function friendly(message: string) {
   const key = Object.keys(ERRORS).find(k => message.includes(k));
   if (key) return ERRORS[key];
   if (/submit_homework_files/.test(message)) return "Predarea cu fișiere nu este activată încă (lipsește migrarea 0010).";
+  if (/request_lesson_move/.test(message)) return "Cererile de mutare nu sunt activate încă (lipsește migrarea 0036).";
   if (/parent|update_my_phone/.test(message) && /function .* does not exist|schema cache/i.test(message)) return "Funcția nu este activată încă (lipsește migrarea 0012).";
   if (/function .* does not exist|schema cache/i.test(message)) return "Portalul elevilor nu este activat încă (lipsește migrarea 0003).";
   return dbError({ message });
@@ -187,4 +192,33 @@ export async function updateMyProfile(_: FormState, formData: FormData): Promise
   }
   revalidatePath("/", "layout");
   return { ok: "Profil salvat." };
+}
+
+const moveSchema = z.object({
+  lesson_id: z.string().uuid("Alege lecția."),
+  student_id: z.string().uuid().optional().or(z.literal("")).transform(v => (v ? v : null)),
+  when: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Alege data și ora."),
+  tz: z.string().max(64).optional(),
+  message: z.string().trim().max(500, "Mesajul este prea lung.").optional().default("")
+});
+
+/** Student or parent: ask the teacher to move a lesson (migration 0036); the teacher accepts with one click. */
+export async function requestLessonMove(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = moveSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Date invalide." };
+  const supabase = await client();
+  if (!supabase) return { error: "Mod demonstrativ: cererea nu se poate trimite." };
+  const v = parsed.data;
+  let tz = DEFAULT_TZ;
+  try { if (v.tz) { new Intl.DateTimeFormat("en", { timeZone: v.tz }); tz = v.tz; } } catch { /* keep the default */ }
+  const [d, hm] = v.when.split("T");
+  const [y, m, day] = d.split("-").map(Number);
+  const [h, min] = hm.split(":").map(Number);
+  const starts = zonedToUtc(y, m, day, h, min, tz);
+  const { data, error } = await supabase.rpc("request_lesson_move", { p_lesson: v.lesson_id, p_student: v.student_id, p_starts: starts.toISOString(), p_message: v.message || null });
+  if (error) return { error: friendly(error.message) };
+  if (typeof data === "string") notifyLessonRequest(data);
+  revalidatePath("/student", "layout");
+  revalidatePath("/parent", "layout");
+  return { ok: "Cererea a fost trimisă profesorului." };
 }

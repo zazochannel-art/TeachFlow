@@ -2,7 +2,7 @@ import { DEFAULT_TZ, addDays, dateKey, zonedToUtc } from "@/lib/time";
 import type { Workspace } from "./workspace";
 import type { PublicPage } from "./public-page";
 import { countLessons, lessonWindow } from "./lesson-counts";
-import type { Course, Enrollment, Homework, Lesson, Message, Payment, Student } from "@/types/database";
+import type { Course, Enrollment, Homework, HomeworkTemplate, Lesson, LessonAttendance, Message, Payment, Student } from "@/types/database";
 
 // Shown only when Supabase is not configured (see README). The UI labels it as demo data.
 
@@ -77,6 +77,17 @@ export function buildDemoWorkspace(): Omit<Workspace, "homework"> & { homework: 
     add(key, 18, 0, 60, 1, "scheduled");
   }
   lessons.sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  // Notes of the latest closed lessons (what students and parents read).
+  const notes: Record<string, string> = {
+    "demo-c0": "Present Perfect vs Past Simple: exerciții orale și 10 propoziții scrise. Data viitoare: test scurt.",
+    "demo-c1": "Ecuații de gradul II: discriminantul și formulele lui Viète. Am rezolvat fișa 2.",
+    "demo-c2": "Vocabular: familia și casa. Am citit dialogul de la pagina 14.",
+    "demo-c3": "Gama Do major cu ambele mâini, tempo 70. Începem piesa nouă."
+  };
+  for (const cid of Object.keys(notes)) {
+    const last = lessons.filter(l => l.course_id === cid && l.status === "completed").at(-1);
+    if (last) last.summary = notes[cid];
+  }
 
   const ago = (days: number, h = 0) => new Date(now.getTime() - days * 86400000 - h * 3600000).toISOString();
   const homework: Homework[] = [
@@ -129,3 +140,27 @@ export const DEMO_INVOICE_DETAILS = {
 
 /** Demo mode only: a sample bonus from the teacher. */
 export const DEMO_REWARD_REASON = "Activ la lecție";
+
+/**
+ * Demo attendance: the latest closed group lessons, with one absent student each, so the notes,
+ * the parent's attendance list and the lesson panel have something to show.
+ */
+export function demoAttendance(): LessonAttendance[] {
+  const ws = buildDemoWorkspace();
+  const rows: LessonAttendance[] = [];
+  for (const l of ws.lessons.filter(x => x.status === "completed" && !x.student_id && x.summary)) {
+    const ids = ws.enrollments.filter(e => e.course_id === l.course_id).map(e => e.student_id);
+    ids.forEach((student_id, i) => rows.push({ lesson_id: l.id, student_id, present: i !== 1 }));
+  }
+  return rows;
+}
+
+/** Demo mode only: saved homework templates. */
+export const DEMO_TEMPLATES: HomeworkTemplate[] = [
+  { id: "demo-tp0", course_id: "demo-c0", title: "Essay: 200 words", description: "Scrie un eseu de 200 de cuvinte pe tema lecției. Folosește cel puțin 5 cuvinte noi.", attachments: [], updated_at: "2026-11-20T10:00:00Z" },
+  { id: "demo-tp1", course_id: "demo-c1", title: "Fișa de exerciții — capitolul curent", description: "Rezolvă exercițiile 1–10. Scrie rezolvarea completă, nu doar răspunsul.", attachments: [], updated_at: "2026-11-18T10:00:00Z" },
+  { id: "demo-tp2", course_id: "demo-c3", title: "Exersează 15 minute pe zi", description: "Gama și piesa nouă, tempo lent. Trimite o înregistrare scurtă la final.", attachments: [], updated_at: "2026-11-10T10:00:00Z" }
+];
+
+/** Demo mode only: why the demo student asks to move a lesson. */
+export const DEMO_MOVE_MESSAGE = "Am concurs de șah în ziua aceea. Putem muta lecția pe a doua zi, la aceeași oră?";

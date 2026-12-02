@@ -82,6 +82,15 @@ export interface Lesson {
   meeting_url: string | null;
   /** Shared by the lessons of one weekly series (migration 0017). */
   series_id?: string | null;
+  /** What was done, written when the lesson is closed; students and parents see it (migration 0033). */
+  summary?: string | null;
+}
+
+/** Who was at a lesson (migration 0033): one row per student, written when the lesson is closed. */
+export interface LessonAttendance {
+  lesson_id: string;
+  student_id: string;
+  present: boolean;
 }
 
 export interface Subscription {
@@ -271,4 +280,42 @@ export interface QuizAttempt {
   started_at: string;
   deadline_at: string | null;
   submitted_at: string | null;
+}
+
+/** Lessons paid in advance by a student (migration 0034); `lessons_used` comes from lesson_package_usage. */
+export interface LessonPackage {
+  id: string;
+  student_id: string;
+  course_id: string | null;
+  lessons_total: number;
+  price: number | null;
+  currency: Currency;
+  starts_at: string;
+  payment_id: string | null;
+  note: string | null;
+  created_at: string;
+  lessons_used: number;
+}
+
+/** A student's or parent's request to move a lesson (migration 0036). */
+export interface LessonRequest {
+  id: string;
+  lesson_id: string;
+  student_id: string;
+  from_parent: boolean;
+  proposed_starts_at: string;
+  message: string | null;
+  status: "pending" | "accepted" | "declined";
+  created_at: string;
+  decided_at: string | null;
+}
+
+/** Homework saved for reuse (migration 0037). */
+export interface HomeworkTemplate {
+  id: string;
+  course_id: string | null;
+  title: string;
+  description: string | null;
+  attachments: unknown;
+  updated_at: string;
 }

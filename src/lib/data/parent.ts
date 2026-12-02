@@ -2,11 +2,14 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_TZ } from "@/lib/time";
-import { buildDemoWorkspace } from "./demo";
+import { buildDemoWorkspace, demoAttendance } from "./demo";
+import { demoRequests, readRequests } from "./requests";
+import { demoPackages, readPackages } from "./packages";
 import { oldestFirst } from "./rows";
 import { getT } from "@/lib/i18n/server";
 import { pendingInviteToken } from "@/lib/invite-token";
-import type { Course, Enrollment, Homework, Lesson, Message, Payment } from "@/types/database";
+import type { Course, Enrollment, Homework, Lesson, LessonAttendance, LessonPackage, LessonRequest, Message, Payment } from "@/types/database";
+import { PORTAL_LESSON_COLS } from "./student";
 
 /** One child of the signed-in parent (a students row of one teacher). */
 export interface ParentChild {
@@ -32,6 +35,12 @@ export interface ParentPortal {
   homework: Homework[];
   messages: Message[];
   payments: Payment[];
+  /** The children's attendance rows (migration 0033). */
+  attendance: LessonAttendance[];
+  /** Lesson packages with their used lessons (migration 0034). */
+  packages: LessonPackage[];
+  /** Requests to move a lesson (migration 0036). */
+  requests: LessonRequest[];
 }
 
 /**
@@ -54,7 +63,9 @@ export const loadParentPortal = cache(async (): Promise<ParentPortal> => {
     supabase.rpc("parent_children"),
     supabase.from("courses").select("id, title, description, subject, level, format, price, currency, is_active, created_at, color").order("title"),
     supabase.from("course_enrollments").select("id, course_id, student_id, enrolled_at, status"),
-    supabase.from("lessons").select("id, course_id, student_id, title, description, starts_at, ends_at, status, meeting_url").gte("starts_at", since).order("starts_at").limit(800),
+    // summary comes with migration 0033; before it, the lessons without it.
+    supabase.from("lessons").select(`${PORTAL_LESSON_COLS}, summary`).gte("starts_at", since).order("starts_at").limit(800)
+      .then(r => r.error ? supabase.from("lessons").select(PORTAL_LESSON_COLS).gte("starts_at", since).order("starts_at").limit(800) : r),
     supabase.from("homework").select("id, student_id, course_id, lesson_id, title, description, due_at, status, submitted_at, grade, feedback, created_at, attachments, submission_files").order("created_at", { ascending: false }).limit(400),
     supabase.from("messages").select("id, student_id, direction, body, read_at, created_at, channel, author_id").eq("channel", "parent").order("created_at", { ascending: false }).limit(1000),
     supabase.from("payments").select("id, student_id, course_id, amount, currency, status, due_date, paid_at, method, note, created_at").order("created_at", { ascending: false }).limit(400)
@@ -63,6 +74,8 @@ export const loadParentPortal = cache(async (): Promise<ParentPortal> => {
   const r = role.data?.role as string | undefined;
   if (r === "student") redirect("/student");
   if (r !== "parent") redirect("/dashboard");
+  // Attendance (0033) and packages (0034); both come back empty before their migrations.
+  const [attendance, packages, requests] = await Promise.all([supabase.from("lesson_attendance").select("lesson_id, student_id, present").gte("created_at", since).limit(2000), readPackages(supabase), readRequests(supabase)]);
 
   type Row = { student_id: string; teacher_id: string; teacher_name: string; full_name: string; avatar_url: string | null; grade_level: string | null; birth_date: string | null };
   let rows = (Array.isArray(children.data) ? children.data : []) as Row[];
@@ -92,7 +105,10 @@ export const loadParentPortal = cache(async (): Promise<ParentPortal> => {
     lessons: (lessons.data as Lesson[] | null) ?? [],
     homework: (homework.data as Homework[] | null) ?? [],
     messages: oldestFirst(messages.data as Message[] | null),
-    payments: ((payments.data as Payment[] | null) ?? []).map(x => ({ ...x, amount: Number(x.amount) }))
+    payments: ((payments.data as Payment[] | null) ?? []).map(x => ({ ...x, amount: Number(x.amount) })),
+    attendance: attendance.error ? [] : ((attendance.data ?? []) as LessonAttendance[]),
+    packages,
+    requests
   };
 });
 
@@ -113,7 +129,10 @@ function demoPortal(): ParentPortal {
     lessons: ws.lessons.filter(l => l.student_id === kid.id || (!l.student_id && l.course_id && courseIds.has(l.course_id))),
     homework: ws.homework.filter(h => h.student_id === kid.id),
     messages: [],
-    payments: ws.payments.filter(p => p.student_id === kid.id)
+    payments: ws.payments.filter(p => p.student_id === kid.id),
+    attendance: demoAttendance().filter(a => a.student_id === kid.id),
+    packages: demoPackages().filter(x => x.student_id === kid.id),
+    requests: demoRequests().filter(x => x.student_id === kid.id)
   };
 }
 

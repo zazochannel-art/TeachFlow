@@ -54,9 +54,7 @@ function LessonBar({ ws, lesson, t }: { ws: Workspace; lesson: Lesson; t: T }) {
         {lesson.status !== "scheduled" && <Pill tone={statusTone[lesson.status]}>{t(statusLabel[lesson.status])}</Pill>}
         {live && lesson.status === "scheduled" && (
           <>
-            <form action={setLessonStatus}><input type="hidden" name="id" value={lesson.id} /><input type="hidden" name="status" value="completed" />
-              <SubmitButton className={`${btn} bg-primary text-white hover:bg-primary-2`}><Check className="h-3.5 w-3.5" /> {t("Lecție ținută")}</SubmitButton>
-            </form>
+            <Link href={`${editHref}&close=1`} className={`${btn} bg-primary text-white hover:bg-primary-2`}><Check className="h-3.5 w-3.5" /> {t("Încheie lecția")}</Link>
             <form action={setLessonStatus}><input type="hidden" name="id" value={lesson.id} /><input type="hidden" name="status" value="no_show" />
               <SubmitButton className={`${btn} bg-soft text-ink hover:bg-tint`}><UserX className="h-3.5 w-3.5" /> {t("Absent")}</SubmitButton>
             </form>

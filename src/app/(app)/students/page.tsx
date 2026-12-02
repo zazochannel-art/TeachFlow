@@ -6,6 +6,8 @@ import { CalendarDays, ClipboardList, Mail, MessageCircle, Pencil, Phone, Plus, 
 import { Avatar, Card, DemoNotice, EmptyState, Field, PageHeader, Panel, Pill, Tabs } from "@/components/ui";
 import { ActionForm, ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { loadStudentPayments, loadWorkspace, type Workspace } from "@/lib/data/workspace";
+import { loadPackages } from "@/lib/data/packages";
+import { StudentPackages } from "@/components/Packages";
 import { studentLessonTotals } from "@/lib/data/lesson-counts";
 import { deleteStudent, enrollStudent, removeEnrollment, saveStudent } from "@/lib/actions/students";
 import { formatDate, formatMoney, formatTime } from "@/lib/time";
@@ -36,10 +38,11 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const coursesOf = (id: string) => ws.enrollments.filter(e => e.student_id === id && e.status === "active").map(e => courseTitle.get(e.course_id)).filter(Boolean) as string[];
   const editing = sp.edit ? ws.students.find(s => s.id === sp.edit) : undefined;
   const demo = ws.mode === "demo";
-  const [parents, extras, editingPays] = await Promise.all([
+  const [parents, extras, editingPays, packages] = await Promise.all([
     editing && !demo ? loadParents(editing.id) : Promise.resolve([]),
     editing ? loadTeacherExtras() : Promise.resolve(null),
-    editing ? loadStudentPayments(ws, editing.id) : Promise.resolve([])
+    editing ? loadStudentPayments(ws, editing.id) : Promise.resolve([]),
+    editing ? loadPackages(ws) : Promise.resolve([])
   ]);
   const qs = (status: string) => `/students?status=${status}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 
@@ -74,6 +77,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           <StudentSummary ws={ws} student={editing} pays={editingPays} t={t} />
           <StudentForm ws={ws} demo={demo} student={editing} t={t} />
           <Enrollments ws={ws} student={editing} t={t} />
+          <StudentPackages ws={ws} student={editing} packages={packages} t={t} />
           <StudentAccess studentId={editing.id} studentName={editing.full_name} linked={Boolean(editing.user_id)} demo={demo} />
           {extras?.gamification && <StudentPoints studentId={editing.id} timezone={ws.timezone} t={t} />}
           <ParentAccess studentId={editing.id} parents={parents} demo={demo} />

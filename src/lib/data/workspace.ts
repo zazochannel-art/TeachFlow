@@ -2,14 +2,14 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DEFAULT_TZ } from "@/lib/time";
-import { buildDemoWorkspace } from "./demo";
+import { buildDemoWorkspace, demoAttendance } from "./demo";
 import { oldestFirst } from "./rows";
 import { readAll, type Rows } from "./paged";
 import { countLessons, lessonWindow, type LessonCount } from "./lesson-counts";
 export { LESSON_WINDOW, lessonWindow } from "./lesson-counts";
 import { pendingInviteToken, pendingJoinToken } from "@/lib/invite-token";
 import { isOwnerAdmin } from "@/lib/admin";
-import type { Course, Enrollment, Homework, Lesson, Message, Payment, Profile, Student, Subscription, TeacherProfile } from "@/types/database";
+import type { Course, Enrollment, Homework, Lesson, LessonAttendance, Message, Payment, Profile, Student, Subscription, TeacherProfile } from "@/types/database";
 
 export interface Workspace {
   /** "demo" only when Supabase env vars are missing (local preview, clearly labelled in the UI). */
@@ -58,6 +58,17 @@ const DAY_MS = 86_400_000;
 /** Payments older than this (and no longer pending) stay out of the workspace. */
 const PAYMENT_HISTORY_DAYS = 400;
 
+/**
+ * Runs a lessons query with the newest columns first and falls back to older column lists while
+ * a migration is not applied yet (series_id: 0017, summary: 0033).
+ */
+async function selectLessons<T extends { error: unknown }>(run: (cols: string) => PromiseLike<T>): Promise<T> {
+  const first = await run(`${LESSON_COLS}, series_id, summary`);
+  if (!first.error) return first;
+  const second = await run(`${LESSON_COLS}, series_id`);
+  return second.error ? run(LESSON_COLS) : second;
+}
+
 /** Verified session claims for this request (deduplicated per render with React cache). */
 const getSession = cache(async () => {
   const supabase = await createClient();
@@ -96,15 +107,6 @@ export const requireTeacher = cache(async () => {
 });
 
 /**
- * Runs `query` and, if it fails (e.g. a column from a migration that is not applied yet),
- * retries with `fallback` so the app keeps working on an older schema.
- */
-async function withFallback<T extends { error: unknown }>(query: () => PromiseLike<T>, fallback: () => PromiseLike<T>): Promise<T> {
-  const first = await query();
-  return first.error ? fallback() : first;
-}
-
-/**
  * Loads the signed-in teacher's data. RLS limits every query to rows owned by the teacher.
  * The role lookup runs in the same parallel batch as the data queries (one database round
  * trip instead of two); the role is enforced before anything is returned.
@@ -127,8 +129,8 @@ export const loadWorkspace = cache(async (): Promise<Workspace> => {
     readAll<Student>((from, to) => supabase.from("students").select("id, full_name, email, phone, notes, status, created_at, user_id, avatar_url, birth_date, grade_level, goals, parent_name, parent_phone, parent_email").eq("teacher_id", userId).order("full_name").order("id").range(from, to), 20_000),
     readAll<Course>((from, to) => supabase.from("courses").select("id, title, description, subject, level, format, price, currency, is_active, created_at, color").eq("teacher_id", userId).order("created_at").order("id").range(from, to), 5000),
     readAll<Enrollment>((from, to) => supabase.from("course_enrollments").select("id, course_id, student_id, enrolled_at, status").eq("teacher_id", userId).order("id").range(from, to), 50_000),
-    // series_id comes with migration 0017; until it is applied, load without it.
-    withFallback(() => lessonsIn(`${LESSON_COLS}, series_id`), () => lessonsIn(LESSON_COLS)),
+    // series_id (0017) and summary (0033) only once their migrations are applied.
+    selectLessons(lessonsIn),
     // Totals over the whole history (migration 0024); 0 rows to read when the view is missing.
     readAll<LessonCount>((from, to) => supabase.from("lesson_status_counts").select("course_id, student_id, status, n").eq("teacher_id", userId).order("course_id").order("student_id").order("status").range(from, to), 50_000),
     supabase.from("homework").select(HOMEWORK_SUMMARY_COLS).eq("teacher_id", userId).order("created_at", { ascending: false }).limit(1000),
@@ -199,7 +201,7 @@ export async function loadLessonsBetween(ws: Workspace, from: string, to: string
   if (!supabase || !userId) return [];
   const read = (cols: string) => readAll<Lesson>((a, b) => supabase.from("lessons").select(cols).eq("teacher_id", userId)
     .gte("starts_at", from).lt("starts_at", to).order("starts_at").order("id").range(a, b) as unknown as PromiseLike<Rows<Lesson>>, 5000);
-  const { data } = await withFallback(() => read(`${LESSON_COLS}, series_id`), () => read(LESSON_COLS));
+  const { data } = await selectLessons(read);
   return data ?? [];
 }
 
@@ -209,10 +211,7 @@ export async function loadLesson(ws: Workspace, id: string): Promise<Lesson | nu
   if (known || ws.mode === "demo") return known ?? null;
   const { supabase, userId } = await getSession();
   if (!supabase || !userId || !/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { data } = await withFallback(
-    () => supabase.from("lessons").select(`${LESSON_COLS}, series_id`).eq("teacher_id", userId).eq("id", id).maybeSingle(),
-    () => supabase.from("lessons").select(LESSON_COLS).eq("teacher_id", userId).eq("id", id).maybeSingle()
-  );
+  const { data } = await selectLessons(cols => supabase.from("lessons").select(cols).eq("teacher_id", userId).eq("id", id).maybeSingle());
   return (data as Lesson | null) ?? null;
 }
 
@@ -245,9 +244,19 @@ export async function loadStudentLessons(ws: Workspace, studentId: string, cours
   if (!supabase || !userId) return [];
   const ids = courseIds.filter(id => /^[0-9a-f-]{36}$/i.test(id));
   const filter = ids.length ? `student_id.eq.${studentId},and(student_id.is.null,course_id.in.(${ids.join(",")}))` : `student_id.eq.${studentId}`;
-  const { data } = await readAll<Lesson>((from, to) => supabase.from("lessons").select(LESSON_COLS).eq("teacher_id", userId).or(filter)
-    .order("starts_at").order("id").range(from, to) as unknown as PromiseLike<Rows<Lesson>>, 20_000);
+  const { data } = await selectLessons(cols => readAll<Lesson>((from, to) => supabase.from("lessons").select(cols).eq("teacher_id", userId).or(filter)
+    .order("starts_at").order("id").range(from, to) as unknown as PromiseLike<Rows<Lesson>>, 20_000));
   return data ?? [];
+}
+
+/** Attendance rows of the given lessons (migration 0033); empty before it or in demo mode. */
+export async function loadAttendance(ws: Workspace, lessonIds: string[]): Promise<LessonAttendance[]> {
+  const ids = lessonIds.filter(id => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 500);
+  if (ws.mode === "demo") return demoAttendance().filter(a => lessonIds.includes(a.lesson_id));
+  const { supabase, userId } = await getSession();
+  if (!supabase || !userId || !ids.length) return [];
+  const { data, error } = await supabase.from("lesson_attendance").select("lesson_id, student_id, present").eq("teacher_id", userId).in("lesson_id", ids);
+  return error ? [] : ((data ?? []) as LessonAttendance[]);
 }
 
 /** The signed-in teacher's homework with texts and files (newest 1000), for the homework page. */

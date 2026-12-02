@@ -45,6 +45,14 @@ export async function saveHomework(_: FormState, formData: FormData): Promise<Fo
     fields.attachments = files.filter((f, i) => files.findIndex(x => x.path === f.path) === i).slice(0, MAX_FILES);
   }
 
+  // "Save as template" (migration 0037): same title updates the template; an error never blocks the homework.
+  if (formData.get("save_template") === "on") {
+    await ctx.supabase.from("homework_templates").upsert({
+      teacher_id: ctx.userId, title: v.title, description: v.description, course_id: v.course_id,
+      attachments: Array.isArray(fields.attachments) ? fields.attachments : []
+    }, { onConflict: "teacher_id,title" });
+  }
+
   if (v.id) {
     const { error } = await ctx.supabase.from("homework").update(fields).eq("id", v.id).eq("teacher_id", ctx.userId);
     if (error) return { error: dbError(error) };
@@ -99,4 +107,12 @@ export async function deleteHomework(formData: FormData) {
   await ctx.supabase.from("homework").delete().eq("id", id).eq("teacher_id", ctx.userId);
   refresh();
   redirect("/homework");
+}
+
+export async function deleteHomeworkTemplate(formData: FormData) {
+  const ctx = await teacherCtx();
+  const id = String(formData.get("id") ?? "");
+  if (!ctx || !id) return;
+  await ctx.supabase.from("homework_templates").delete().eq("id", id).eq("teacher_id", ctx.userId);
+  refresh();
 }

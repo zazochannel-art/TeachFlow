@@ -161,6 +161,90 @@ select pg_temp.sign_in('d0000000-0000-4000-8000-00000000000d');
 select set_config('realtime.topic', 'screen:1a000000-0000-4000-8000-0000000001aa', true);
 select pg_temp.ok(pg_temp.refused($$insert into realtime.messages (topic, extension, payload, event) values ('screen:1a000000-0000-4000-8000-0000000001aa', 'broadcast', '{}', 'call')$$), 'an outsider cannot signal in the lesson''s call');
 
+-- ---------------------------------------------------------------------------------------------
+-- 6. Lesson notes and attendance (migration 0033)
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+insert into public.lesson_attendance (lesson_id, student_id, teacher_id, present) values
+  ('1a000000-0000-4000-8000-0000000002aa', '5a000000-0000-4000-8000-00000000005a', 'a0000000-0000-4000-8000-00000000000a', false);
+select pg_temp.ok(pg_temp.refused($$insert into public.lesson_attendance (lesson_id, student_id, teacher_id, present) values
+  ('1a000000-0000-4000-8000-0000000002aa', '5b000000-0000-4000-8000-00000000005b', 'a0000000-0000-4000-8000-00000000000a', true)$$), 'a teacher cannot mark another teacher''s student');
+select pg_temp.sign_in('c0000000-0000-4000-8000-00000000000c');
+select pg_temp.ok((select count(*) from public.lesson_attendance) = 1, 'the student sees their own attendance');
+select pg_temp.ok(pg_temp.refused($$insert into public.lesson_attendance (lesson_id, student_id, teacher_id, present) values
+  ('1a000000-0000-4000-8000-0000000001aa', '5a000000-0000-4000-8000-00000000005a', 'a0000000-0000-4000-8000-00000000000a', true)$$), 'a student cannot write attendance');
+select pg_temp.sign_in('d0000000-0000-4000-8000-00000000000d');
+select pg_temp.ok((select count(*) from public.lesson_attendance) = 0, 'other students see no attendance');
+select pg_temp.sign_in('b0000000-0000-4000-8000-00000000000b');
+select pg_temp.ok((select count(*) from public.lesson_attendance) = 0, 'other teachers see no attendance');
+
+-- ---------------------------------------------------------------------------------------------
+-- 7. Lesson packages (migration 0034): absent lessons do not count; only the student and teacher see it
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+insert into public.lesson_packages (id, teacher_id, student_id, course_id, lessons_total, starts_at) values
+  ('9a000000-0000-4000-8000-0000000009aa', 'a0000000-0000-4000-8000-00000000000a', '5a000000-0000-4000-8000-00000000005a', 'ca000000-0000-4000-8000-0000000000ca', 8, now() - interval '30 days');
+select pg_temp.ok((select lessons_used from public.lesson_package_usage where package_id = '9a000000-0000-4000-8000-0000000009aa') = 0, 'a lesson the student missed does not use the package');
+update public.lesson_attendance set present = true where lesson_id = '1a000000-0000-4000-8000-0000000002aa';
+select pg_temp.ok((select lessons_used from public.lesson_package_usage where package_id = '9a000000-0000-4000-8000-0000000009aa') = 1, 'a lesson the student attended uses one lesson');
+select pg_temp.ok(pg_temp.refused($$insert into public.lesson_packages (teacher_id, student_id, lessons_total) values
+  ('a0000000-0000-4000-8000-00000000000a', '5b000000-0000-4000-8000-00000000005b', 4)$$), 'a teacher cannot sell a package to another teacher''s student');
+select pg_temp.sign_in('c0000000-0000-4000-8000-00000000000c');
+select pg_temp.ok((select lessons_used from public.lesson_package_usage where package_id = '9a000000-0000-4000-8000-0000000009aa') = 1, 'the student sees their package usage');
+select pg_temp.ok(pg_temp.refused($$update public.lesson_packages set lessons_total = 100$$) or (select lessons_total from public.lesson_packages limit 1) = 8, 'a student cannot change their package');
+select pg_temp.sign_in('d0000000-0000-4000-8000-00000000000d');
+select pg_temp.ok((select count(*) from public.lesson_package_usage) = 0, 'other students see no packages');
+
+-- ---------------------------------------------------------------------------------------------
+-- 8. Monthly bills (migration 0035): one bill per student, course and month
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+insert into public.payments (teacher_id, student_id, course_id, amount, status, due_date, billing_month) values
+  ('a0000000-0000-4000-8000-00000000000a', '5a000000-0000-4000-8000-00000000005a', 'ca000000-0000-4000-8000-0000000000ca', 500, 'pending', current_date, '2026-11');
+select pg_temp.ok(pg_temp.refused($$insert into public.payments (teacher_id, student_id, course_id, amount, status, due_date, billing_month) values
+  ('a0000000-0000-4000-8000-00000000000a', '5a000000-0000-4000-8000-00000000005a', 'ca000000-0000-4000-8000-0000000000ca', 500, 'pending', current_date, '2026-11')$$), 'the same month is not billed twice');
+select pg_temp.ok(pg_temp.refused($$insert into public.payments (teacher_id, student_id, amount, status, due_date, billing_month) values
+  ('a0000000-0000-4000-8000-00000000000a', '5a000000-0000-4000-8000-00000000005a', 500, 'pending', current_date, '2026-13')$$), 'billing_month must be a month');
+
+-- ---------------------------------------------------------------------------------------------
+-- 9. Requests to move a lesson (migration 0036): only through request_lesson_move(), for one's own lessons
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+insert into public.lessons (id, teacher_id, course_id, title, starts_at, ends_at) values
+  ('1a000000-0000-4000-8000-0000000003aa', 'a0000000-0000-4000-8000-00000000000a', 'ca000000-0000-4000-8000-0000000000ca', 'Engleză', now() + interval '2 days', now() + interval '2 days 1 hour');
+select pg_temp.sign_in('c0000000-0000-4000-8000-00000000000c');
+select public.request_lesson_move('1a000000-0000-4000-8000-0000000003aa', '5a000000-0000-4000-8000-00000000005a', now() + interval '3 days', 'Am olimpiadă');
+select public.request_lesson_move('1a000000-0000-4000-8000-0000000003aa', null, now() + interval '4 days', null);
+select pg_temp.ok((select count(*) from public.lesson_requests) = 1, 'a new request replaces the student''s pending one');
+select pg_temp.ok((select student_id from public.lesson_requests) = '5a000000-0000-4000-8000-00000000005a', 'without a student id the request is made for the caller''s own record');
+select pg_temp.ok(pg_temp.refused($$insert into public.lesson_requests (teacher_id, lesson_id, student_id, requested_by, proposed_starts_at) values
+  ('a0000000-0000-4000-8000-00000000000a', '1a000000-0000-4000-8000-0000000003aa', '5a000000-0000-4000-8000-00000000005a', 'c0000000-0000-4000-8000-00000000000c', now() + interval '1 day')$$), 'a student cannot write requests directly');
+select pg_temp.ok(pg_temp.refused($$select public.request_lesson_move('1a000000-0000-4000-8000-0000000002aa', '5a000000-0000-4000-8000-00000000005a', now() + interval '3 days', null)$$), 'a past lesson cannot be moved');
+select pg_temp.ok(pg_temp.refused($$select public.request_lesson_move('1a000000-0000-4000-8000-0000000003aa', '5a000000-0000-4000-8000-00000000005a', now() - interval '1 day', null)$$), 'the new time must be in the future');
+select pg_temp.sign_in('d0000000-0000-4000-8000-00000000000d');
+select pg_temp.ok(pg_temp.refused($$select public.request_lesson_move('1a000000-0000-4000-8000-0000000003aa', '5b000000-0000-4000-8000-00000000005b', now() + interval '3 days', null)$$), 'another teacher''s student cannot ask to move the lesson');
+select pg_temp.ok(pg_temp.refused($$select public.request_lesson_move('1a000000-0000-4000-8000-0000000003aa', '5a000000-0000-4000-8000-00000000005a', now() + interval '3 days', null)$$), 'nobody can ask in another student''s name');
+select pg_temp.ok((select count(*) from public.lesson_requests) = 0, 'other students see no requests');
+select pg_temp.sign_in('b0000000-0000-4000-8000-00000000000b');
+select pg_temp.ok((select count(*) from public.lesson_requests) = 0, 'other teachers see no requests');
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+update public.lesson_requests set status = 'accepted', decided_at = now();
+select pg_temp.ok((select status from public.lesson_requests limit 1) = 'accepted', 'the teacher answers the request');
+select pg_temp.ok(pg_temp.refused($$update public.lesson_requests set proposed_starts_at = now()$$), 'the teacher cannot change what was asked');
+
+-- ---------------------------------------------------------------------------------------------
+-- 10. Homework templates (migration 0037): private to the teacher
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+insert into public.homework_templates (teacher_id, course_id, title) values
+  ('a0000000-0000-4000-8000-00000000000a', 'ca000000-0000-4000-8000-0000000000ca', 'Eseu de 200 de cuvinte');
+select pg_temp.ok(pg_temp.refused($$insert into public.homework_templates (teacher_id, title) values ('a0000000-0000-4000-8000-00000000000a', 'Eseu de 200 de cuvinte')$$), 'one template per title');
+select pg_temp.sign_in('b0000000-0000-4000-8000-00000000000b');
+select pg_temp.ok((select count(*) from public.homework_templates) = 0, 'other teachers see no templates');
+select pg_temp.ok(pg_temp.refused($$insert into public.homework_templates (teacher_id, course_id, title) values ('b0000000-0000-4000-8000-00000000000b', 'ca000000-0000-4000-8000-0000000000ca', 'x')$$), 'a template cannot point to another teacher''s course');
+select pg_temp.sign_in('c0000000-0000-4000-8000-00000000000c');
+select pg_temp.ok((select count(*) from public.homework_templates) = 0, 'students see no templates');
+
 reset role;
 \o
 \pset tuples_only on
