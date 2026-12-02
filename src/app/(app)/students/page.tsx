@@ -20,7 +20,9 @@ import { getT } from "@/lib/i18n/server";
 import type { T } from "@/lib/i18n/core";
 import { StudentPoints } from "@/components/StudentPoints";
 import { loadTeacherExtras } from "@/lib/data/teacher-extras";
-import { FileDown, Target } from "lucide-react";
+import { FileDown, FileSignature, Target } from "lucide-react";
+import { loadTeacherAgreements } from "@/lib/data/agreements";
+import { agreementState, agreementsFor, stateLabel } from "@/lib/agreements";
 import { StudentTopics } from "@/components/StudentTopics";
 
 type Params = { q?: string; new?: string; edit?: string; status?: string };
@@ -39,11 +41,12 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const coursesOf = (id: string) => ws.enrollments.filter(e => e.student_id === id && e.status === "active").map(e => courseTitle.get(e.course_id)).filter(Boolean) as string[];
   const editing = sp.edit ? ws.students.find(s => s.id === sp.edit) : undefined;
   const demo = ws.mode === "demo";
-  const [parents, extras, editingPays, packages] = await Promise.all([
+  const [parents, extras, editingPays, packages, agreements] = await Promise.all([
     editing && !demo ? loadParents(editing.id) : Promise.resolve([]),
     editing ? loadTeacherExtras() : Promise.resolve(null),
     editing ? loadStudentPayments(ws, editing.id) : Promise.resolve([]),
-    editing ? loadPackages(ws) : Promise.resolve([])
+    editing ? loadPackages(ws) : Promise.resolve([]),
+    editing ? loadTeacherAgreements(demo) : Promise.resolve(null)
   ]);
   const qs = (status: string) => `/students?status=${status}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
 
@@ -60,6 +63,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
               {filter !== "active" && <input type="hidden" name="status" value={filter} />}
             </form>
             {ws.students.length > 0 && <Link href="/students/topics" className="tf-btn-ghost h-11 flex-1 sm:flex-none"><Target className="h-4 w-4" /> {t("Progres pe teme")}</Link>}
+            {ws.students.length > 0 && <Link href="/students/agreements" className="tf-btn-ghost h-11 flex-1 sm:flex-none"><FileSignature className="h-4 w-4" /> {t("Acorduri")}</Link>}
             {ws.students.length > 0 && <Link href="/students/leaderboard" className="tf-btn-ghost h-11 flex-1 sm:flex-none"><Trophy className="h-4 w-4" /> {t("Clasament")}</Link>}
             {ws.students.length > 0 && <a href="/students/export" download className="tf-btn-ghost h-11 flex-1 sm:flex-none" title={t("Descarcă lista de elevi (CSV, se deschide în Excel)")}><Download className="h-4 w-4" /> {t("Exportă")}</a>}
             {ws.courses.length > 0 && <Link href="/courses?join=1" className="tf-btn-ghost h-11 flex-1 sm:flex-none" title={t("Un link pe care elevii îl deschid și își fac singuri contul")}><Link2 className="h-4 w-4" /> {t("Link de înscriere")}</Link>}
@@ -78,12 +82,13 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           aside={<form action={deleteStudent}><input type="hidden" name="id" value={editing.id} /><ConfirmSubmit label={t("Șterge elevul")} confirm={t("Șterge definitiv")} /></form>}>
           <StudentSummary ws={ws} student={editing} pays={editingPays} t={t} />
           <StudentForm ws={ws} demo={demo} student={editing} t={t} />
+          <ParentAccess studentId={editing.id} parents={parents} demo={demo} />
+          {agreements?.ready && <AgreementStatus ws={ws} studentId={editing.id} data={agreements} t={t} />}
           <Enrollments ws={ws} student={editing} t={t} />
           <StudentPackages ws={ws} student={editing} packages={packages} t={t} />
           <StudentAccess studentId={editing.id} studentName={editing.full_name} linked={Boolean(editing.user_id)} demo={demo} />
           <StudentTopics ws={ws} student={editing} t={t} />
           {extras?.gamification && <StudentPoints studentId={editing.id} timezone={ws.timezone} t={t} />}
-          <ParentAccess studentId={editing.id} parents={parents} demo={demo} />
           <div className="mt-6 border-t border-line pt-5">
             <h3 className="mb-1 text-[13px] font-extrabold">{t("Raport lunar pentru părinți")}</h3>
             <p className="mb-3 text-[12px] text-muted">{t("Pe 1 ale fiecărei luni, părinții primesc pe email lecțiile, absențele, notele și rezultatele la teste din luna trecută, cu raportul atașat în PDF. Se trimite părinților cu cont și la emailul părintelui din fișă.")}</p>
@@ -281,6 +286,27 @@ function ProfileFacts({ student, t }: { student: Student; t: T }) {
       {facts.length > 0 && <p className="font-extrabold text-ink">{facts.join(" · ")}</p>}
       {student.goals && <p><span className="text-muted">{t("Obiective")}:</span> {student.goals}</p>}
       {parent && <p><span className="text-muted">{t("Părinte")}:</span> {parent}</p>}
+    </div>
+  );
+}
+
+/** Whether the family accepted the teacher's agreement (migration 0040), in the student panel. */
+function AgreementStatus({ ws, studentId, data, t }: { ws: Workspace; studentId: string; data: { templates: import("@/lib/agreements").AgreementTemplate[]; acceptances: import("@/lib/agreements").AgreementAcceptance[] }; t: T }) {
+  const required = agreementsFor(studentId, data.templates, ws.enrollments);
+  const { state, latest } = agreementState(required, data.acceptances, studentId);
+  const tone = state === "signed" ? "green" : state === "outdated" ? "amber" : state === "pending" ? "red" : "gray";
+  return (
+    <div className="mt-6 border-t border-line pt-5">
+      <div className="mb-1 flex flex-wrap items-center gap-2">
+        <h3 className="text-[13px] font-extrabold">{t("Acord cu părintele")}</h3>
+        <Pill tone={tone}>{stateLabel(state, t)}</Pill>
+      </div>
+      <p className="mb-3 text-[12px] text-muted">
+        {latest
+          ? t("Ultima acceptare: {name}, {date}.", { name: latest.accepted_name || "—", date: formatDate(latest.accepted_at, ws.timezone, t.locale) })
+          : state === "none" ? t("Nu ai încă un acord. Scrie-l o dată și părinții îl acceptă online.") : t("Părintele îl vede în cont după ce acceptă invitația de mai sus.")}
+      </p>
+      <Link href={latest ? `/students/agreements?view=${latest.id}` : "/students/agreements"} className="tf-btn-ghost py-2 text-[12px]"><FileSignature className="h-3.5 w-3.5" /> {latest ? t("Vezi acordul semnat") : t("Acorduri")}</Link>
     </div>
   );
 }

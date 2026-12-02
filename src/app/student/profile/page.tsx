@@ -11,12 +11,15 @@ import { PushToggle } from "@/components/PushToggle";
 import { InstallApp } from "@/components/InstallApp";
 import { vapidPublicKey } from "@/lib/push/server";
 import { AccountData } from "@/components/AccountData";
+import { loadMyAgreements } from "@/lib/data/agreements";
+import { PortalAgreements } from "@/components/Agreements";
 
 /** "Profilul meu": photo, name and phone, teachers and courses, and the student's own numbers. */
 export default async function StudentProfile() {
   const [p, t] = await Promise.all([loadStudentPortal(), getT()]);
   const now = new Date();
   const demo = p.mode === "demo";
+  const agreements = await loadMyAgreements(demo ? p.links[0] ? { studentId: p.links[0].studentId, studentName: p.name } : null : null);
   const past = p.lessons.filter(l => new Date(l.ends_at) <= now && l.status !== "cancelled");
   const held = past.filter(l => l.status === "completed").length;
   const missed = past.filter(l => l.status === "no_show").length;
@@ -80,6 +83,12 @@ export default async function StudentProfile() {
         <div className="mt-8"><SectionTitle>{t("TeachFlow pe ecran")}</SectionTitle></div>
         <Card className="p-5"><InstallApp /></Card>
 
+        {agreements.length > 0 && (
+          <>
+            <div className="mt-8"><SectionTitle>{t("Acorduri")}</SectionTitle></div>
+            <PortalAgreements rows={agreements} demo={demo} timezone={p.timezone} />
+          </>
+        )}
         <div className="mt-8"><SectionTitle>{t("Profesorii mei")}</SectionTitle></div>
         <Card className="divide-y divide-line">
           {p.links.length === 0 && <p className="p-4 text-[12px] text-muted">{t("Contul tău nu este încă legat de un profesor.")}</p>}

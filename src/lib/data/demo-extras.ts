@@ -1,5 +1,6 @@
 // Demo data (no Supabase) for migration 0039: corrected photos, topic progress, reviews, and a
 // longer payment history for the income statistics. The UI labels the demo as such.
+import type { AgreementAcceptance, AgreementTemplate } from "@/lib/agreements";
 import type { Payment } from "@/types/database";
 import type { FileRef } from "@/lib/files";
 import type { TopicRow } from "./topics";
@@ -77,4 +78,33 @@ export function demoPaymentHistory(now = new Date()): Payment[] {
     });
   }
   return out;
+}
+
+// Agreements with parents (migration 0040) -------------------------------------------------------
+export function demoAgreementTemplates(): AgreementTemplate[] {
+  return [
+    {
+      id: "demo-ag0", course_id: null, title: "Acord pentru lecții", is_active: true, version: 2, updated_at: "2026-11-25T10:00:00Z",
+      rules: "• Elevul vine la lecții pregătit și își face temele.\n• Lecțiile încep la ora stabilită; întârzierea nu prelungește lecția.\n• Comunicăm prin mesajele din TeachFlow.",
+      price_terms: "• O lecție costă cât scrie în fișa cursului.\n• Plata se face până la prima lecție din lună.",
+      cancellation: "• O lecție se poate anula sau muta cu cel puțin 24 de ore înainte, fără plată.\n• O lecție anulată mai târziu sau ratată se plătește.\n• Dacă anulez eu, lecția se mută fără cost."
+    },
+    {
+      id: "demo-ag1", course_id: "demo-c1", title: "Acord · Matematică BAC", is_active: true, version: 1, updated_at: "2026-11-20T10:00:00Z",
+      rules: "• Grupa lucrează după programa de bacalaureat.\n• O dată pe lună dăm o simulare de examen.",
+      price_terms: "• Abonament lunar: 8 lecții, 2 200 MDL.",
+      cancellation: "• Lecțiile de grup ratate nu se recuperează, dar primești materialele."
+    }
+  ];
+}
+
+export function demoAgreementAcceptances(): AgreementAcceptance[] {
+  const at = (d: number) => new Date(Date.now() - d * 86400000).toISOString();
+  return [
+    { id: "demo-aa0", student_id: "demo-s1", template_id: "demo-ag0", version: 2, accepted_role: "parent", accepted_name: "Elena Rusu", accepted_email: "elena@example.com", accepted_at: at(2) },
+    { id: "demo-aa1", student_id: "demo-s2", template_id: "demo-ag0", version: 2, accepted_role: "parent", accepted_name: "Ion Munteanu", accepted_email: null, accepted_at: at(4) },
+    { id: "demo-aa2", student_id: "demo-s3", template_id: "demo-ag0", version: 1, accepted_role: "parent", accepted_name: "Mariana Ciobanu", accepted_email: null, accepted_at: at(20) },
+    { id: "demo-aa3", student_id: "demo-s4", template_id: "demo-ag1", version: 1, accepted_role: "student", accepted_name: "Ana Lungu", accepted_email: null, accepted_at: at(6) },
+    { id: "demo-aa4", student_id: "demo-s7", template_id: "demo-ag0", version: 2, accepted_role: "parent", accepted_name: "Natalia Sandu", accepted_email: null, accepted_at: at(1) }
+  ];
 }

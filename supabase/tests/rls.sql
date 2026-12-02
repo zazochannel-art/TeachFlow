@@ -245,6 +245,51 @@ select pg_temp.ok(pg_temp.refused($$insert into public.homework_templates (teach
 select pg_temp.sign_in('c0000000-0000-4000-8000-00000000000c');
 select pg_temp.ok((select count(*) from public.homework_templates) = 0, 'students see no templates');
 
+-- ---------------------------------------------------------------------------------------------
+-- 11. Agreements (migration 0040): the student or a linked parent accepts; nobody edits the record
+-- ---------------------------------------------------------------------------------------------
+reset role;
+insert into auth.users (id, email) values ('e0000000-0000-4000-8000-00000000000e', 'parent-p@example.test');
+update public.user_roles set role = 'parent' where user_id = 'e0000000-0000-4000-8000-00000000000e';
+delete from public.teacher_profiles where user_id = 'e0000000-0000-4000-8000-00000000000e';
+update public.profiles set full_name = 'Maria' where id = 'e0000000-0000-4000-8000-00000000000e';
+insert into public.parent_links (teacher_id, student_id, user_id) values
+  ('a0000000-0000-4000-8000-00000000000a', '5a000000-0000-4000-8000-00000000005a', 'e0000000-0000-4000-8000-00000000000e');
+set local role authenticated;
+
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+insert into public.agreement_templates (id, teacher_id, title, rules) values
+  ('ac000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-00000000000a', 'Acord general', 'Reguli');
+select pg_temp.ok(pg_temp.refused($$insert into public.agreement_templates (teacher_id, title) values ('a0000000-0000-4000-8000-00000000000a', 'Al doilea general')$$), 'one general agreement per teacher');
+select pg_temp.sign_in('b0000000-0000-4000-8000-00000000000b');
+select pg_temp.ok(pg_temp.refused($$insert into public.agreement_templates (teacher_id, course_id, title) values ('b0000000-0000-4000-8000-00000000000b', 'ca000000-0000-4000-8000-0000000000ca', 'x')$$), 'an agreement cannot point to another teacher''s course');
+select pg_temp.ok((select count(*) from public.agreement_templates) = 0, 'other teachers see no agreements');
+
+select pg_temp.sign_in('e0000000-0000-4000-8000-00000000000e');
+select pg_temp.ok((select count(*) from public.my_agreements() where accepted_at is null) = 1, 'the parent sees the agreement to accept');
+select pg_temp.ok(pg_temp.refused($$select public.accept_agreement('5a000000-0000-4000-8000-00000000005a', 'ac000000-0000-4000-8000-0000000000a1', 7)$$), 'an old version cannot be accepted');
+select public.accept_agreement('5a000000-0000-4000-8000-00000000005a', 'ac000000-0000-4000-8000-0000000000a1', 1);
+select pg_temp.ok((select count(*) from public.my_agreements() where accepted_at is not null and accepted_name = 'Maria') = 1, 'the parent''s acceptance is recorded');
+select pg_temp.ok(pg_temp.refused($$insert into public.agreement_acceptances (teacher_id, student_id, version, accepted_role, title) values ('a0000000-0000-4000-8000-00000000000a', '5a000000-0000-4000-8000-00000000005a', 1, 'parent', 'x')$$), 'acceptances are only written by accept_agreement()');
+select pg_temp.sign_in('d0000000-0000-4000-8000-00000000000d');
+select pg_temp.ok(pg_temp.refused($$select public.accept_agreement('5a000000-0000-4000-8000-00000000005a', 'ac000000-0000-4000-8000-0000000000a1', 1)$$), 'nobody accepts for another family');
+select pg_temp.ok((select count(*) from public.my_agreements()) = 0, 'other students see no agreements');
+
+select pg_temp.sign_in('a0000000-0000-4000-8000-00000000000a');
+select pg_temp.ok((select count(*) from public.agreement_acceptances where accepted_role = 'parent') = 1, 'the teacher sees who accepted');
+select pg_temp.ok(pg_temp.refused($$update public.agreement_acceptances set accepted_name = 'x'$$) or (select accepted_name from public.agreement_acceptances limit 1) = 'Maria', 'the teacher cannot change an acceptance');
+select pg_temp.ok(pg_temp.refused($$delete from public.agreement_acceptances$$) or (select count(*) from public.agreement_acceptances) = 1, 'the teacher cannot delete an acceptance');
+update public.agreement_templates set rules = 'Reguli noi' where id = 'ac000000-0000-4000-8000-0000000000a1';
+select pg_temp.ok((select version from public.agreement_templates where id = 'ac000000-0000-4000-8000-0000000000a1') = 2, 'a new text makes a new version');
+update public.agreement_templates set is_active = true where id = 'ac000000-0000-4000-8000-0000000000a1';
+select pg_temp.ok((select version from public.agreement_templates where id = 'ac000000-0000-4000-8000-0000000000a1') = 2, 'saving without changes keeps the version');
+insert into public.agreement_templates (id, teacher_id, course_id, title) values
+  ('ac000000-0000-4000-8000-0000000000a2', 'a0000000-0000-4000-8000-00000000000a', 'ca000000-0000-4000-8000-0000000000ca', 'Acord Engleză');
+select pg_temp.sign_in('c0000000-0000-4000-8000-00000000000c');
+select pg_temp.ok((select count(*) from public.my_agreements()) = 1 and (select title from public.my_agreements()) = 'Acord Engleză', 'the course''s own agreement replaces the general one');
+select public.accept_agreement('5a000000-0000-4000-8000-00000000005a', 'ac000000-0000-4000-8000-0000000000a2', 1);
+select pg_temp.ok((select count(*) from public.my_agreements() where accepted_at is not null) = 1, 'an adult student accepts too');
+
 reset role;
 \o
 \pset tuples_only on

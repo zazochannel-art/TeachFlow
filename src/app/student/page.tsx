@@ -24,6 +24,8 @@ import { loadTopics } from "@/lib/data/topics";
 import { TopicProgress } from "@/components/TopicProgress";
 import { loadMyReviews } from "@/lib/data/reviews";
 import { ReviewForm } from "@/components/ReviewForm";
+import { loadMyAgreements } from "@/lib/data/agreements";
+import { PortalAgreements } from "@/components/Agreements";
 import { signFiles } from "@/lib/data/files";
 import { demoProgress, loadPortalProgress } from "@/lib/data/progress";
 import { ProgressSummary } from "@/components/ProgressView";
@@ -58,10 +60,12 @@ export default async function StudentHome() {
     loadMyReviews(p.userId, demo)
   ]);
   const allFiles = [...todo, ...done].flatMap(h => [...storedFiles(h.attachments), ...storedFiles(h.submission_files), ...(corrections[h.id] ?? [])]);
-  const [links, progress, recordings] = await Promise.all([
+  const [links, progress, recordings, agreements] = await Promise.all([
     files ? signFiles(allFiles) : Promise.resolve(demo ? demoFileLinks(allFiles) : {} as Record<string, string>),
     p.mode === "demo" ? Promise.resolve(demoProgress(p, tz)) : loadPortalProgress(p.links, tz),
-    p.mode === "live" ? loadMyRecordings(5) : Promise.resolve([])
+    p.mode === "live" ? loadMyRecordings(5) : Promise.resolve([]),
+    // Migration 0040: an adult student accepts the teacher's agreement here.
+    loadMyAgreements(demo && p.links[0] ? { studentId: p.links[0].studentId, studentName: p.name } : null)
   ]);
   const folderFor = (h: Homework) => (files && p.userId ? `sub/${p.userId}/${h.id}` : undefined);
 
@@ -100,6 +104,8 @@ export default async function StudentHome() {
             <p className="mt-0.5 text-[13px] text-muted">{formatDayHeading(today, t.locale).weekday}, {formatDayHeading(today, t.locale).rest}</p>
           </div>
         </div>
+
+        {agreements.some(a => !a.accepted_at) && <div className="mt-6"><PortalAgreements rows={agreements} demo={demo} pendingOnly timezone={tz} /></div>}
 
         <section style={colorVar(next ? colorOf(p, next.course_id) : "#5269e8")} className="tf-c-tile tf-rise mt-6 rounded-card p-5 shadow-lift sm:p-6">
           {next ? (
