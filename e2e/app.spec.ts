@@ -150,6 +150,7 @@ test.describe("teacher workspace (demo)", () => {
     await page.getByRole("button", { name: "Dreptunghi" }).click();
     await page.getByRole("radio", { name: "Roșu" }).click();
     await expect(page.getByRole("radio", { name: "Roșu" })).toHaveAttribute("aria-checked", "true");
+    await page.locator("canvas").first().scrollIntoViewIfNeeded();
     const box = (await page.locator("canvas").first().boundingBox())!;
     const undo = page.getByRole("button", { name: /Anulează/ }).first();
     const redo = page.getByRole("button", { name: /Refă/ }).first();

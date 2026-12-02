@@ -26,8 +26,8 @@ export function LessonTools({ title, endsAt }: { title: string; endsAt: string }
   const [tab, setTabState] = useState<Tab | null>(() => {
     try {
       const saved = typeof window !== "undefined" ? localStorage.getItem(TAB_KEY) : null;
-      return saved === "" ? null : (["plan", "poll", "timer", "groups", "bank"] as const).find(x => x === saved) ?? "plan";
-    } catch { return "plan"; }
+      return saved === "" ? null : (["plan", "poll", "timer", "groups", "bank"] as const).find(x => x === saved) ?? null;
+    } catch { return null; }
   });
   const setTab = (next: Tab | null) => {
     setTabState(next);
