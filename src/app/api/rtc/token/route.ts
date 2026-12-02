@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { MAX_ROOMS, roomOf, sanitizeGroups } from "@/lib/lesson/live";
 import { callTransport, connectionSuffix, liveKitConfig, liveKitRoomName, liveKitToken, lessonCallIdentity, publishSources, UUID_RE } from "@/lib/call/tokens";
 
 export const dynamic = "force-dynamic";
@@ -21,9 +22,11 @@ export async function POST(req: NextRequest) {
   const userId = data?.claims?.sub;
   if (!userId) return json({ error: "unauthorized" }, 401);
 
-  const body = (await req.json().catch(() => null)) as { lessonId?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { lessonId?: unknown; room?: unknown } | null;
   const lessonId = typeof body?.lessonId === "string" ? body.lessonId : "";
   if (!UUID_RE.test(lessonId)) return json({ error: "bad_request" }, 400);
+  const breakout = body?.room === undefined || body.room === null ? null : Number(body.room);
+  if (breakout !== null && !(Number.isInteger(breakout) && breakout >= 0 && breakout < MAX_ROOMS)) return json({ error: "bad_request" }, 400);
 
   const who = await lessonCallIdentity(supabase, userId, lessonId);
   if (who === "missing") return json({ error: "migration_0018_missing" }, 503);
@@ -41,11 +44,19 @@ export async function POST(req: NextRequest) {
     screen = error ? true : !!access;
   }
 
+  // Breakout group (lesson tools, migration 0038): the teacher joins any group, a student only their own.
+  if (breakout !== null) {
+    const { data: liveRow } = await supabase.from("lesson_live").select("groups").eq("lesson_id", lessonId).maybeSingle();
+    const groups = sanitizeGroups(liveRow?.groups);
+    const allowed = !!groups?.open && breakout < groups.rooms.length && (who.role === "teacher" || roomOf(groups, userId, who.teacherId) === breakout);
+    if (!allowed) return json({ error: "forbidden" }, 403);
+  }
+
   const identity = `${userId}:${connectionSuffix()}`;
   const token = liveKitToken(cfg, {
     identity,
     name: who.name,
-    room: liveKitRoomName(lessonId),
+    room: liveKitRoomName(lessonId, breakout),
     metadata: { role: who.role, userId },
     sources: publishSources(screen)
   });

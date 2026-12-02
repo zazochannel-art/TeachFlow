@@ -504,3 +504,8 @@ html[class*="tfbg-"] body { background-attachment: fixed; }
 .tfcards-glass .rounded-card:is(.bg-white, .bg-panel):is(.fixed, .absolute, [role="dialog"]) {
   background-color: color-mix(in srgb, var(--color-panel) 92%, transparent);
 }
+
+/* Lesson tools: reactions float up and fade. */
+@keyframes tf-react { 0% { transform: translateY(0) scale(.6); opacity: 0; } 12% { transform: translateY(-20px) scale(1.1); opacity: 1; } 100% { transform: translateY(-38vh) scale(1); opacity: 0; } }
+.tf-react { animation: tf-react 3.1s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .tf-react { animation: tf-fade .3s both; } }

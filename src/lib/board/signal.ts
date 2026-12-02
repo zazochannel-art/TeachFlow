@@ -19,7 +19,7 @@ import {
 // (user, role and name from the database) and `from` is always the real sender's key. Before
 // migration 0024 the bus falls back to the old unsigned messages.
 
-const EVENTS = ["rtc", "call", "access"] as const;
+const EVENTS = ["rtc", "call", "access", "class"] as const;
 export type SignalEvent = (typeof EVENTS)[number];
 
 /** Who sent a message. `verified`: signature checked; user, role and name come from the database. */

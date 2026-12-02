@@ -3,14 +3,16 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import {
-  ChevronLeft, ChevronRight, Download, Grid3x3, ImagePlus, Loader2, Maximize2, Minimize2, MousePointer2, Paperclip, PencilLine, PencilOff,
+  ChevronLeft, ChevronRight, Download, FileDown, Grid3x3, ImagePlus, Loader2, Maximize2, Minimize2, MousePointer2, Paperclip, PencilLine, PencilOff,
   Presentation, Redo2, Trash2, Undo2, X
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
   BOARD_H, BOARD_W, MAX_POINTS, MAX_TEXT, applyEvent, hitStroke, newId, sanitizeBoard, sanitizeEvent,
-  textFontSize, type BoardEvent, type Stroke
+  textBox, textFontSize, type BoardEvent, type Stroke
 } from "@/lib/board/model";
+import { registerBoard } from "@/lib/board/bridge";
+import type { PdfPage } from "@/lib/board/board-pdf";
 import { drawGrid, drawStroke } from "@/lib/board/draw";
 import { FILE_ACCEPT, FILES_BUCKET, MAX_FILE_BYTES, isImage, storageName, uploadContentType } from "@/lib/files";
 import { LessonFiles, type LessonFile } from "./LessonFiles";
@@ -831,6 +833,71 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
     }, "image/png");
   };
 
+  /** Waits for a picture of the board (Storage link or blob:), for the PDF. */
+  const waitImage = useCallback((src: string) => new Promise<HTMLImageElement | null>(resolve => {
+    const start = Date.now();
+    const tick = () => {
+      const img = getImageRef.current(src);
+      if (img) { resolve(img); return; }
+      if (imagesRef.current.get(src) === "error" || Date.now() - start > 8000) { resolve(null); return; }
+      setTimeout(tick, 150);
+    };
+    tick();
+  }), []);
+
+  /** The board as PDF pages: the board itself, or (presentation) the board put away plus every slide with its drawings. */
+  const exportPdf = useCallback(async () => {
+    const d = deckRef.current;
+    const pages: PdfPage[] = [];
+    if (!d) { if (strokesRef.current.length) pages.push({ strokes: strokesRef.current }); }
+    else {
+      if (d.board.length) pages.push({ strokes: d.board });
+      d.srcs.forEach((src, i) => pages.push({ slide: src, strokes: i === d.page ? strokesRef.current : d.pages[String(i)] ?? [] }));
+    }
+    if (!pages.length) return null;
+    const { boardPdf } = await import("@/lib/board/board-pdf");
+    return boardPdf(pages, { grid: gridRef.current, font: fontRef.current, image: waitImage, title });
+  }, [waitImage, title]);
+
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const downloadPdf = async () => {
+    setPdfBusy(true);
+    try {
+      const blob = await exportPdf();
+      if (blob) await saveBlob(blob, `tabla-${title.toLowerCase().replace(/[^a-z0-9ăâîșțşţ]+/gi, "-").replace(/^-|-$/g, "") || "lectie"}.pdf`);
+      else setFileError(t("Tabla este goală."));
+    } catch {
+      setFileError(t("Nu am putut face PDF-ul tablei."));
+    } finally {
+      setPdfBusy(false);
+    }
+  };
+
+  /** Text from the lesson tools (exercise bank): placed under what is already on the board, or at the top. */
+  const insertText = useCallback((blocks: { text: string; color?: string; size?: number }[]) => {
+    if (!canDrawRef.current || !blocks.length) return false;
+    const lineH = (size: number) => textFontSize(size) * 1.25;
+    const needed = blocks.reduce((h, b) => h + b.text.split("\n").length * lineH(b.size ?? 6) + 12, 0);
+    let bottom = 0;
+    for (const st of strokesRef.current) {
+      if (st.tool === "text") { const b = textBox(st); bottom = Math.max(bottom, b.y + b.h); continue; }
+      for (let i = 1; i < st.points.length; i += 2) bottom = Math.max(bottom, st.points[i]);
+    }
+    let y = bottom ? bottom + 40 : 60;
+    if (y + needed > BOARD_H - 20) y = 60;
+    const added: Stroke[] = blocks.map(b => {
+      const size = b.size ?? 6;
+      const st: Stroke = { id: newId(), tool: "text", color: b.color ?? COLORS[0].value, size, points: [60, Math.round(y)], text: b.text.slice(0, MAX_TEXT) };
+      y += b.text.split("\n").length * lineH(size) + 12;
+      return st;
+    });
+    commit({ type: "add", strokes: added });
+    pushHistory({ kind: "add", strokes: added });
+    return true;
+  }, [commit, pushHistory]);
+
+  useEffect(() => registerBoard(lessonId, { insertText, exportPdf }), [lessonId, insertText, exportPdf]);
+
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void frameRef.current?.requestFullscreen?.();
@@ -885,6 +952,7 @@ export function Whiteboard({ lessonId, initial, live, me, title, access }: Props
           <IconButton label={t("Caroiaj")} icon={Grid3x3} onClick={() => setGrid(g => !g)} pressed={grid} />
           {me.role === "teacher" && <IconButton label={t("Șterge tabla")} icon={Trash2} onClick={clearBoard} disabled={strokes.length === 0} />}
           <IconButton label={t("Descarcă PNG")} icon={Download} onClick={download} />
+          <IconButton label={t("Descarcă PDF")} icon={pdfBusy ? Loader2 : FileDown} onClick={() => { void downloadPdf(); }} disabled={pdfBusy} />
           <IconButton label={fullscreen ? t("Ieși din ecran complet") : t("Ecran complet")} icon={fullscreen ? Minimize2 : Maximize2} onClick={toggleFullscreen} />
         </div>
 

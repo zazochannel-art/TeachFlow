@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ICE_SERVERS, MAX_CHAT, sanitizeCallSignal, type CallMeta, type CallSignal } from "@/lib/board/rtc";
+import { ICE_SERVERS, MAX_CHAT, sanitizeCallSignal, userOfKey, type CallMeta, type CallSignal } from "@/lib/board/rtc";
 import { getIceServers, joinSignal, type Sender, type SignalHandle } from "@/lib/board/signal";
 import { RateLimiter, SeenIds, canCall, mediaProblem, type MediaProblem } from "@/lib/board/call";
 import { INITIAL_ADAPT, VIDEO_PROFILES, applyVideoProfile, meshMinLevel, type AdaptState, type StatCounters } from "@/lib/call/quality";
@@ -32,7 +32,7 @@ export const VIDEO: MediaTrackConstraints = { width: { ideal: 960 }, height: { i
  * (replaceTrack) without renegotiating. Each connection's quality is measured every few seconds
  * (getStats) and its outgoing video resolution/bitrate follows it.
  */
-export function useMeshCall({ lessonId, live, me, teacherId }: CallProps): CallEngine {
+export function useMeshCall({ lessonId, live, me, teacherId, inRoom, roomVersion }: CallProps): CallEngine {
   const t = useT();
   const [joined, setJoined] = useState(false);
   const [joining, setJoining] = useState<"av" | "audio" | null>(null);
@@ -266,6 +266,8 @@ export function useMeshCall({ lessonId, live, me, teacherId }: CallProps): CallE
             return;
           }
           if (msg.type === "here" && pcs.has(from)) return;
+          // Already talking (a repeated hello after the rooms changed): keep the connection.
+          if (msg.type === "hello" && pcs.get(from)?.connectionState === "connected") return;
           if (!pcs.has(from) && pcs.size >= MAX_PEERS) return;
           const pc = connect(from, true);
           const offer = await pc.createOffer();
@@ -332,6 +334,8 @@ export function useMeshCall({ lessonId, live, me, teacherId }: CallProps): CallE
       const msg = sanitizeCallSignal(payload);
       // `from` is the sender's verified key (the bus overwrites whatever the message claims).
       if (!msg || msg.from !== sender.key || ("to" in msg && msg.to !== keyRef.current) || msg.from === keyRef.current) return;
+      // Breakout rooms: only the people in our room (a "bye" is always heard).
+      if (inRoom && msg.type !== "bye" && !inRoom.current(sender.userId)) return;
       if (!signalLimit.allow(msg.from)) return;
       // Messages from one participant are handled in order (offer before its ICE, and so on).
       const from = msg.from;
@@ -362,7 +366,15 @@ export function useMeshCall({ lessonId, live, me, teacherId }: CallProps): CallE
       for (const tm of timers.values()) clearTimeout(tm);
       timers.clear();
     };
-  }, [live, lessonId, me.id, me.role, me.name, teacherId, connect, dropPeer, upsertPeer, myMeta, send, restartIce, attachLocalTracks, t]);
+  }, [live, lessonId, me.id, me.role, me.name, teacherId, connect, dropPeer, upsertPeer, myMeta, send, restartIce, attachLocalTracks, t, inRoom]);
+
+  // Breakout rooms changed: leave the people who are no longer in our room and greet the ones who are.
+  useEffect(() => {
+    if (!roomVersion || !inRoom || !joinedRef.current) return;
+    for (const key of [...pcsRef.current.keys()]) if (!inRoom.current(userOfKey(key))) dropPeer(key);
+    setInCall(m => Object.fromEntries(Object.entries(m).filter(([key]) => inRoom.current(userOfKey(key)))));
+    send({ type: "hello", from: keyRef.current, ...myMeta() });
+  }, [roomVersion, inRoom, dropPeer, send, myMeta]);
 
   // Connection quality per connection, and outgoing video that follows it (useMeshStats.ts).
   const { myQuality, relay } = useMeshStats({ joined, pcsRef, adaptRef, countersRef, applyLevel, upsertPeer });

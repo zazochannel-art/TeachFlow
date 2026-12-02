@@ -204,3 +204,19 @@ export function notifyLessonRequestAnswered(requestId: string) {
     }));
   });
 }
+
+/** The whiteboard of a lesson was sent to its students as a PDF (lesson tools, migration 0038). */
+export function notifyBoardPdf(lessonId: string) {
+  later(async db => {
+    const { data: l } = await db.from("lessons").select("id, title, student_id, course_id").eq("id", lessonId).maybeSingle();
+    if (!l) return;
+    let ids: string[] = l.student_id ? [l.student_id as string] : [];
+    if (!l.student_id && l.course_id) {
+      const { data: en } = await db.from("course_enrollments").select("student_id").eq("course_id", l.course_id).eq("status", "active");
+      ids = (en ?? []).map(e => e.student_id as string);
+    }
+    return pushToUsers(db, await studentUsers(db, ids), t => ({
+      title: t("Tabla lecției, în PDF"), body: clip(`${l.title} · ${t("o găsești la Materiale")}`), url: "/student/materials", tag: "board-pdf"
+    }));
+  });
+}

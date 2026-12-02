@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarCog, Check, ClipboardList, UserX } from "lucide-react";
+import { CalendarCog, ClipboardList, UserX } from "lucide-react";
+import { FinishLesson } from "@/components/lesson/FinishLesson";
 import { getT } from "@/lib/i18n/server";
 import { LessonRoom } from "@/components/board/LessonRoom";
 import { loadTeacherRoom } from "@/lib/data/board";
@@ -54,7 +55,7 @@ function LessonBar({ ws, lesson, t }: { ws: Workspace; lesson: Lesson; t: T }) {
         {lesson.status !== "scheduled" && <Pill tone={statusTone[lesson.status]}>{t(statusLabel[lesson.status])}</Pill>}
         {live && lesson.status === "scheduled" && (
           <>
-            <Link href={`${editHref}&close=1`} className={`${btn} bg-primary text-white hover:bg-primary-2`}><Check className="h-3.5 w-3.5" /> {t("Încheie lecția")}</Link>
+            <FinishLesson href={`${editHref}&close=1`} title={lesson.title} className={`${btn} cursor-pointer bg-primary text-white hover:bg-primary-2 disabled:opacity-70`} />
             <form action={setLessonStatus}><input type="hidden" name="id" value={lesson.id} /><input type="hidden" name="status" value="no_show" />
               <SubmitButton className={`${btn} bg-soft text-ink hover:bg-tint`}><UserX className="h-3.5 w-3.5" /> {t("Absent")}</SubmitButton>
             </form>

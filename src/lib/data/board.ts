@@ -22,6 +22,10 @@ export interface BoardRoom {
   access: BoardAccess;
   /** How the lesson's call carries media: P2P (1:1) or the LiveKit SFU (group lessons, when configured). */
   transport: CallTransport;
+  /** Lesson tools (migration 0038): the saved live state (plan, timer, poll, groups…), validated on the client. */
+  liveState: unknown;
+  /** false before migration 0038 (tools then work only on the teacher's screen). Demo mode: true (local). */
+  liveReady: boolean;
 }
 
 export interface BoardAccess {
@@ -43,18 +47,19 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 async function loadBoard(lessonId: string) {
   const supabase = await createClient();
-  if (!supabase) return { board: null, boardReady: false, access: NO_ACCESS };
-  const [{ data, error }, writers, sharers] = await Promise.all([
+  if (!supabase) return { board: null, boardReady: false, access: NO_ACCESS, liveState: null, liveReady: true };
+  const [{ data, error }, writers, sharers, liveRow] = await Promise.all([
     supabase.from("lesson_boards").select("data").eq("lesson_id", lessonId).maybeSingle(),
     supabase.from("lesson_board_access").select("user_id").eq("lesson_id", lessonId),
-    supabase.from("lesson_screen_access").select("user_id").eq("lesson_id", lessonId)
+    supabase.from("lesson_screen_access").select("user_id").eq("lesson_id", lessonId),
+    supabase.from("lesson_live").select("plan, step, step_started_at, timer, poll, groups, board_pdf").eq("lesson_id", lessonId).maybeSingle()
   ]);
   const ids = (rows: unknown) => ((rows as { user_id: string }[] | null) ?? []).map(r => r.user_id);
   const access: BoardAccess = {
     ready: !writers.error, writers: writers.error ? [] : ids(writers.data), students: [],
     shareReady: !sharers.error, sharers: sharers.error ? [] : ids(sharers.data)
   };
-  return { board: data?.data ?? null, boardReady: !error, access };
+  return { board: data?.data ?? null, boardReady: !error, access, liveState: liveRow.data ?? null, liveReady: !liveRow.error };
 }
 
 /** Lesson room for the teacher who owns the lesson. */
@@ -67,8 +72,10 @@ export async function loadTeacherRoom(lessonId: string): Promise<BoardRoom> {
   const ids = lesson.student_id
     ? [lesson.student_id]
     : ws.enrollments.filter(e => e.course_id === lesson.course_id && (e.status === "active" || e.status === "paused")).map(e => e.student_id);
-  const students = ws.students.filter(s => ids.includes(s.id)).map(s => ({ userId: s.user_id ?? null, name: s.full_name }));
-  if (ws.mode === "demo") return { ...base, mode: "demo", board: null, boardReady: false, access: { ...NO_ACCESS, students } };
+  // Demo mode: made-up accounts, so the lesson tools (groups, hands) can be tried without Supabase.
+  const demoUser = (i: number) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`;
+  const students = ws.students.filter(s => ids.includes(s.id)).map((s, i) => ({ userId: s.user_id ?? (ws.mode === "demo" ? demoUser(i) : null), name: s.full_name }));
+  if (ws.mode === "demo") return { ...base, mode: "demo", board: null, boardReady: false, access: { ...NO_ACCESS, students }, liveState: null, liveReady: true };
   const loaded = await loadBoard(lessonId);
   return { ...base, mode: "live", ...loaded, access: { ...loaded.access, students } };
 }
@@ -86,7 +93,8 @@ export async function loadStudentRoom(lessonId: string): Promise<BoardRoom> {
     if (!lesson) notFound();
     return {
       mode: "demo", lesson, subtitle: courseTitle(lesson) ?? "", timezone: portal.timezone,
-      board: null, boardReady: false, access: NO_ACCESS, me: { id: "demo-student", name: portal.name, role: "student" }, teacherId: "demo-teacher", transport: "p2p"
+      board: null, boardReady: false, access: NO_ACCESS, me: { id: "demo-student", name: portal.name, role: "student" }, teacherId: "demo-teacher", transport: "p2p",
+      liveState: null, liveReady: true
     };
   }
 

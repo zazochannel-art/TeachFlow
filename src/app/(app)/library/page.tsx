@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardList, Download, ExternalLink, FileText, ImageIcon, Library, Link2, Pencil, Plus } from "lucide-react";
+import { BookOpenCheck, ClipboardList, Download, ExternalLink, FileText, ImageIcon, Library, Link2, Pencil, Plus } from "lucide-react";
 import { Card, DemoNotice, EmptyState, Field, PageHeader, Panel, Pill } from "@/components/ui";
 import { ActionForm, ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { FileAttach } from "@/components/FileAttach";
@@ -56,7 +56,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   return (
     <div>
       <PageHeader title={t("Bibliotecă")} subtitle={t.n("{n} material · refolosește-l la teme și lecții|{n} materiale · refolosește-le la teme și lecții|{n} de materiale · refolosește-le la teme și lecții", lib.items.length)}
-        action={lib.ready && <Link href={withQ("new=file")} className="tf-btn"><Plus className="h-4 w-4" /> {t("Adaugă material")}</Link>} />
+        action={<div className="flex flex-wrap gap-2">
+          <Link href="/library/exercises" className="tf-btn-ghost"><BookOpenCheck className="h-4 w-4" /> {t("Bancă de exerciții")}</Link>
+          {lib.ready && <Link href={withQ("new=file")} className="tf-btn"><Plus className="h-4 w-4" /> {t("Adaugă material")}</Link>}
+        </div>} />
       {!lib.ready && <PendingMigration />}
 
       {lib.ready && (adding || editing) && (

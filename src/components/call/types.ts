@@ -33,6 +33,12 @@ export interface CallProps {
   tokenUrl?: string;
   /** Who may share the screen (migration 0021). Without it everybody may, as before. */
   access?: { shareReady: boolean; sharers: string[]; students: { userId: string | null; name: string }[] };
+  /** Breakout room (lesson tools, migration 0038): null = the main room. */
+  room?: number | null;
+  /** Whether a user is in the same room as us now (P2P: whom to connect to). */
+  inRoom?: { readonly current: (userId: string) => boolean };
+  /** Changes whenever the breakout rooms change. */
+  roomVersion?: string;
 }
 
 /** Screen sharing rights in the call: the teacher always, a student only when the teacher allowed it. */
