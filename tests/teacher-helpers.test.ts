@@ -41,10 +41,29 @@ describe("monthly bills", () => {
   });
 
   it("skips the lessons a package pays for, until the next package", () => {
-    const charges = monthlyCharges({ ...base, packages: [{ student_id: "a", course_id: "g", starts_at: "2026-11-08T00:00:00Z", created_at: "2026-11-08T00:00:00Z" }] });
+    const charges = monthlyCharges({ ...base, packages: [{ student_id: "a", course_id: "g", starts_at: "2026-11-08T00:00:00Z", created_at: "2026-11-08T00:00:00Z", lessons_total: 8 }] });
     expect(charges.find(c => c.student_id === "a")).toMatchObject({ lessons: 1, amount: 200 });
-    const all = monthlyCharges({ ...base, packages: [{ student_id: "b", course_id: null, starts_at: "2026-10-01T00:00:00Z", created_at: "2026-10-01T00:00:00Z" }] });
+    const all = monthlyCharges({ ...base, packages: [{ student_id: "b", course_id: null, starts_at: "2026-10-01T00:00:00Z", created_at: "2026-10-01T00:00:00Z", lessons_total: 8 }] });
     expect(all.find(c => c.student_id === "b")).toBeUndefined();
+  });
+
+  it("bills the lessons after a package is used up", () => {
+    const lessons = Array.from({ length: 6 }, (_, i) => ({ id: `x${i}`, course_id: "solo", student_id: "c", starts_at: `2026-11-1${i}T10:00:00Z`, status: "completed" as const }));
+    const pk = { student_id: "c", course_id: "solo", starts_at: "2026-11-01T00:00:00Z", created_at: "2026-11-01T00:00:00Z", lessons_total: 4 };
+    const charges = monthlyCharges({ ...base, lessons, packages: [pk] });
+    expect(charges.find(c => c.student_id === "c")).toMatchObject({ lessons: 2, amount: 700 });
+  });
+
+  it("counts the package's lessons before the month, without billing them", () => {
+    const oct = Array.from({ length: 3 }, (_, i) => ({ id: `o${i}`, course_id: "solo", student_id: "c", starts_at: `2026-10-1${i}T10:00:00Z`, status: "completed" as const }));
+    const nov = Array.from({ length: 3 }, (_, i) => ({ id: `n${i}`, course_id: "solo", student_id: "c", starts_at: `2026-11-1${i}T10:00:00Z`, status: "completed" as const }));
+    const pk = { student_id: "c", course_id: "solo", starts_at: "2026-10-01T00:00:00Z", created_at: "2026-10-01T00:00:00Z", lessons_total: 4 };
+    // 3 lessons in October + 1 in November use the package up; 2 November lessons are billed.
+    const charges = monthlyCharges({ ...base, lessons: [...oct, ...nov], packages: [pk], billFrom: "2026-11-01T00:00:00Z" });
+    expect(charges.find(c => c.student_id === "c")).toMatchObject({ lessons: 2, amount: 700 });
+    // Nothing from October is billed, even with no package at all.
+    const none = monthlyCharges({ ...base, lessons: oct, packages: [], billFrom: "2026-11-01T00:00:00Z" });
+    expect(none).toEqual([]);
   });
 
   it("makes the bills due on the 10th of the next month", () => {

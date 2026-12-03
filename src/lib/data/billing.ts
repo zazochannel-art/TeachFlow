@@ -11,8 +11,8 @@ export async function loadMonthBilling(ws: Workspace, month: string): Promise<Mo
   if (ws.mode === "demo") {
     const demo = buildDemoWorkspace();
     const { start, end } = monthRange(month, ws.timezone);
-    const lessons = demo.lessons.filter(l => new Date(l.starts_at) >= start && new Date(l.starts_at) < end);
-    const charges = monthlyCharges({ courses: demo.courses, enrollments: demo.enrollments, lessons, attendance: demoAttendance(), packages: demoPackages() });
+    const lessons = demo.lessons.filter(l => new Date(l.starts_at) < end);
+    const charges = monthlyCharges({ courses: demo.courses, enrollments: demo.enrollments, lessons, attendance: demoAttendance(), packages: demoPackages(), billFrom: start.toISOString() });
     return { month, charges, billed: new Set(), ready: true, auto: false };
   }
   const db = await createClient();
