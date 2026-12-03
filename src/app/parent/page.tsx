@@ -23,6 +23,8 @@ import { loadTopics } from "@/lib/data/topics";
 import { TopicProgress } from "@/components/TopicProgress";
 import { loadMyReviews } from "@/lib/data/reviews";
 import { ReviewForm } from "@/components/ReviewForm";
+import { loadMyAgreements } from "@/lib/data/agreements";
+import { PortalAgreements } from "@/components/Agreements";
 
 const hwLabel = { assigned: "De făcut", submitted: "Predată", reviewed: "Verificată" } as const;
 const hwTone = { assigned: "amber", submitted: "blue", reviewed: "green" } as const;
@@ -64,10 +66,12 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
   const quizzes = quizData.assignments.filter(a => a.student_id === child.studentId).slice(0, 10);
   const demo = p.mode === "demo";
   // Migration 0039: corrected photos, progress per topic, and this parent's review of the teacher.
-  const [corrections, topics, myReviews] = await Promise.all([
+  const [corrections, topics, myReviews, agreements] = await Promise.all([
     loadCorrections(homework.filter(h => h.status !== "assigned").slice(0, 15).map(h => h.id), demo),
     loadTopics([child.studentId], demo),
-    loadMyReviews(p.userId, demo)
+    loadMyReviews(p.userId, demo),
+    // Migration 0040: agreements still to accept, for every child (not only the one shown).
+    loadMyAgreements(demo ? { studentId: child.studentId, studentName: child.name } : null)
   ]);
   const corrected = Object.values(corrections).flat();
   const links = demo ? demoFileLinks(corrected) : await signFiles(corrected);
@@ -78,6 +82,7 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
   return (
     <div>
       <ChildPicker items={p.children} active={child.studentId} base="/parent" />
+      <PortalAgreements rows={agreements} demo={demo} pendingOnly timezone={tz} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-4">

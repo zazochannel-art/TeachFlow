@@ -8,11 +8,14 @@ import { PushToggle } from "@/components/PushToggle";
 import { InstallApp } from "@/components/InstallApp";
 import { vapidPublicKey } from "@/lib/push/server";
 import { AccountData } from "@/components/AccountData";
+import { loadMyAgreements } from "@/lib/data/agreements";
+import { PortalAgreements } from "@/components/Agreements";
 
 /** Parent's own profile: photo, name and the children they follow. */
 export default async function ParentProfile() {
   const [p, t] = await Promise.all([loadParentPortal(), getT()]);
   const demo = p.mode === "demo";
+  const agreements = await loadMyAgreements(demo ? p.children[0] ? { studentId: p.children[0].studentId, studentName: p.children[0].name } : null : null);
   return (
     <div className="mx-auto max-w-2xl">
       <div className="flex items-center gap-4">
@@ -50,6 +53,12 @@ export default async function ParentProfile() {
         ))}
       </Card>
       <p className="mt-3 text-[11px] text-muted">{t("Ca să adaugi alt copil, cere profesorului lui un link de invitație pentru părinte.")}</p>
+      {agreements.length > 0 && (
+        <>
+          <div className="mt-8"><SectionTitle>{t("Acorduri")}</SectionTitle></div>
+          <PortalAgreements rows={agreements} demo={demo} timezone={p.timezone} />
+        </>
+      )}
       <AccountData demo={demo} role="parent" t={t} />
       {demo && <DemoNotice />}
     </div>
