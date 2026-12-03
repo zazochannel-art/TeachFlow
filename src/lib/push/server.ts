@@ -1,6 +1,7 @@
 import webpush from "web-push";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { isLang, makeT, type T } from "@/lib/i18n/core";
+import { isLang, type T } from "@/lib/i18n/core";
+import { makeT } from "@/lib/i18n/dicts";
 
 /** What a notification shows; `url` is the page opened on tap (a path of the app). */
 export interface PushMessage { title: string; body: string; url: string; tag?: string }

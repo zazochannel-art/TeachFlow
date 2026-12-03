@@ -1,6 +1,8 @@
-import { en } from "./en";
-import { ru } from "./ru";
-
+/**
+ * Language basics shared by the server and the browser. The dictionaries live in ./dicts (server
+ * only): the browser gets just the active language's words from the root layout, so a page never
+ * ships the Russian and English dictionaries to someone who does not use them.
+ */
 export const LANGS = ["ro", "ru", "en"] as const;
 export type Lang = (typeof LANGS)[number];
 export const DEFAULT_LANG: Lang = "ro";
@@ -10,7 +12,7 @@ export const LANG_NAMES: Record<Lang, string> = { ro: "Română", ru: "Русс�
 export const LOCALES: Record<Lang, string> = { ro: "ro-RO", ru: "ru-RU", en: "en-GB" };
 
 /** Translations keyed by the Romanian source text. A missing entry falls back to Romanian. */
-const DICTS: Record<Lang, Record<string, string>> = { ro: {}, ru, en };
+export type Dict = Record<string, string>;
 
 /** Plural categories, in the order the "a|b|c" forms of a key are written for each language. */
 const PLURAL_ORDER: Record<Lang, Intl.LDMLPluralRule[]> = {
@@ -38,8 +40,8 @@ function fill(text: string, vars?: Vars) {
   return text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
 
-export function makeT(lang: Lang): T {
-  const dict = DICTS[lang];
+/** A translator for `lang` over its dictionary (empty for Romanian, the source language). */
+export function makeTFrom(lang: Lang, dict: Dict): T {
   const locale = LOCALES[lang];
   const rules = new Intl.PluralRules(locale);
   const t = ((key: string, vars?: Vars) => fill(dict[key] ?? key, vars)) as T;

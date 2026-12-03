@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Manrope, Unbounded } from "next/font/google";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getLang, getT } from "@/lib/i18n/server";
+import { DICTS } from "@/lib/i18n/dicts";
 import { cookies, headers } from "next/headers";
 import { SYSTEM_THEME_SCRIPT, THEME_COOKIE, isTheme } from "@/lib/theme";
 import { ACCENT_COOKIE, isAccent } from "@/lib/accent";
@@ -54,7 +55,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={lang} className={`${body.variable} ${head.variable}${theme === "dark" ? " dark" : ""}${accent}${pageBg ? ` ${pageBg}` : ""}${cards ? ` ${cards}` : ""}`} suppressHydrationWarning>
       <head>{theme === "system" && <script nonce={nonce} dangerouslySetInnerHTML={{ __html: SYSTEM_THEME_SCRIPT }} />}</head>
-      <body><I18nProvider lang={lang}>{children}<Toaster /></I18nProvider><ErrorReporter /><ServiceWorker /></body>
+      <body><I18nProvider lang={lang} dict={DICTS[lang]}>{children}<Toaster /></I18nProvider><ErrorReporter /><ServiceWorker /></body>
     </html>
   );
 }

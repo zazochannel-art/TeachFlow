@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { FileText, ImageIcon, Loader2, Paperclip, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import { FILE_ACCEPT, FILES_BUCKET, MAX_FILE_BYTES, MAX_FILES, formatSize, isImage, storageName, uploadContentType, type FileRef } from "@/lib/files";
 import { newId } from "@/lib/board/model";
 import { useT } from "@/lib/i18n/client";
@@ -28,7 +28,7 @@ export function FileAttach({ name, folder, initial = [], disabled = false, label
   const add = async (list: FileList | null) => {
     if (!list?.length) return;
     setError("");
-    const supabase = createClient();
+    const supabase = await loadClient();
     if (!supabase) { setError(t("Fișierele nu se pot încărca în modul demonstrativ.")); return; }
     const picked = [...list].slice(0, Math.max(0, MAX_FILES - files.length));
     if (picked.length < list.length) setError(t("Cel mult {n} fișiere.", { n: MAX_FILES }));

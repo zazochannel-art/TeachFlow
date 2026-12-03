@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bell, BellOff, Loader2 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import { sendTestPush } from "@/lib/actions/push";
 import { useT } from "@/lib/i18n/client";
 import { installPlatform, isStandalone, registerServiceWorker } from "@/lib/pwa";
@@ -54,7 +54,7 @@ export function PushToggle({ publicKey }: { publicKey: string | null }) {
       await registerServiceWorker();
       const reg = await navigator.serviceWorker.ready;
       const sub = (await reg.pushManager.getSubscription()) ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) });
-      const supabase = createClient();
+      const supabase = await loadClient();
       if (!supabase) throw new Error("demo");
       const { error } = await supabase.rpc("save_push_subscription", {
         p_endpoint: sub.endpoint, p_p256dh: toB64(sub.getKey("p256dh")), p_auth: toB64(sub.getKey("auth")), p_user_agent: navigator.userAgent
@@ -73,7 +73,7 @@ export function PushToggle({ publicKey }: { publicKey: string | null }) {
       const reg = await navigator.serviceWorker.getRegistration("/");
       const sub = await reg?.pushManager.getSubscription();
       if (sub) {
-        await createClient()?.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+        await (await loadClient())?.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
         await sub.unsubscribe();
       }
       setState("off");

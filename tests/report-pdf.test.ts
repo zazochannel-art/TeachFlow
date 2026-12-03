@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import { buildMonthlyReport } from "@/lib/reports/monthly";
 import { buildReportPdf, reportFileName } from "@/lib/reports/pdf";
-import { makeT } from "@/lib/i18n/core";
+import { makeT } from "@/lib/i18n/dicts";
 
 const input = {
   timezone: "Europe/Chisinau", month: "2026-10", studentName: "Ана Țurcanu", teacherName: "Prof. Ion",

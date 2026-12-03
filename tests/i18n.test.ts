@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { langFromAcceptLanguage, makeT } from "@/lib/i18n/core";
+import { langFromAcceptLanguage } from "@/lib/i18n/core";
+import { makeT } from "@/lib/i18n/dicts";
 import { authErrorMessage } from "@/lib/auth-errors";
 
 describe("makeT", () => {

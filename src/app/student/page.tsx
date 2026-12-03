@@ -53,20 +53,22 @@ export default async function StudentHome() {
   const first = p.name.split(" ")[0];
   const files = p.mode === "live";
   const demo = p.mode === "demo";
-  // Migration 0039: photos the teacher corrected, progress per topic, and the student's own review.
-  const [corrections, topics, myReviews] = await Promise.all([
+  // One batch for everything that only needs the portal data (migrations 0039/0040 extras included);
+  // the teacher's corrected photos are signed afterwards, only when there are any.
+  const hwFiles = [...todo, ...done].flatMap(h => [...storedFiles(h.attachments), ...storedFiles(h.submission_files)]);
+  const sign = (list: typeof hwFiles) => (files ? signFiles(list) : Promise.resolve(demo ? demoFileLinks(list) : {} as Record<string, string>));
+  const [corrections, topics, myReviews, hwLinks, progress, recordings, agreements] = await Promise.all([
     loadCorrections(done.map(h => h.id), demo),
     loadTopics(p.links.map(l => l.studentId), demo),
-    loadMyReviews(p.userId, demo)
-  ]);
-  const allFiles = [...todo, ...done].flatMap(h => [...storedFiles(h.attachments), ...storedFiles(h.submission_files), ...(corrections[h.id] ?? [])]);
-  const [links, progress, recordings, agreements] = await Promise.all([
-    files ? signFiles(allFiles) : Promise.resolve(demo ? demoFileLinks(allFiles) : {} as Record<string, string>),
+    loadMyReviews(p.userId, demo),
+    sign(hwFiles),
     p.mode === "demo" ? Promise.resolve(demoProgress(p, tz)) : loadPortalProgress(p.links, tz),
     p.mode === "live" ? loadMyRecordings(5) : Promise.resolve([]),
     // Migration 0040: an adult student accepts the teacher's agreement here.
     loadMyAgreements(demo && p.links[0] ? { studentId: p.links[0].studentId, studentName: p.name } : null)
   ]);
+  const correctedList = Object.values(corrections).flat();
+  const links = correctedList.length ? { ...hwLinks, ...(await sign(correctedList)) } : hwLinks;
   const folderFor = (h: Homework) => (files && p.userId ? `sub/${p.userId}/${h.id}` : undefined);
 
   // Progress over the last 30 days (the window the portal loads).

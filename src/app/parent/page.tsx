@@ -66,18 +66,19 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
   const quizzes = quizData.assignments.filter(a => a.student_id === child.studentId).slice(0, 10);
   const demo = p.mode === "demo";
   // Migration 0039: corrected photos, progress per topic, and this parent's review of the teacher.
-  const [corrections, topics, myReviews, agreements] = await Promise.all([
+  const [corrections, topics, myReviews, agreements, progress] = await Promise.all([
     loadCorrections(homework.filter(h => h.status !== "assigned").slice(0, 15).map(h => h.id), demo),
     loadTopics([child.studentId], demo),
     loadMyReviews(p.userId, demo),
     // Migration 0040: agreements still to accept, for every child (not only the one shown).
-    loadMyAgreements(demo ? { studentId: child.studentId, studentName: child.name } : null)
+    loadMyAgreements(demo ? { studentId: child.studentId, studentName: child.name } : null),
+    p.mode === "demo"
+      ? Promise.resolve(demoProgress({ homework, lessons }, tz))
+      : loadPortalProgress([{ studentId: child.studentId, teacherId: child.teacherId }], tz)
   ]);
   const corrected = Object.values(corrections).flat();
-  const links = demo ? demoFileLinks(corrected) : await signFiles(corrected);
-  const progress = p.mode === "demo"
-    ? demoProgress({ homework, lessons }, tz)
-    : await loadPortalProgress([{ studentId: child.studentId, teacherId: child.teacherId }], tz);
+  // Signing needs the corrected photos; skipped when there are none.
+  const links = demo ? demoFileLinks(corrected) : corrected.length ? await signFiles(corrected) : {};
 
   return (
     <div>

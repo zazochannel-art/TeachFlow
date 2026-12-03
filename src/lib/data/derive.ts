@@ -1,11 +1,11 @@
 import type { Workspace } from "./workspace";
 import type { Course, Lesson } from "@/types/database";
 import { dayRange, formatDate, formatTime, initials } from "@/lib/time";
-import { makeT, type T } from "@/lib/i18n/core";
+import { makeTFrom, type T } from "@/lib/i18n/core";
 import { NEUTRAL_COLOR, courseColors } from "@/lib/colors";
 import { courseLessonTotals } from "./lesson-counts";
 
-const RO = makeT("ro");
+const RO = makeTFrom("ro", {});
 
 export type SubjectKind = "language" | "math" | "music" | "art" | "science" | "code" | "other";
 
