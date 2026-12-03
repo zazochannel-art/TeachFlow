@@ -4,7 +4,7 @@ import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import {
   ArrowDown, ArrowUp, Circle, CheckCircle2, Copy, GripVertical, ImagePlus, Loader2, Plus, Square, SquareCheck, Trash2, X
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import { FILES_BUCKET, storageName, uploadContentType } from "@/lib/files";
 import { QUIZ_TYPES, QUIZ_TYPE_INFO, TRUE_FALSE, blankQuestion, countBlanks, quizNum } from "@/lib/quiz";
 import { useT } from "@/lib/i18n/client";
@@ -75,7 +75,7 @@ export function QuestionEditor({
     setImgError("");
     if (!file.type.startsWith("image/")) { setImgError(t("Alege o imagine (JPG, PNG, WebP).")); return; }
     if (file.size > 5 * 1024 * 1024) { setImgError(t("Imaginea e prea mare (maxim 5 MB).")); return; }
-    const supabase = createClient();
+    const supabase = await loadClient();
     if (!supabase) { setImgError(t("Fișierele nu se pot încărca în modul demonstrativ.")); return; }
     setUploading(true);
     const path = `${imageFolder}/${storageName(file.name, crypto.randomUUID())}`;

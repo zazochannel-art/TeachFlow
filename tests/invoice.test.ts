@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildInvoicePdf, invoiceFileName, invoiceNumber, toInvoiceData, type InvoiceData } from "@/lib/invoices/pdf";
 import { renderInvoiceEmail } from "@/lib/invoices/notify";
-import { makeT } from "@/lib/i18n/core";
+import { makeT } from "@/lib/i18n/dicts";
 
 const data: InvoiceData = {
   id: "7f0c1c1e-1111-4222-8333-944445555666", invoice_no: "TF-2026-0007", invoice_at: "2026-11-10T10:00:00Z", created_at: "2026-11-10T10:00:00Z",

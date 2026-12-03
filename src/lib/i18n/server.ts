@@ -1,7 +1,8 @@
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { DEFAULT_LANG, LANG_COOKIE, isLang, langFromAcceptLanguage, makeT, type Lang } from "./core";
+import { DEFAULT_LANG, LANG_COOKIE, isLang, langFromAcceptLanguage, type Lang } from "./core";
+import { makeT } from "./dicts";
 
 /**
  * Language for this request: the signed-in user's profile setting,

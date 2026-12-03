@@ -6,7 +6,8 @@ import { createClient } from "@supabase/supabase-js";
 import { readAll, readByIds } from "@/lib/data/paged";
 import { buildDigest } from "@/lib/reminders/digest";
 import { renderDigestEmail, sendEmail } from "@/lib/reminders/email";
-import { isLang, makeT } from "@/lib/i18n/core";
+import { isLang } from "@/lib/i18n/core";
+import { makeT } from "@/lib/i18n/dicts";
 import { DEFAULT_TZ, addDays, dateKey } from "@/lib/time";
 
 export const dynamic = "force-dynamic";

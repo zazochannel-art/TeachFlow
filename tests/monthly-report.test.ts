@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildMonthlyReport, monthRange, previousMonth, renderReportEmail } from "@/lib/reports/monthly";
-import { makeT } from "@/lib/i18n/core";
+import { makeT } from "@/lib/i18n/dicts";
 
 const t = makeT("ro");
 const base = {

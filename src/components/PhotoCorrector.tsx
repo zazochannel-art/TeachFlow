@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { Check, Download, Eraser, Highlighter, Loader2, PenLine, Save, Type, Undo2, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import { FILES_BUCKET, storageName } from "@/lib/files";
 import { newId } from "@/lib/board/model";
 import { saveHomeworkCorrection } from "@/lib/actions/corrections";
@@ -221,7 +221,7 @@ function Editor({ photo, homeworkId, folder, demo, onClose }: { photo: Correctab
   const save = async () => {
     if (typing) commitText();
     setMessage("");
-    const supabase = createClient();
+    const supabase = await loadClient();
     if (demo || !supabase || !folder) { setMessage(t("Mod demonstrativ: corectura nu se salvează. O poți descărca.")); return; }
     setBusy(true);
     try {

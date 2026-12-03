@@ -1,4 +1,4 @@
-import { makeT, type T } from "@/lib/i18n/core";
+import { makeTFrom, type T } from "@/lib/i18n/core";
 
 /** Maps Supabase auth error messages to friendly copy (Romanian source text, translated with `t`). */
 const MESSAGES: [RegExp, string][] = [
@@ -14,7 +14,7 @@ const MESSAGES: [RegExp, string][] = [
   [/session.*missing|not authenticated/i, "Sesiunea a expirat. Deschide din nou linkul din email."],
 ];
 
-export function authErrorMessage(message?: string | null, t: T = makeT("ro")): string {
+export function authErrorMessage(message?: string | null, t: T = makeTFrom("ro", {})): string {
   if (!message) return t("A apărut o eroare. Încearcă din nou.");
   for (const [re, text] of MESSAGES) if (re.test(message)) return t(text);
   return t(message);
@@ -28,7 +28,7 @@ const URL_MESSAGES = new Set(["Supabase nu este configurat.", "Link invalid."]);
  * messages are shown; any other text becomes the generic message instead of appearing on the
  * sign-in page word for word.
  */
-export function authErrorFromUrl(value: string | null | undefined, t: T = makeT("ro")): string {
+export function authErrorFromUrl(value: string | null | undefined, t: T = makeTFrom("ro", {})): string {
   if (!value) return "";
   for (const [re, text] of MESSAGES) if (re.test(value)) return t(text);
   if (URL_MESSAGES.has(value)) return t(value);

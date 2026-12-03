@@ -2,7 +2,8 @@ import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { serviceClient } from "@/lib/push/server";
 import { sendEmail } from "@/lib/reminders/email";
-import { isLang, makeT, type Lang, type T } from "@/lib/i18n/core";
+import { isLang, type Lang, type T } from "@/lib/i18n/core";
+import { makeT } from "@/lib/i18n/dicts";
 import { formatDate, formatMoney } from "@/lib/time";
 import { buildInvoicePdf, invoiceFileName, invoiceNumber, type InvoiceData } from "./pdf";
 

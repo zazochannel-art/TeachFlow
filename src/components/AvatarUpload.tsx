@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Loader2, Trash2 } from "lucide-react";
 import { Avatar } from "@/components/ui";
-import { createClient } from "@/lib/supabase/client";
+import { loadClient } from "@/lib/supabase/lazy";
 import { AVATARS_BUCKET, AVATAR_ACCEPT, MAX_AVATAR_BYTES } from "@/lib/avatars";
 import { saveAvatar } from "@/lib/actions/avatar";
 import { useT } from "@/lib/i18n/client";
@@ -30,7 +30,7 @@ export function AvatarUpload({ name, src, studentId = "", size = 72, disabled = 
     setError("");
     if (!file.type.startsWith("image/")) { setError(t("Alege o poză (JPG, PNG sau WebP).")); return; }
     if (file.size > 15 * 1024 * 1024) { setError(t("Poza e prea mare.")); return; }
-    const supabase = createClient();
+    const supabase = await loadClient();
     if (!supabase) { setError(t("Pozele nu se pot încărca în modul demonstrativ.")); return; }
     setBusy(true);
     try {

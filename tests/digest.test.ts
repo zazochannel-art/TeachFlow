@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildDigest, type DigestInput } from "@/lib/reminders/digest";
 import { renderDigestEmail } from "@/lib/reminders/email";
-import { makeT } from "@/lib/i18n/core";
+import { makeT } from "@/lib/i18n/dicts";
 
 // 2026-11-14 07:00 in Chisinau (UTC+2).
 const now = new Date("2026-11-14T05:00:00Z");
