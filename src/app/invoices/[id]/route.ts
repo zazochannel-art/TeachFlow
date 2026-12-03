@@ -25,7 +25,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { data: claims } = await supabase.auth.getClaims();
     if (!claims?.claims?.sub) return Response.redirect(new URL(`/login?next=/invoices/${id}`, request.url), 303);
     const { data: raw, error } = await supabase.rpc("invoice_data", { p_payment_id: id });
-    if (error) return page(t("Facturile nu sunt activate încă. Profesorul trebuie să aplice migrarea 0015 în Supabase."), 503);
+    if (error) return page(t("Factura nu a putut fi încărcată. Încearcă din nou peste câteva secunde."), 503);
     data = toInvoiceData(raw);
   }
   if (!data) return page(t("Factura nu a fost găsită."), 404);

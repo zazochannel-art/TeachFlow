@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowLeft, Award, BarChart3, CircleCheck, Clock3, Flag, Link2, Pencil, Plus, RotateCcw, Send, Target, Trash2, TrendingDown, TrendingUp, Users } from "lucide-react";
 import { Avatar, Card, Field, PageHeader, Pill, Tabs } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/forms";
-import { PendingMigration } from "@/components/PendingMigration";
+import { LoadError } from "@/components/LoadError";
 import { AnswerView } from "@/components/quiz/AnswerView";
 import { OpenGrading } from "@/components/quiz/OpenGrading";
 import { CopyLink, PreviewButton } from "@/components/quiz/SmallClient";
@@ -24,7 +24,7 @@ const tone = (p: number | null) => (p == null ? "gray" : p >= 80 ? "green" : p >
 export default async function QuizDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Params> }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const [ws, data, t] = await Promise.all([loadWorkspace(), loadQuizDetail(id), getT()]);
-  if (!data.ready) return <PendingMigration file="0014" />;
+  if (!data.ready) return <LoadError />;
   if (!data.quiz) notFound();
   const quiz = data.quiz;
   const tz = ws.timezone;

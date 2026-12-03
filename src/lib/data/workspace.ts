@@ -58,15 +58,9 @@ const DAY_MS = 86_400_000;
 /** Payments older than this (and no longer pending) stay out of the workspace. */
 const PAYMENT_HISTORY_DAYS = 400;
 
-/**
- * Runs a lessons query with the newest columns first and falls back to older column lists while
- * a migration is not applied yet (series_id: 0017, summary: 0033).
- */
-async function selectLessons<T extends { error: unknown }>(run: (cols: string) => PromiseLike<T>): Promise<T> {
-  const first = await run(`${LESSON_COLS}, series_id, summary`);
-  if (!first.error) return first;
-  const second = await run(`${LESSON_COLS}, series_id`);
-  return second.error ? run(LESSON_COLS) : second;
+/** Runs a lessons query with every lesson column. */
+function selectLessons<T>(run: (cols: string) => PromiseLike<T>): PromiseLike<T> {
+  return run(`${LESSON_COLS}, series_id, summary`);
 }
 
 const TEACHER_COLS = "user_id, headline, bio, subject_specialties, hourly_rate, currency, email_reminders, parent_reports";

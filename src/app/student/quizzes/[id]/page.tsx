@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarClock, Clock3, ListChecks, RotateCcw, Timer } from "lucide-react";
 import { Card } from "@/components/ui";
-import { PendingMigration } from "@/components/PendingMigration";
+import { LoadError } from "@/components/LoadError";
 import { QuizPlayer } from "@/components/quiz/QuizPlayer";
 import { AnswerView } from "@/components/quiz/AnswerView";
 import { StartQuizButton } from "@/components/quiz/SmallClient";
@@ -29,7 +29,7 @@ export default async function StudentQuiz({ params }: { params: Promise<{ id: st
   const supabase = await createClient();
   if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: rows, error } = await supabase.rpc("quiz_for_student", { p_assignment_id: id });
-  if (error && /quiz_state|does not exist|function/i.test(error.message)) return <PendingMigration file="0014" />;
+  if (error && /quiz_state|does not exist|function/i.test(error.message)) return <LoadError />;
   const quiz = (Array.isArray(rows) ? rows[0] : null) as Row | null;
   if (!quiz) notFound();
   const tz = p.timezone;

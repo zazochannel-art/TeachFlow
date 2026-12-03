@@ -16,7 +16,7 @@ export async function giveReward(_: FormState, formData: FormData): Promise<Form
   const parsed = parseForm(rewardSchema, formData);
   if ("error" in parsed) return parsed;
   const { error } = await ctx.supabase.from("student_rewards").insert({ ...parsed.data, teacher_id: ctx.userId });
-  if (error) return { error: /student_rewards/.test(error.message) ? "Punctele nu sunt activate încă (lipsește migrarea 0015)." : dbError(error) };
+  if (error) return { error: dbError(error) };
   refresh();
   return { ok: "Punctele au fost adăugate." };
 }

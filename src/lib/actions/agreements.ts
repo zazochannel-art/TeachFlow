@@ -5,8 +5,6 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO_STATE, type FormState, dbError, optId, parseForm, refresh, teacherCtx } from "./common";
 
-const NOT_READY = "Acordurile nu sunt activate încă. Aplică supabase/migrations/0040_parent_agreements.sql în Supabase SQL Editor.";
-const missing = (e: { message?: string; code?: string } | null) => Boolean(e && (e.code === "42P01" || e.code === "PGRST205" || e.code === "PGRST202" || /does not exist|schema cache/i.test(e.message ?? "")));
 
 const schema = z.object({
   id: optId,
@@ -30,7 +28,6 @@ export async function saveAgreement(_: FormState, formData: FormData): Promise<F
   const { error } = v.id
     ? await ctx.supabase.from("agreement_templates").update(row).eq("id", v.id).eq("teacher_id", ctx.userId)
     : await ctx.supabase.from("agreement_templates").insert({ ...row, teacher_id: ctx.userId, course_id: v.course_id });
-  if (missing(error)) return { error: NOT_READY };
   if (error?.code === "23505") return { error: v.course_id ? "Cursul are deja un acord. Editează-l pe acela." : "Ai deja un acord general. Editează-l pe acela." };
   if (error) return { error: dbError(error) };
   refresh();
@@ -62,7 +59,6 @@ export async function acceptAgreement(_: FormState, formData: FormData): Promise
   const v = parsed.data;
   const { error } = await supabase.rpc("accept_agreement", { p_student_id: v.student_id, p_template_id: v.template_id, p_version: v.version });
   if (error) {
-    if (missing(error)) return { error: "Acordurile nu sunt activate încă. Anunță profesorul." };
     if (error.message.includes("agreement_changed")) return { error: "Profesorul tocmai a schimbat textul. Reîncarcă pagina și citește varianta nouă." };
     if (error.message.includes("not_allowed") || error.message.includes("agreement_not_found")) return { error: "Nu poți accepta acest acord." };
     return { error: dbError(error) };

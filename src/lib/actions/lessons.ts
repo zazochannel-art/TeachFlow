@@ -66,9 +66,7 @@ export async function saveLesson(_: FormState, formData: FormData): Promise<Form
   let rows: Row[];
   let seriesId: string | null = null;
   if (v.id) {
-    let cur = (await ctx.supabase.from("lessons").select("id, starts_at, series_id").eq("id", v.id).eq("teacher_id", ctx.userId).maybeSingle()).data as { id: string; starts_at: string; series_id?: string | null } | null;
-    // Before migration 0017 there is no series_id column.
-    if (!cur) cur = (await ctx.supabase.from("lessons").select("id, starts_at").eq("id", v.id).eq("teacher_id", ctx.userId).maybeSingle()).data;
+    const cur = (await ctx.supabase.from("lessons").select("id, starts_at, series_id").eq("id", v.id).eq("teacher_id", ctx.userId).maybeSingle()).data as { id: string; starts_at: string; series_id: string | null } | null;
     if (!cur) return { error: "Lecția nu a fost găsită." };
     rows = [{ id: cur.id, ...rowOn(v.date) }];
     if (v.scope === "following" && cur.series_id) {
@@ -104,10 +102,8 @@ export async function saveLesson(_: FormState, formData: FormData): Promise<Form
     const failed = results.find(r => r.error);
     if (failed?.error) return { error: dbError(failed.error) };
   } else {
-    const insert = (withSeries: boolean) => ctx.supabase.from("lessons")
-      .insert(rows.map(r => ({ ...r, teacher_id: ctx.userId, ...(withSeries && seriesId ? { series_id: seriesId } : {}) }))).select("id");
-    let res = await insert(true);
-    if (res.error && seriesId && /series_id/.test(res.error.message)) res = await insert(false);
+    const res = await ctx.supabase.from("lessons")
+      .insert(rows.map(r => ({ ...r, teacher_id: ctx.userId, ...(seriesId ? { series_id: seriesId } : {}) }))).select("id");
     if (res.error) return { error: dbError(res.error) };
     saved = (res.data ?? []) as Array<{ id: string }>;
     notifyLessons(saved.map(r => r.id), "new");
@@ -193,9 +189,7 @@ export async function closeLesson(_: FormState, formData: FormData): Promise<For
   const present = participants.filter(id => ticked.has(id));
   const status = participants.length > 0 && present.length === 0 ? "no_show" : "completed";
 
-  let res = await ctx.supabase.from("lessons").update({ status, summary: v.summary }).eq("id", v.id).eq("teacher_id", ctx.userId);
-  // Before migration 0033 there is no summary column: still close the lesson.
-  if (res.error && /summary/.test(res.error.message)) res = await ctx.supabase.from("lessons").update({ status }).eq("id", v.id).eq("teacher_id", ctx.userId);
+  const res = await ctx.supabase.from("lessons").update({ status, summary: v.summary }).eq("id", v.id).eq("teacher_id", ctx.userId);
   if (res.error) return { error: dbError(res.error) };
 
   if (participants.length) {

@@ -51,7 +51,6 @@ export async function savePackage(_: FormState, formData: FormData): Promise<For
   if (error) {
     // No package: take the payment back too, so it is not left on its own (and no invoice goes out).
     if (payment_id) await ctx.supabase.from("payments").delete().eq("id", payment_id).eq("teacher_id", ctx.userId);
-    if (/lesson_packages/.test(error.message)) return { error: "Pachetele de lecții au nevoie de actualizarea bazei de date (migrarea 0034)." };
     return { error: dbError(error) };
   }
   if (payment_id) emailInvoice(payment_id, v.payment === "paid" ? "paid" : "issued", (await headers()).get("origin"));
