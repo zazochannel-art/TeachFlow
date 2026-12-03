@@ -69,6 +69,15 @@ async function selectLessons<T extends { error: unknown }>(run: (cols: string) =
   return second.error ? run(LESSON_COLS) : second;
 }
 
+const TEACHER_COLS = "user_id, headline, bio, subject_specialties, hourly_rate, currency, email_reminders, parent_reports";
+const STUDENT_COLS = "id, full_name, email, phone, notes, status, created_at, user_id, avatar_url, birth_date, grade_level, goals, parent_name, parent_phone, parent_email";
+
+/** Runs a query with the newest columns, and once more with the older ones if that fails (migration not applied yet). */
+async function withFallback<T extends { error: unknown }>(run: (cols: string) => PromiseLike<T>, cols: string, older: string): Promise<T> {
+  const first = await run(cols);
+  return first.error ? run(older) : first;
+}
+
 /** Verified session claims for this request (deduplicated per render with React cache). */
 const getSession = cache(async () => {
   const supabase = await createClient();
@@ -124,9 +133,13 @@ export const loadWorkspace = cache(async (): Promise<Workspace> => {
   const [role, profile, teacherProfile, subscription, students, courses, enrollments, lessons, counts, homework, messages, payments] = await Promise.all([
     loadRole(supabase, userId),
     supabase.from("profiles").select("full_name, avatar_url, preferred_language, timezone").eq("id", userId).maybeSingle(),
-    supabase.from("teacher_profiles").select("user_id, headline, bio, subject_specialties, hourly_rate, currency, email_reminders, parent_reports").eq("user_id", userId).maybeSingle(),
+    // hidden_features (0042) only once that migration is applied.
+    withFallback(cols => supabase.from("teacher_profiles").select(cols).eq("user_id", userId).maybeSingle(),
+      `${TEACHER_COLS}, hidden_features`, TEACHER_COLS),
     supabase.from("subscriptions").select("plan_code, status, current_period_end").eq("teacher_id", userId).maybeSingle(),
-    readAll<Student>((from, to) => supabase.from("students").select("id, full_name, email, phone, notes, status, created_at, user_id, avatar_url, birth_date, grade_level, goals, parent_name, parent_phone, parent_email").eq("teacher_id", userId).order("full_name").order("id").range(from, to), 20_000),
+    // billing_mode (0042) only once that migration is applied.
+    withFallback(cols => readAll<Student>((from, to) => supabase.from("students").select(cols).eq("teacher_id", userId).order("full_name").order("id").range(from, to) as unknown as PromiseLike<Rows<Student>>, 20_000),
+      `${STUDENT_COLS}, billing_mode`, STUDENT_COLS),
     readAll<Course>((from, to) => supabase.from("courses").select("id, title, description, subject, level, format, price, currency, is_active, created_at, color").eq("teacher_id", userId).order("created_at").order("id").range(from, to), 5000),
     readAll<Enrollment>((from, to) => supabase.from("course_enrollments").select("id, course_id, student_id, enrolled_at, status").eq("teacher_id", userId).order("id").range(from, to), 50_000),
     // series_id (0017) and summary (0033) only once their migrations are applied.

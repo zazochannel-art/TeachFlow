@@ -40,7 +40,7 @@ export function MonthlyBilling({ ws, billing, current, t }: { ws: Workspace; bil
         </span>
       }>{t("Plăți lunare · {month}", { month: name })}</SectionTitle>
       <Card className="p-4 sm:p-5">
-        <p className="mb-4 text-[12px] text-muted">{t("Pentru elevii fără pachet: lecțiile la care au fost prezenți în lună × prețul cursului. Lecțiile acoperite de un pachet nu se facturează.")}</p>
+        <p className="mb-4 text-[12px] text-muted">{t("Pentru elevii care plătesc lunar: lecțiile la care au fost prezenți în lună × prețul cursului. Un pachet acoperă întâi lecțiile lui, iar după ce se termină lecțiile se facturează. Elevii cu plata „doar pachete” sau „manual” nu apar aici (se alege în fișa elevului).")}</p>
         {!billing.ready ? (
           <p className="text-[12px] font-semibold text-[#8a5a00]">{t("Facturarea lunară are nevoie de actualizarea bazei de date (migrarea 0035).")}</p>
         ) : charges.length === 0 ? (

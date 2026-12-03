@@ -39,11 +39,11 @@ export const NAV_COOKIE = "tf-nav";
  * Desktop menu (white in light mode, black in dark mode): wide by default (icon + label on one row, grouped), or collapsed to icons.
  * The choice is kept in the tf-nav cookie so the server renders the right width (no jump).
  */
-export function Sidebar({ badges = {}, admin = false, collapsed: initial = false, upgrade = false }: { badges?: Record<string, number>; admin?: boolean; collapsed?: boolean; upgrade?: boolean }) {
+export function Sidebar({ badges = {}, admin = false, collapsed: initial = false, upgrade = false, hidden = [] }: { badges?: Record<string, number>; admin?: boolean; collapsed?: boolean; upgrade?: boolean; /** hrefs hidden in "Funcții active" */ hidden?: string[] }) {
   const pathname = usePathname();
   const t = useT();
   const [collapsed, setCollapsed] = useState(initial);
-  const items = admin ? [...navItems, { label: "Admin", href: "/admin", icon: ShieldCheck } as const] : navItems;
+  const items = (admin ? [...navItems, { label: "Admin", href: "/admin", icon: ShieldCheck } as const] : [...navItems]).filter(i => !hidden.includes(i.href));
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
   const toggle = () => {
     const next = !collapsed;

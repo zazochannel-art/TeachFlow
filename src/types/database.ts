@@ -24,7 +24,12 @@ export interface TeacherProfile {
   email_reminders?: boolean;
   /** Migration 0013; undefined before it is applied. */
   parent_reports?: boolean;
+  /** Migration 0042: modules the teacher hid from the menu (FeatureKey values). */
+  hidden_features?: string[];
 }
+
+/** How a student pays (migration 0042): monthly bills, lesson packages only, or by hand. */
+export type BillingMode = "monthly" | "package" | "manual";
 
 export interface Student {
   id: string;
@@ -45,6 +50,8 @@ export interface Student {
   parent_name?: string | null;
   parent_phone?: string | null;
   parent_email?: string | null;
+  /** Migration 0042; "monthly" before it is applied. */
+  billing_mode?: BillingMode;
 }
 
 export interface Course {

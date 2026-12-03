@@ -24,6 +24,7 @@ import { FileDown, FileSignature, Target } from "lucide-react";
 import { loadTeacherAgreements } from "@/lib/data/agreements";
 import { agreementState, agreementsFor, stateLabel } from "@/lib/agreements";
 import { StudentTopics } from "@/components/StudentTopics";
+import { hiddenFeatures } from "@/lib/features";
 
 type Params = { q?: string; new?: string; edit?: string; status?: string };
 
@@ -41,6 +42,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const coursesOf = (id: string) => ws.enrollments.filter(e => e.student_id === id && e.status === "active").map(e => courseTitle.get(e.course_id)).filter(Boolean) as string[];
   const editing = sp.edit ? ws.students.find(s => s.id === sp.edit) : undefined;
   const demo = ws.mode === "demo";
+  const off = new Set(hiddenFeatures(ws.teacherProfile?.hidden_features));
   const [parents, extras, editingPays, packages, agreements] = await Promise.all([
     editing && !demo ? loadParents(editing.id) : Promise.resolve([]),
     editing ? loadTeacherExtras() : Promise.resolve(null),
@@ -62,9 +64,9 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
               <input name="q" defaultValue={q} placeholder={t("Caută după nume, email, telefon")} aria-label={t("Caută elevi")} className="min-w-0 flex-1 bg-transparent text-[12px] outline-none sm:w-56 sm:flex-none" />
               {filter !== "active" && <input type="hidden" name="status" value={filter} />}
             </form>
-            {ws.students.length > 0 && <Link href="/students/topics" className="tf-btn-ghost h-11 flex-1 sm:flex-none"><Target className="h-4 w-4" /> {t("Progres pe teme")}</Link>}
-            {ws.students.length > 0 && <Link href="/students/agreements" className="tf-btn-ghost h-11 flex-1 sm:flex-none"><FileSignature className="h-4 w-4" /> {t("Acorduri")}</Link>}
-            {ws.students.length > 0 && <Link href="/students/leaderboard" className="tf-btn-ghost h-11 flex-1 sm:flex-none"><Trophy className="h-4 w-4" /> {t("Clasament")}</Link>}
+            {ws.students.length > 0 && !off.has("topics") && <Link href="/students/topics" className="tf-btn-ghost h-11 flex-1 sm:flex-none"><Target className="h-4 w-4" /> {t("Progres pe teme")}</Link>}
+            {ws.students.length > 0 && !off.has("agreements") && <Link href="/students/agreements" className="tf-btn-ghost h-11 flex-1 sm:flex-none"><FileSignature className="h-4 w-4" /> {t("Acorduri")}</Link>}
+            {ws.students.length > 0 && !off.has("leaderboard") && <Link href="/students/leaderboard" className="tf-btn-ghost h-11 flex-1 sm:flex-none"><Trophy className="h-4 w-4" /> {t("Clasament")}</Link>}
             {ws.students.length > 0 && <a href="/students/export" download className="tf-btn-ghost h-11 flex-1 sm:flex-none" title={t("Descarcă lista de elevi (CSV, se deschide în Excel)")}><Download className="h-4 w-4" /> {t("Exportă")}</a>}
             {ws.courses.length > 0 && <Link href="/courses?join=1" className="tf-btn-ghost h-11 flex-1 sm:flex-none" title={t("Un link pe care elevii îl deschid și își fac singuri contul")}><Link2 className="h-4 w-4" /> {t("Link de înscriere")}</Link>}
             <Link href="/students?new=1" className="tf-btn h-11 flex-1 sm:flex-none"><Plus className="h-4 w-4" /> {t("Elev nou")}</Link>
@@ -162,6 +164,13 @@ function StudentForm({ ws, demo, student, t }: { ws: Workspace; demo: boolean; s
       <Field label={t("Telefon")} htmlFor="phone"><input id="phone" name="phone" type="tel" defaultValue={student?.phone ?? ""} className="tf-input" /></Field>
       <Field label={t("Status")} htmlFor="status">
         <select id="status" name="status" defaultValue={student?.status ?? "active"} className="tf-input"><option value="active">{t("Activ")}</option><option value="inactive">{t("Inactiv")}</option></select>
+      </Field>
+      <Field label={t("Cum plătește")} htmlFor="billing_mode" wide>
+        <select id="billing_mode" name="billing_mode" defaultValue={student?.billing_mode ?? "monthly"} className="tf-input">
+          <option value="monthly">{t("Lunar, pe lecțiile făcute (un pachet se folosește întâi)")}</option>
+          <option value="package">{t("Doar cu pachete de lecții")}</option>
+          <option value="manual">{t("Manual (înregistrez eu plățile)")}</option>
+        </select>
       </Field>
       {!student && (
         <Field label={t("Înscrie la curs (opțional)")} htmlFor="course_id">
