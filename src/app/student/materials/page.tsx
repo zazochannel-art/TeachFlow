@@ -8,7 +8,7 @@ import { colorOf } from "@/lib/data/derive";
 import { colorVar } from "@/lib/colors";
 import { formatSize, isImage, storedFiles } from "@/lib/files";
 import { getT } from "@/lib/i18n/server";
-import { PendingMigration } from "@/components/PendingMigration";
+import { LoadError } from "@/components/LoadError";
 
 /** Materials the teachers shared with the student's courses (migration 0013). */
 export default async function StudentMaterials() {
@@ -26,7 +26,7 @@ export default async function StudentMaterials() {
       <h1 className="text-[22px] font-display font-bold tracking-tight">{t("Materiale")}</h1>
       <p className="mt-1 text-[13px] text-muted">{t("Fișele, prezentările și linkurile de la profesori, pe cursuri.")}</p>
       <div className="mt-6">
-        {!lib.ready && <PendingMigration />}
+        {!lib.ready && <LoadError />}
         {boards.length > 0 && (
           <section className="mb-7" data-testid="board-pdfs">
             <h2 className="mb-3 flex items-center gap-2 text-[15px] font-extrabold"><Presentation className="h-4 w-4 text-primary-2" />{t("Tabla de la lecții")}</h2>

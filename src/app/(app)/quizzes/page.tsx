@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Archive, ArchiveRestore, BarChart3, Copy, GitBranch, Pencil, ListChecks, Plus, Search, Users } from "lucide-react";
 import { Card, DemoNotice, EmptyState, PageHeader, Pill, Tabs } from "@/components/ui";
 import { ConfirmSubmit, SubmitButton } from "@/components/forms";
-import { PendingMigration } from "@/components/PendingMigration";
+import { LoadError } from "@/components/LoadError";
 import { loadWorkspace } from "@/lib/data/workspace";
 import { loadTeacherQuizzes } from "@/lib/data/quizzes";
 import { deleteQuiz, duplicateQuiz, setQuizStatus } from "@/lib/actions/quizzes";
@@ -45,7 +45,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
     <div>
       <PageHeader title={t("Teste")} subtitle={t("Creează teste, publică-le elevilor și vezi rezultatele corectate automat.")}
         action={data.ready && <Link href="/quizzes/new" className="tf-btn"><Plus className="h-4 w-4" /> {t("Test nou")}</Link>} />
-      {!data.ready && <PendingMigration file="0014" />}
+      {!data.ready && <LoadError />}
 
       {data.ready && (
         <>

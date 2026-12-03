@@ -3,8 +3,6 @@
 import { cleanTopic, isTopicStatus, nextStatus, type TopicStatus } from "@/lib/topics";
 import { DEMO_STATE, type FormState, dbError, refresh, teacherCtx } from "./common";
 
-const MISSING = "Progresul pe teme nu este activat încă (lipsește migrarea 0039).";
-const missing = (e: { message?: string; code?: string }) => e.code === "42P01" || /student_topics/.test(e.message ?? "");
 
 /**
  * Adds a topic for one student, or for every active student of a course (the grid's new column).
@@ -29,7 +27,7 @@ export async function addTopic(_: FormState, formData: FormData): Promise<FormSt
     studentIds.map(student_id => ({ teacher_id: ctx.userId, student_id, course_id: courseId, topic, status })),
     { onConflict: "student_id,topic", ignoreDuplicates: true }
   );
-  if (error) return { error: missing(error) ? MISSING : dbError(error) };
+  if (error) return { error: dbError(error) };
   refresh();
   return { ok: "Tema a fost adăugată." };
 }

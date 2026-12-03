@@ -16,7 +16,7 @@ export async function createMonthBills(_: FormState, formData: FormData): Promis
   if (!isMonthKey(month)) return { error: "Alege luna." };
   const tz = await teacherTimezone(ctx);
   const billing = await readMonthBilling(ctx.supabase, ctx.userId, month, tz);
-  if (!billing.ready) return { error: "Facturarea lunară are nevoie de actualizarea bazei de date (migrarea 0035)." };
+  if (!billing.ready) return { error: "Nu am putut încărca datele. Reîncarcă pagina peste câteva secunde." };
   const todo = billing.charges.filter(c => !billing.billed.has(chargeKey(c)));
   if (!todo.length) return { ok: "Nu sunt plăți noi de creat pentru luna aceasta." };
   const { error } = await insertMonthBills(ctx.supabase, ctx.userId, month, todo);

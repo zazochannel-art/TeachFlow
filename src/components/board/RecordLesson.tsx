@@ -118,9 +118,7 @@ export function RecordLesson({ lessonId, live }: { lessonId: string; live: boole
         ? await supabase.from("lesson_recordings").insert({ lesson_id: lessonId, mime: rec.mime }).select("id").single()
         : { data: null, error: { message: "no client" } };
       if (e || !data) {
-        setError(/lesson_recordings/.test(e?.message ?? "")
-          ? t("Înregistrările nu sunt activate încă: aplică în Supabase (SQL Editor) migrarea 0029_lesson_recordings.sql.")
-          : t("Nu am putut porni înregistrarea. Încearcă din nou."));
+        setError(t("Nu am putut porni înregistrarea. Încearcă din nou."));
         setStatus("idle");
         return;
       }

@@ -16,7 +16,7 @@ export async function saveHomeworkCorrection(homeworkId: string, source: string,
   const [ref] = parseFileRefs([file], `hw/${ctx.userId}/`);
   if (!ref || typeof homeworkId !== "string" || typeof source !== "string") return "Nu am putut salva corectura. Încearcă din nou.";
   const { data: h, error } = await ctx.supabase.from("homework").select("id, submission_files, corrected_files").eq("id", homeworkId).eq("teacher_id", ctx.userId).maybeSingle();
-  if (error) return /corrected_files/.test(error.message) ? "Corectarea pe poză nu este activată încă (lipsește migrarea 0039)." : "Nu am putut salva corectura. Încearcă din nou.";
+  if (error) return "Nu am putut salva corectura. Încearcă din nou.";
   if (!h) return "Tema nu a fost găsită.";
   const fromStudent = storedFiles(h.submission_files).some(f => f.path === source);
   const fromCorrection = correctedFiles(h.corrected_files).find(f => f.path === source);

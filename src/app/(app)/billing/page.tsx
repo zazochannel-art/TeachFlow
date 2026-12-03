@@ -29,21 +29,13 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   let order: PlanOrder | null = null;
   let settings: BillingSettings | null = null;
   let notReady = false;
-  let needs032 = false;
   if (supabase && userId) {
     const [o, s] = await Promise.all([
       supabase.from("plan_requests").select("id, plan_code, billing_period, amount, reference, paid_at, created_at").eq("teacher_id", userId).eq("status", "pending").maybeSingle(),
       supabase.from("billing_settings").select("recipient_name, mia_phone, iban, bank_name, note").maybeSingle()
     ]);
-    if (o.error) {
-      // Before 0032 the new columns are missing; fall back to the old request without payment details.
-      if (/reference|amount|paid_at/.test(o.error.message)) {
-        needs032 = true;
-        const old = await supabase.from("plan_requests").select("id, plan_code, billing_period, created_at").eq("teacher_id", userId).eq("status", "pending").maybeSingle();
-        order = old.data ? { ...(old.data as Omit<PlanOrder, "amount" | "reference" | "paid_at">), amount: null, reference: null, paid_at: null } : null;
-      } else notReady = true;
-    } else order = (o.data as PlanOrder | null) ?? null;
-    if (s.error) needs032 = true;
+    if (o.error) notReady = true;
+    else order = (o.data as PlanOrder | null) ?? null;
     settings = (s.data as BillingSettings | null) ?? null;
   }
   const payable = canPay(settings);
@@ -83,10 +75,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         </div>
       )}
       {notReady && !demo && (
-        <div className="mb-6 rounded-card border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">{t("Aplică migrarea 0005_manual_billing.sql în Supabase pentru abonamente.")}</div>
-      )}
-      {needs032 && !notReady && !demo && ws.isAdmin && (
-        <div className="mb-6 rounded-card border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">{t("Aplică migrarea 0032_buy_subscription.sql în Supabase pentru plata abonamentelor.")}</div>
+        <div className="mb-6 rounded-card border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">{t("Nu am putut încărca datele. Reîncarcă pagina peste câteva secunde.")}</div>
       )}
 
       {order && <OrderCard order={order} settings={payable ? settings : null} money={money} date={date} t={t} />}

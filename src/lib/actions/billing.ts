@@ -7,8 +7,6 @@ import { DEMO_STATE, type FormState, parseForm, dbError, optText } from "./commo
 import { pushToUsers, serviceClient } from "@/lib/push/server";
 import { planOf } from "@/lib/plans";
 
-const MIGRATION_MSG = "Aplică migrarea 0005_manual_billing.sql în Supabase pentru abonamente.";
-const MIGRATION_032 = "Aplică migrarea 0032_buy_subscription.sql în Supabase pentru plata abonamentelor.";
 
 const requestSchema = z.object({
   plan_code: z.enum(["starter", "pro", "premium"]),
@@ -25,7 +23,6 @@ export async function requestPlan(_: FormState, formData: FormData): Promise<For
   const { error } = await supabase.from("plan_requests").insert(parsed.data);
   if (error) {
     if (error.code === "23505") return { error: "Ai deja o cerere în așteptare." };
-    if (error.code === "42P01" || /plan_requests/.test(error.message)) return { error: MIGRATION_MSG };
     return { error: dbError(error) };
   }
   revalidatePath("/billing");
@@ -100,7 +97,7 @@ export async function adminSaveBillingSettings(_: FormState, formData: FormData)
   const { error } = await supabase.rpc("admin_save_billing_settings", {
     p_recipient: v.recipient_name ?? "", p_phone: v.mia_phone ?? "", p_iban: v.iban ?? "", p_bank: v.bank_name ?? "", p_note: v.note ?? ""
   });
-  if (error) return { error: error.message.includes("admin_save_billing_settings") ? MIGRATION_032 : dbError(error) };
+  if (error) return { error: dbError(error) };
   revalidatePath("/admin");
   revalidatePath("/billing");
   return { ok: "Datele de plată au fost salvate." };
