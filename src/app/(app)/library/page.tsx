@@ -3,7 +3,7 @@ import { BookOpenCheck, ClipboardList, Download, ExternalLink, FileText, ImageIc
 import { Card, DemoNotice, EmptyState, Field, PageHeader, Panel, Pill } from "@/components/ui";
 import { ActionForm, ConfirmSubmit, SubmitButton } from "@/components/forms";
 import { FileAttach } from "@/components/FileAttach";
-import { PendingMigration } from "@/components/PendingMigration";
+import { LoadError } from "@/components/LoadError";
 import { loadWorkspace } from "@/lib/data/workspace";
 import { loadTeacherLibrary } from "@/lib/data/library";
 import { signFiles } from "@/lib/data/files";
@@ -60,7 +60,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
           <Link href="/library/exercises" className="tf-btn-ghost"><BookOpenCheck className="h-4 w-4" /> {t("Bancă de exerciții")}</Link>
           {lib.ready && <Link href={withQ("new=file")} className="tf-btn"><Plus className="h-4 w-4" /> {t("Adaugă material")}</Link>}
         </div>} />
-      {!lib.ready && <PendingMigration />}
+      {!lib.ready && <LoadError />}
 
       {lib.ready && (adding || editing) && (
         <Panel title={editing ? t("Editează materialul") : t("Material nou")} closeHref={here}

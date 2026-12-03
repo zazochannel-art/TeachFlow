@@ -16,7 +16,7 @@ type Entry = { id: string; group: string; label: string; hint?: string; icon: Lu
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** Ctrl+K / ⌘K: jump to any page, student or course, or start a common action. */
-export function CommandPalette({ students, courses }: { students: Array<{ id: string; name: string }>; courses: Array<{ id: string; title: string }> }) {
+export function CommandPalette({ students, courses, hidden = [] }: { students: Array<{ id: string; name: string }>; courses: Array<{ id: string; title: string }>; hidden?: string[] }) {
   const t = useT();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -43,16 +43,16 @@ export function CommandPalette({ students, courses }: { students: Array<{ id: st
       { id: "a-course", group: t("Acțiuni"), label: t("Curs nou"), icon: BookOpen, run: go("/courses/new") },
       { id: "a-homework", group: t("Acțiuni"), label: t("Temă nouă"), icon: ClipboardPlus, run: go("/homework?new=1") },
       { id: "a-pay", group: t("Acțiuni"), label: t("Înregistrează plată"), icon: Wallet, run: go("/payments?new=1") },
-      { id: "a-quiz", group: t("Acțiuni"), label: t("Test nou"), icon: ListChecks, run: go("/quizzes/new") },
+      ...(hidden.includes("/quizzes") ? [] : [{ id: "a-quiz", group: t("Acțiuni"), label: t("Test nou"), icon: ListChecks, run: go("/quizzes/new") }]),
       { id: "a-theme", group: t("Acțiuni"), label: t("Schimbă tema (luminos / întunecat)"), icon: Moon, run: () => applyTheme(document.documentElement.classList.contains("dark") ? "light" : "dark") },
       ...LANGS.filter(l => l !== t.lang).map(l => ({ id: `a-lang-${l}`, group: t("Acțiuni"), label: `${t("Schimbă limba")}: ${LANG_NAMES[l]}`, icon: Globe, run: () => { const f = new FormData(); f.set("lang", l); void setLanguage(f); } })),
       { id: "a-accent", group: t("Acțiuni"), label: t("Alege culoarea de accent"), icon: Palette, run: go("/settings#aspect") }
     ];
-    const pages: Entry[] = navItems.map(n => ({ id: `p-${n.href}`, group: t("Pagini"), label: t(n.label), icon: n.icon, run: go(n.href) }));
+    const pages: Entry[] = navItems.filter(n => !hidden.includes(n.href)).map(n => ({ id: `p-${n.href}`, group: t("Pagini"), label: t(n.label), icon: n.icon, run: go(n.href) }));
     const people: Entry[] = students.map(s => ({ id: `s-${s.id}`, group: t("Elevi"), label: s.name, hint: t("Fișa elevului"), icon: GraduationCap, run: go(`/students?edit=${s.id}`) }));
     const crs: Entry[] = courses.map(c => ({ id: `c-${c.id}`, group: t("Cursuri"), label: c.title, icon: BookOpen, run: go(`/courses#${c.id}`) }));
     return [...actions, ...pages, ...people, ...crs];
-  }, [t, router, students, courses]);
+  }, [t, router, students, courses, hidden]);
 
   const shown = useMemo(() => {
     const f = fold(q.trim());

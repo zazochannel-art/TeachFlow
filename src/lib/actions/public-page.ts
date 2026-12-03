@@ -39,7 +39,6 @@ export async function savePublicPage(_: FormState, formData: FormData): Promise<
   }).eq("user_id", ctx.userId);
   if (error) {
     if (/public_slug_idx|duplicate key/.test(error.message)) return { error: "Adresa aceasta este deja folosită de alt profesor. Alege alta." };
-    if (/public_/.test(error.message)) return { error: "Pagina publică nu este activată încă (lipsește migrarea 0015)." };
     return { error: dbError(error) };
   }
   // Courses shown on the page: the checked ones among the teacher's courses.
@@ -237,7 +236,7 @@ export async function saveBooking(_: FormState, formData: FormData): Promise<For
     booking_enabled: on, booking_minutes: parsed.data.booking_minutes, booking_notice_hours: parsed.data.booking_notice_hours,
     booking_days: parsed.data.booking_days, booking_hours: hours.hours
   }).eq("user_id", ctx.userId);
-  if (error) return { error: /booking_/.test(error.message) ? "Programarea online nu este activată încă (lipsește migrarea 0027)." : dbError(error) };
+  if (error) return { error: dbError(error) };
   refresh();
   return { ok: on ? "Programarea online este activă." : "Programarea online este oprită." };
 }

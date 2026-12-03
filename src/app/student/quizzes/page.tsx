@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, ListChecks } from "lucide-react";
 import { Card, DemoNotice, EmptyState, Pill, SectionTitle } from "@/components/ui";
-import { PendingMigration } from "@/components/PendingMigration";
+import { LoadError } from "@/components/LoadError";
 import { loadStudentPortal } from "@/lib/data/student";
 import { loadMyQuizAssignments } from "@/lib/data/quizzes";
 import { percent } from "@/lib/quiz";
@@ -40,7 +40,7 @@ export default async function StudentQuizzes() {
       <h1 className="text-[22px] font-display font-bold tracking-tight">{t("Teste")}</h1>
       <p className="mt-1 text-[13px] text-muted">{t("Rezolvă testele de la profesori. Nota apare imediat după ce trimiți.")}</p>
       <div className="mt-6">
-        {!data.ready && <PendingMigration file="0014" />}
+        {!data.ready && <LoadError />}
         {data.ready && data.assignments.length === 0 && <EmptyState icon={ListChecks} title={t("Niciun test deocamdată")} text={t("Când profesorul îți dă un test, îl găsești aici și primești o notificare.")} />}
         {todo.length > 0 && (<><SectionTitle>{t("De rezolvat")}</SectionTitle><Card className="mb-8 divide-y divide-line overflow-hidden">{todo.map(row)}</Card></>)}
         {done.length > 0 && (<><SectionTitle>{t("Rezultate")}</SectionTitle><Card className="divide-y divide-line overflow-hidden">{done.map(row)}</Card></>)}

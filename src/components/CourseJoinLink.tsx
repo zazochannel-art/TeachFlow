@@ -30,7 +30,7 @@ export function CourseJoinLink({ courseId, courseTitle, url, active, joins, cour
   }
 
   if (!ready && !demo) {
-    return <p className="rounded-xl bg-[#fff8e8] p-3 text-[12px] text-[#7a5410]">{t("Aplică migrarea 0031 în Supabase ca să poți crea linkuri de înscriere.")}</p>;
+    return <p className="rounded-xl bg-[#fff8e8] p-3 text-[12px] text-[#7a5410]">{t("Nu am putut încărca datele. Reîncarcă pagina peste câteva secunde.")}</p>;
   }
 
   return (

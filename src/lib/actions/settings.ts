@@ -94,7 +94,20 @@ export async function saveInvoiceSettings(_: FormState, formData: FormData): Pro
     invoice_bank: v.invoice_bank || null, invoice_iban: v.invoice_iban || null, invoice_note: v.invoice_note || null,
     invoice_prefix: v.invoice_prefix, invoice_email: v.invoice_email === "on"
   }).eq("user_id", userId);
-  if (error) return { error: /invoice_/.test(error.message) ? "Facturile nu sunt activate încă (lipsește migrarea 0015)." : dbError(error) };
+  if (error) return { error: dbError(error) };
   revalidatePath("/", "layout");
   return { ok: "Datele pentru facturi au fost salvate." };
+}
+
+/** "Funcții active" (migration 0042): the modules left unticked are hidden from the menu and buttons. */
+export async function saveFeatures(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase, userId } = await requireTeacher();
+  if (!supabase || !userId) return { error: DEMO_MSG };
+  const { FEATURES } = await import("@/lib/features");
+  const on = new Set(formData.getAll("on").map(String));
+  const hidden = FEATURES.filter(f => !on.has(f.key)).map(f => f.key);
+  const { error } = await supabase.from("teacher_profiles").update({ hidden_features: hidden }).eq("user_id", userId);
+  if (error) return { error: /hidden_features/.test(error.message) ? "Funcțiile active au nevoie de actualizarea bazei de date (migrarea 0042)." : dbError(error) };
+  revalidatePath("/", "layout");
+  return { ok: "Meniul a fost actualizat." };
 }

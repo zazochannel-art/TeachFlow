@@ -14,7 +14,9 @@ const studentSchema = z.object({
   phone: optText(40),
   notes: optText(1000),
   status: z.enum(["active", "inactive"]).default("active"),
-  course_id: optId
+  course_id: optId,
+  /** Migration 0042. */
+  billing_mode: z.enum(["monthly", "package", "manual"]).optional()
 });
 
 const optEmail = z.string().trim().max(200).optional().transform(v => (v ? v : null)).refine(v => !v || /^\S+@\S+\.\S+$/.test(v), "Emailul părintelui este invalid.");
@@ -48,7 +50,8 @@ export async function saveStudent(_: FormState, formData: FormData): Promise<For
   if (!ctx) return DEMO_STATE;
   const parsed = parseForm(studentSchema, formData);
   if ("error" in parsed) return parsed;
-  const { id, course_id, ...base } = parsed.data;
+  const { id, course_id, billing_mode: mode, ...rest } = parsed.data;
+  const base = { ...rest, ...(mode ? { billing_mode: mode } : {}) };
   let fields: typeof base & Partial<z.infer<typeof profileSchema>> = base;
   if (formData.has("grade_level")) {
     const extra = parseForm(profileSchema, formData);
@@ -69,11 +72,17 @@ export async function saveStudent(_: FormState, formData: FormData): Promise<For
     }
   }
 
+  // Before migration 0042 there is no billing_mode column: save the rest.
+  const noMode = (e: { message: string } | null) => Boolean(e && /billing_mode/.test(e.message));
+  const withoutMode = Object.fromEntries(Object.entries(fields).filter(([k]) => k !== "billing_mode")) as typeof fields;
   if (id) {
-    const { error } = await ctx.supabase.from("students").update(fields).eq("id", id).eq("teacher_id", ctx.userId);
+    let { error } = await ctx.supabase.from("students").update(fields).eq("id", id).eq("teacher_id", ctx.userId);
+    if (noMode(error)) ({ error } = await ctx.supabase.from("students").update(withoutMode).eq("id", id).eq("teacher_id", ctx.userId));
     if (error) return { error: await studentError(error.message) };
   } else {
-    const { data, error } = await ctx.supabase.from("students").insert({ ...fields, teacher_id: ctx.userId }).select("id").single();
+    let res = await ctx.supabase.from("students").insert({ ...fields, teacher_id: ctx.userId }).select("id").single();
+    if (noMode(res.error)) res = await ctx.supabase.from("students").insert({ ...withoutMode, teacher_id: ctx.userId }).select("id").single();
+    const { data, error } = res;
     if (error) return { error: await studentError(error.message) };
     if (course_id) {
       const enr = await ctx.supabase.from("course_enrollments").insert({ teacher_id: ctx.userId, course_id, student_id: data.id });

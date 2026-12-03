@@ -66,6 +66,11 @@ describe("monthly bills", () => {
     expect(none).toEqual([]);
   });
 
+  it("leaves out the students who pay by package or by hand", () => {
+    const charges = monthlyCharges({ ...base, notMonthly: ["a", "c"] });
+    expect(charges.map(c => c.student_id).sort()).toEqual(["b", "late"]);
+  });
+
   it("makes the bills due on the 10th of the next month", () => {
     expect(billDueDate("2026-11")).toBe("2026-12-10");
     expect(billDueDate("2026-12")).toBe("2027-01-10");

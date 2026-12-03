@@ -40,10 +40,6 @@ const ERRORS: Record<string, string> = {
 function friendly(message: string) {
   const key = Object.keys(ERRORS).find(k => message.includes(k));
   if (key) return ERRORS[key];
-  if (/submit_homework_files/.test(message)) return "Predarea cu fișiere nu este activată încă (lipsește migrarea 0010).";
-  if (/request_lesson_move/.test(message)) return "Cererile de mutare nu sunt activate încă (lipsește migrarea 0036).";
-  if (/parent|update_my_phone/.test(message) && /function .* does not exist|schema cache/i.test(message)) return "Funcția nu este activată încă (lipsește migrarea 0012).";
-  if (/function .* does not exist|schema cache/i.test(message)) return "Portalul elevilor nu este activat încă (lipsește migrarea 0003).";
   return dbError({ message });
 }
 
@@ -72,7 +68,6 @@ export async function joinCourse(_: FormState, formData: FormData): Promise<Form
   if (!supabase) return { error: "Configurează Supabase pentru a folosi invitațiile." };
   const { error } = await supabase.rpc("join_course", { p_token: token });
   if (error) {
-    if (/join_course/.test(error.message) && /function .* does not exist|schema cache/i.test(error.message)) return { error: "Înscrierea prin link nu este activată încă (lipsește migrarea 0031)." };
     return { error: friendly(error.message) };
   }
   revalidatePath("/", "layout");

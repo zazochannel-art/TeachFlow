@@ -19,7 +19,8 @@ import { vapidPublicKey } from "@/lib/push/server";
 import { loadTeacherExtras } from "@/lib/data/teacher-extras";
 import { ActionForm } from "@/components/forms";
 import { Field } from "@/components/ui";
-import { saveInvoiceSettings } from "@/lib/actions/settings";
+import { saveFeatures, saveInvoiceSettings } from "@/lib/actions/settings";
+import { FEATURES, hiddenFeatures } from "@/lib/features";
 import { AccountData } from "@/components/AccountData";
 import { LoadSamplesButton, RemoveSamplesButton } from "@/components/SampleData";
 import { hasSampleData } from "@/lib/sample";
@@ -114,6 +115,18 @@ export default async function SettingsPage() {
               <button className="tf-btn-ghost w-full"><LogOut className="h-4 w-4" /> {t("Deconectare")}</button>
             </form>
           )}
+        </Card>
+        <div id="functii" className="mt-7 scroll-mt-6"><SectionTitle>{t("Funcții active")}</SectionTitle></div>
+        <Card className="p-5">
+          <p className="mb-3 text-[12px] text-muted">{t("Debifează ce nu folosești: dispare din meniu și din butoane. Datele rămân, iar o poți reactiva oricând.")}</p>
+          <ActionForm action={saveFeatures} demo={ws.mode === "demo"} submitLabel={t("Salvează")} className="grid gap-2">
+            {FEATURES.map(f => (
+              <label key={f.key} className="flex cursor-pointer items-start gap-3 rounded-xl px-2 py-1.5 hover:bg-soft">
+                <input type="checkbox" name="on" value={f.key} defaultChecked={!hiddenFeatures(ws.teacherProfile?.hidden_features).includes(f.key)} className="mt-0.5 h-4 w-4 accent-[var(--color-primary)]" />
+                <span><span className="block text-[13px] font-bold">{t(f.label)}</span><span className="block text-[12px] text-muted">{t(f.hint)}</span></span>
+              </label>
+            ))}
+          </ActionForm>
         </Card>
         <div className="mt-7"><SectionTitle>{t("Notificări pe telefon")}</SectionTitle></div>
         <Card className="p-5"><PushToggle publicKey={ws.mode === "live" ? vapidPublicKey() : null} /></Card>

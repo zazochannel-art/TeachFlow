@@ -37,11 +37,11 @@ export default async function AdminPage() {
   return (
     <div>
       <PageHeader title={t("Administrare abonamente")} subtitle={`${t("{n} profesori · {open} cereri în așteptare", { n: rows.length, open })}${paid ? ` · ${t("{n} plătite, de confirmat", { n: paid })}` : ""}`} />
-      {error && <div className="mb-6 rounded-card border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">{t("Aplică migrarea 0005_manual_billing.sql în Supabase pentru abonamente.")} ({error.message})</div>}
+      {error && <div className="mb-6 rounded-card border border-[#f3dfb3] bg-[#fff8e8] p-4 text-[12px] text-[#7a5410]">{t("Nu am putut încărca datele. Reîncarcă pagina peste câteva secunde.")} ({error.message})</div>}
 
       <details className="mb-6 rounded-card border border-line bg-panel p-5" open={!settings?.mia_phone && !settings?.iban}>
         <summary className="cursor-pointer text-[14px] font-extrabold">{t("Datele tale de plată")}</summary>
-        <p className="mt-1 text-[12px] text-muted">{billing.error ? t("Aplică migrarea 0032_buy_subscription.sql în Supabase pentru plata abonamentelor.") : t("Profesorii le văd când cumpără un plan. Completează cel puțin telefonul pentru MIA sau IBAN-ul.")}</p>
+        <p className="mt-1 text-[12px] text-muted">{billing.error ? t("Nu am putut încărca datele. Reîncarcă pagina peste câteva secunde.") : t("Profesorii le văd când cumpără un plan. Completează cel puțin telefonul pentru MIA sau IBAN-ul.")}</p>
         <div className="mt-4">
           <ActionForm action={adminSaveBillingSettings} submitLabel={t("Salvează datele de plată")} className="grid gap-3 sm:grid-cols-2">
             <input name="recipient_name" defaultValue={settings?.recipient_name ?? ""} placeholder={t("Numele destinatarului")} aria-label={t("Numele destinatarului")} className="tf-input" />

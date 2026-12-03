@@ -22,6 +22,8 @@ export interface BillingInput {
   packages: Pick<LessonPackage, "student_id" | "course_id" | "starts_at" | "created_at" | "lessons_total">[];
   /** ISO start of the billed month; lessons before it are not billed. Default: bill every lesson given. */
   billFrom?: string;
+  /** Students who do not get monthly bills (billing_mode "package" or "manual", migration 0042). */
+  notMonthly?: readonly string[];
 }
 
 /**
@@ -70,6 +72,7 @@ export function monthlyCharges(input: BillingInput): Charge[] {
     w.left--;
     return true;
   };
+  const skip = new Set(input.notMonthly ?? []);
   const out = new Map<string, Charge>();
   // Oldest first, so the package's lessons are the first ones after it starts.
   const lessons = [...input.lessons].sort((a, b) => a.starts_at.localeCompare(b.starts_at) || a.id.localeCompare(b.id));
@@ -79,7 +82,7 @@ export function monthlyCharges(input: BillingInput): Charge[] {
     const billed = !input.billFrom || l.starts_at >= input.billFrom;
     for (const sid of new Set(billedStudents(l, input))) {
       // Counted against the package like on the package card, also when the course has no price.
-      if (cover(sid, l.course_id, l.starts_at) || !billed) continue;
+      if (cover(sid, l.course_id, l.starts_at) || !billed || skip.has(sid)) continue;
       if (!c || c.price == null || c.price <= 0) continue;
       const key = `${sid}|${c.id}`;
       const cur = out.get(key) ?? { student_id: sid, course_id: c.id, lessons: 0, price: Number(c.price), amount: 0, currency: c.currency };

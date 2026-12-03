@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { QuizBuilder } from "@/components/quiz/QuizBuilder";
-import { PendingMigration } from "@/components/PendingMigration";
+import { LoadError } from "@/components/LoadError";
 import { loadWorkspace, requireTeacher } from "@/lib/data/workspace";
 import { loadQuizDetail } from "@/lib/data/quizzes";
 import { signPaths } from "@/lib/data/files";
@@ -13,7 +13,7 @@ import { getT } from "@/lib/i18n/server";
 export default async function EditQuizPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [ws, session, data, t] = await Promise.all([loadWorkspace(), requireTeacher(), loadQuizDetail(id), getT()]);
-  if (!data.ready) return <PendingMigration file="0014" />;
+  if (!data.ready) return <LoadError />;
   if (!data.quiz) notFound();
   const quiz = data.quiz;
   const images = await signPaths(quiz.questions.map(q => q.image));

@@ -22,7 +22,6 @@ export async function submitReview(_: FormState, formData: FormData): Promise<Fo
   const v = parsed.data;
   const { error } = await supabase.rpc("submit_teacher_review", { p_student_id: v.student_id, p_rating: v.rating, p_body: v.body, p_name: v.name });
   if (error) {
-    if (/submit_teacher_review/.test(error.message) && /does not exist|schema cache/i.test(error.message)) return { error: "Recenziile nu sunt activate încă (lipsește migrarea 0039)." };
     if (error.message.includes("not_allowed")) return { error: "Nu poți scrie o recenzie pentru acest profesor." };
     return { error: dbError(error) };
   }

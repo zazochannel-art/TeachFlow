@@ -42,7 +42,7 @@ export function AvatarUpload({ name, src, studentId = "", size = 72, disabled = 
       // The bucket is public, so the address itself must not be guessable: a random part, not only the time.
       const path = `${uid}/${studentId ? `s-${studentId}` : "me"}-${Date.now().toString(36)}-${newId()}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
       const up = await supabase.storage.from(AVATARS_BUCKET).upload(path, blob, { contentType: blob.type, upsert: true });
-      if (up.error) { setError(t("Poza nu a putut fi încărcată. Verifică dacă migrarea 0011 este aplicată.")); return; }
+      if (up.error) { setError(t("Poza nu a putut fi încărcată. Încearcă din nou.")); return; }
       const url = supabase.storage.from(AVATARS_BUCKET).getPublicUrl(path).data.publicUrl;
       const res = await saveAvatar(studentId, url);
       if (res.error) { setError(t(res.error)); return; }
