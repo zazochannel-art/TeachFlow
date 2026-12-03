@@ -13,15 +13,20 @@ export interface Charge {
 export interface BillingInput {
   courses: Pick<Course, "id" | "price" | "currency">[];
   enrollments: Pick<Enrollment, "course_id" | "student_id" | "enrolled_at" | "status">[];
-  /** Lessons of the month; only completed ones are billed. */
+  /**
+   * Completed lessons to look at. Lessons before `billFrom` are only counted against the packages
+   * (so a package that ran out earlier is known to be used up); only the others are billed.
+   */
   lessons: Pick<Lesson, "id" | "course_id" | "student_id" | "starts_at" | "status">[];
   attendance: LessonAttendance[];
-  packages: Pick<LessonPackage, "student_id" | "course_id" | "starts_at" | "created_at">[];
+  packages: Pick<LessonPackage, "student_id" | "course_id" | "starts_at" | "created_at" | "lessons_total">[];
+  /** ISO start of the billed month; lessons before it are not billed. Default: bill every lesson given. */
+  billFrom?: string;
 }
 
 /**
- * Lessons a package pays for: from its start until the next package of the same student and
- * course. Students who pay by package are not billed for those lessons.
+ * Package windows: a package pays for its student's lessons from its start until the next package
+ * of the same student and course, and at most `lessons_total` of them. Lessons after that are billed.
  */
 function packageWindows(packages: BillingInput["packages"]) {
   const byKey = new Map<string, BillingInput["packages"]>();
@@ -29,10 +34,13 @@ function packageWindows(packages: BillingInput["packages"]) {
     const key = `${p.student_id}|${p.course_id ?? ""}`;
     byKey.set(key, [...(byKey.get(key) ?? []), p]);
   }
-  const windows: Array<{ student_id: string; course_id: string | null; from: string; to: string | null }> = [];
+  const windows: Array<{ student_id: string; course_id: string | null; from: string; to: string | null; left: number }> = [];
   for (const list of byKey.values()) {
     list.sort((a, b) => a.starts_at.localeCompare(b.starts_at) || a.created_at.localeCompare(b.created_at));
-    list.forEach((p, i) => windows.push({ student_id: p.student_id, course_id: p.course_id, from: p.starts_at, to: list[i + 1]?.starts_at ?? null }));
+    list.forEach((p, i) => windows.push({
+      student_id: p.student_id, course_id: p.course_id, from: p.starts_at, to: list[i + 1]?.starts_at ?? null,
+      left: Math.max(0, Number(p.lessons_total) || 0)
+    }));
   }
   return windows;
 }
@@ -54,15 +62,25 @@ export function billedStudents(l: BillingInput["lessons"][number], input: Pick<B
 export function monthlyCharges(input: BillingInput): Charge[] {
   const course = new Map(input.courses.map(c => [c.id, c]));
   const windows = packageWindows(input.packages);
-  const covered = (studentId: string, courseId: string, at: string) => windows.some(w => w.student_id === studentId
-    && (w.course_id === null || w.course_id === courseId) && w.from <= at && (w.to === null || at < w.to));
+  // Uses up one lesson of the package that pays for it; false when no package (or none left) covers it.
+  const cover = (studentId: string, courseId: string, at: string) => {
+    const w = windows.find(w => w.student_id === studentId && (w.course_id === null || w.course_id === courseId)
+      && w.from <= at && (w.to === null || at < w.to) && w.left > 0);
+    if (!w) return false;
+    w.left--;
+    return true;
+  };
   const out = new Map<string, Charge>();
-  for (const l of input.lessons) {
+  // Oldest first, so the package's lessons are the first ones after it starts.
+  const lessons = [...input.lessons].sort((a, b) => a.starts_at.localeCompare(b.starts_at) || a.id.localeCompare(b.id));
+  for (const l of lessons) {
     if (l.status !== "completed" || !l.course_id) continue;
     const c = course.get(l.course_id);
-    if (!c || c.price == null || c.price <= 0) continue;
+    const billed = !input.billFrom || l.starts_at >= input.billFrom;
     for (const sid of new Set(billedStudents(l, input))) {
-      if (covered(sid, c.id, l.starts_at)) continue;
+      // Counted against the package like on the package card, also when the course has no price.
+      if (cover(sid, l.course_id, l.starts_at) || !billed) continue;
+      if (!c || c.price == null || c.price <= 0) continue;
       const key = `${sid}|${c.id}`;
       const cur = out.get(key) ?? { student_id: sid, course_id: c.id, lessons: 0, price: Number(c.price), amount: 0, currency: c.currency };
       cur.lessons++;
