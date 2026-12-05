@@ -2179,6 +2179,7 @@ export const ru: Record<string, string> = {
   "Nicio lecție săptămâna aceasta": "На этой неделе уроков не было",
   "Nicio perioadă liberă planificată.": "Выходные периоды не запланированы.",
   "Perioada este deja în trecut.": "Этот период уже в прошлом.",
+  "Ai deja o perioadă liberă în aceste zile. Șterge-o sau alege alte date.": "В эти дни у тебя уже есть выходной период. Удали его или выбери другие даты.",
   "Perioada liberă a fost salvată, iar lecțiile au fost mutate după vacanță.": "Выходной период сохранён, уроки перенесены на после отпуска.",
   "Perioada liberă a fost salvată, iar lecțiile din ea au fost anulate.": "Выходной период сохранён, уроки в нём отменены.",
   "Perioada liberă a fost salvată. Unele lecții au fost mutate, altele anulate (nu era o oră liberă).": "Выходной период сохранён. Часть уроков перенесена, часть отменена (не нашлось свободного времени).",
