@@ -46,6 +46,8 @@ export async function saveTimeOff(_: FormState, formData: FormData): Promise<For
 
   let others: LessonRow[] = [];
   const existing = await readTimeOff(ctx.supabase, v.starts_on, ctx.userId);
+  // Two periods over the same days would notify families twice and count the lessons twice.
+  if (existing.some(p => p.starts_on <= v.ends_on)) return { error: "Ai deja o perioadă liberă în aceste zile. Șterge-o sau alege alte date." };
   if (v.lesson_action === "move" && lessons.length) {
     const until = dayRange(addDays(v.ends_on, (MAX_MOVE_WEEKS + 1) * 7), tz).end.toISOString();
     const res = await readAll<LessonRow>((a, b) => ctx.supabase.from("lessons").select("id, starts_at, ends_at, status")

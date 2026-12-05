@@ -144,3 +144,15 @@ describe("migration 0043", () => {
     expect(sql).toMatch(/grant select, insert, delete on public\.teacher_time_off to authenticated/);
   });
 });
+
+describe("groupByStudent", () => {
+  it("puts each student's payments together, oldest first", async () => {
+    const { groupByStudent } = await import("@/lib/timeoff");
+    const groups = groupByStudent([
+      { id: "a", student_id: "s1", due_date: "2026-11-20" },
+      { id: "b", student_id: "s2", due_date: "2026-11-01" },
+      { id: "c", student_id: "s1", due_date: "2026-10-05" }
+    ]);
+    expect(groups.map(g => g.map(p => p.id))).toEqual([["c", "a"], ["b"]]);
+  });
+});
