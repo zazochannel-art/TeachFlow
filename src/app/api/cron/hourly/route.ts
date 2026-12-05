@@ -10,7 +10,7 @@ import { isLang, type T } from "@/lib/i18n/core";
 import { makeT } from "@/lib/i18n/dicts";
 import { DEFAULT_TZ, addDays, dateKey, dayRange } from "@/lib/time";
 import {
-  REMINDER_LOOKBACK_DAYS, buildWeekSummary, reminderHour, reminderText, remindersDue, summaryIsEmpty, summaryLines, summaryWeek,
+  REMINDER_LOOKBACK_DAYS, buildWeekSummary, groupByStudent, reminderHour, reminderText, remindersDue, summaryIsEmpty, summaryLines, summaryWeek,
   type ReminderPayment
 } from "@/lib/timeoff";
 
@@ -60,6 +60,21 @@ type Budget = ReturnType<typeof timeBudget>;
 async function profilesOf(db: SupabaseClient, ids: string[]) {
   const { data } = await readByIds(ids, chunk => db.from("profiles").select("id, full_name, timezone, preferred_language").in("id", chunk));
   return new Map((data ?? []).map(p => [p.id as string, p as Profile]));
+}
+
+/**
+ * Sends one e-mail and reports whether it went out. A Resend error (sender domain not verified, a
+ * bad address) must not stop the run: the push already went out, and the log or counter written
+ * after it is what keeps the next hourly run from sending the same push again.
+ */
+async function mailSafely(msg: Parameters<typeof sendEmail>[0], env: { apiKey: string; from: string }) {
+  try {
+    await sendEmail(msg, env);
+    return true;
+  } catch (e) {
+    console.error("hourly e-mail failed", e instanceof Error ? e.message : e);
+    return false;
+  }
 }
 
 const tOf = (p?: Profile | null) => makeT(isLang(p?.preferred_language) ? p.preferred_language : "ro");
@@ -115,8 +130,7 @@ async function weeklySummaries(db: SupabaseClient, now: Date, budget: Budget, o:
           const email = user.user?.email;
           if (email) {
             const m = simpleEmail(t.lang, title, lines, { label: t("Deschide în TeachFlow"), url: `${o.appUrl}/dashboard` }, t("Primești acest rezumat pentru că l-ai activat în Setări."));
-            await sendEmail({ to: email, subject: title, ...m }, o.mail);
-            mailed = true;
+            mailed = await mailSafely({ to: email, subject: title, ...m }, o.mail);
           }
         }
         if (r.sent || mailed) result.sent++; else result.empty++;
@@ -157,20 +171,24 @@ async function paymentReminders(db: SupabaseClient, now: Date, budget: Budget, o
       const studentIds = [...new Set(todo.map(p => p.student_id))];
       const courseIds = [...new Set(todo.map(p => p.course_id).filter((x): x is string => !!x))];
       const [{ data: students }, { data: parents }, { data: courses }] = await Promise.all([
-        readByIds(studentIds, chunk => db.from("students").select("id, user_id, full_name").in("id", chunk)),
+        readByIds(studentIds, chunk => db.from("students").select("id, user_id, full_name, status").in("id", chunk)),
         readByIds(studentIds, chunk => db.from("parent_links").select("student_id, user_id").in("student_id", chunk)),
         readByIds(courseIds, chunk => db.from("courses").select("id, title").in("id", chunk))
       ]);
       const userOf = new Map((students ?? []).map(s => [s.id as string, s.user_id as string | null]));
+      // A student the teacher set to inactive (left, or deleted later) gets no more reminders.
+      const inactive = new Set((students ?? []).filter(s => s.status !== "active").map(s => s.id as string));
       const parentsOf = new Map<string, string[]>();
       for (const p of parents ?? []) parentsOf.set(p.student_id as string, [...(parentsOf.get(p.student_id as string) ?? []), p.user_id as string]);
       const courseOf = new Map((courses ?? []).map(c => [c.id as string, c.title as string]));
       const teacher = profile.get(teacherId)?.full_name ?? null;
       const parentProfiles = o.mail ? await profilesOf(db, [...new Set((parents ?? []).map(p => p.user_id as string))]) : new Map<string, Profile>();
 
-      for (const p of todo) {
-        const info = { amount: Number(p.amount), currency: p.currency, due_date: p.due_date!, course: p.course_id ? courseOf.get(p.course_id) ?? null : null, teacher };
-        const msg = (url: string) => (t: T) => ({ ...reminderText(info, t), url, tag: `payment-${p.id}` });
+      for (const group of groupByStudent(todo)) {
+        const p = group[0];
+        if (inactive.has(p.student_id) || !userOf.has(p.student_id)) continue;
+        const info = { amount: Number(p.amount), currency: p.currency, due_date: p.due_date!, course: p.course_id ? courseOf.get(p.course_id) ?? null : null, teacher, others: group.length - 1 };
+        const msg = (url: string) => (t: T) => ({ ...reminderText(info, t), url, tag: `payment-${p.student_id}` });
         const pushed = (await pushToUsers(db, [userOf.get(p.student_id)], msg("/student"))).sent
           + (await pushToUsers(db, parentsOf.get(p.student_id) ?? [], msg("/parent"))).sent;
         let mailed = 0;
@@ -182,15 +200,17 @@ async function paymentReminders(db: SupabaseClient, now: Date, budget: Budget, o
             const t = tOf(parentProfiles.get(uid));
             const text = reminderText(info, t);
             const m = simpleEmail(t.lang, text.title, [text.body], { label: t("Deschide în TeachFlow"), url: `${o.appUrl}/parent` }, t("Mesaj automat de la profesor prin TeachFlow. Dacă ai plătit deja, ignoră-l."));
-            await sendEmail({ to: email, subject: text.title, ...m }, o.mail);
-            mailed++;
+            if (await mailSafely({ to: email, subject: text.title, ...m }, o.mail)) mailed++;
           }
         }
         result.sent += pushed;
         result.emailed += mailed;
         // A reminder nobody could get is not counted: it goes out once the family turns notifications on.
         if (!pushed && !mailed) { result.unreachable++; continue; }
-        await db.from("payments").update({ reminders_sent: (p.reminders_sent ?? 0) + 1, last_reminded_at: now.toISOString() }).eq("id", p.id).eq("teacher_id", teacherId);
+        // Every payment named in the message counts as reminded, so the family hears once a week.
+        const updates = await Promise.all(group.map(g => db.from("payments")
+          .update({ reminders_sent: (g.reminders_sent ?? 0) + 1, last_reminded_at: now.toISOString() }).eq("id", g.id).eq("teacher_id", teacherId)));
+        for (const u of updates) if (u.error) console.error("payment reminder not recorded", u.error.message);
       }
     } catch (e) {
       result.failed++;
