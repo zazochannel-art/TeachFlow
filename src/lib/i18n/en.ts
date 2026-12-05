@@ -2186,6 +2186,7 @@ export const en: Record<string, string> = {
   "Perioada liberă a fost salvată.": "Time off saved.",
   "Perioadele tale libere": "Your time off",
   "Plată restantă: {amount}": "Overdue payment: {amount}",
+  "încă {n} plată restantă|încă {n} plăți restante|încă {n} de plăți restante": "{n} more overdue payment|{n} more overdue payments",
   "Prima zi liberă": "First day off",
   "Primești acest rezumat pentru că l-ai activat în Setări.": "You get this summary because you turned it on in Settings.",
   "Profesorul este în vacanță": "Your teacher is on holiday",

@@ -237,11 +237,22 @@ export function summaryLines(s: WeekSummary, t: Tr): string[] {
   return lines;
 }
 
-/** One overdue payment, for the reminder to the student and the parents. */
-export function reminderText(p: { amount: number; currency: string; due_date: string; course: string | null; teacher: string | null }, t: Tr) {
+/**
+ * The reminder to the student and the parents: the oldest overdue payment, plus how many other
+ * payments of the same student are overdue (one message per family, not one per payment).
+ */
+export function reminderText(p: { amount: number; currency: string; due_date: string; course: string | null; teacher: string | null; others?: number }, t: Tr) {
   const due = new Intl.DateTimeFormat(t.locale, { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${p.due_date}T12:00:00Z`));
+  const more = p.others ? t.n("încă {n} plată restantă|încă {n} plăți restante|încă {n} de plăți restante", p.others) : null;
   return {
     title: t("Plată restantă: {amount}", { amount: money(p.amount, p.currency, t.locale) }),
-    body: [p.course, t("scadentă pe {date}", { date: due }), p.teacher].filter(Boolean).join(" · ")
+    body: [p.course, t("scadentă pe {date}", { date: due }), more, p.teacher].filter(Boolean).join(" · ")
   };
+}
+
+/** Payments grouped by student, each group oldest first (the input order is kept otherwise). */
+export function groupByStudent<P extends { student_id: string; due_date: string | null }>(payments: readonly P[]): P[][] {
+  const groups = new Map<string, P[]>();
+  for (const p of payments) groups.set(p.student_id, [...(groups.get(p.student_id) ?? []), p]);
+  return [...groups.values()].map(g => [...g].sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? "")));
 }

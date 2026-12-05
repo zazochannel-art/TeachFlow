@@ -2186,6 +2186,7 @@ export const ru: Record<string, string> = {
   "Perioada liberă a fost salvată.": "Выходной период сохранён.",
   "Perioadele tale libere": "Ваши выходные периоды",
   "Plată restantă: {amount}": "Просроченная оплата: {amount}",
+  "încă {n} plată restantă|încă {n} plăți restante|încă {n} de plăți restante": "ещё {n} просроченная оплата|ещё {n} просроченные оплаты|ещё {n} просроченных оплат",
   "Prima zi liberă": "Первый выходной день",
   "Primești acest rezumat pentru că l-ai activat în Setări.": "Вы получаете эту сводку, потому что включили её в Настройках.",
   "Profesorul este în vacanță": "Преподаватель в отпуске",

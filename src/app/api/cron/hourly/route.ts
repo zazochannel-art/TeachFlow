@@ -10,7 +10,7 @@ import { isLang, type T } from "@/lib/i18n/core";
 import { makeT } from "@/lib/i18n/dicts";
 import { DEFAULT_TZ, addDays, dateKey, dayRange } from "@/lib/time";
 import {
-  REMINDER_LOOKBACK_DAYS, buildWeekSummary, reminderHour, reminderText, remindersDue, summaryIsEmpty, summaryLines, summaryWeek,
+  REMINDER_LOOKBACK_DAYS, buildWeekSummary, groupByStudent, reminderHour, reminderText, remindersDue, summaryIsEmpty, summaryLines, summaryWeek,
   type ReminderPayment
 } from "@/lib/timeoff";
 
@@ -184,10 +184,11 @@ async function paymentReminders(db: SupabaseClient, now: Date, budget: Budget, o
       const teacher = profile.get(teacherId)?.full_name ?? null;
       const parentProfiles = o.mail ? await profilesOf(db, [...new Set((parents ?? []).map(p => p.user_id as string))]) : new Map<string, Profile>();
 
-      for (const p of todo) {
+      for (const group of groupByStudent(todo)) {
+        const p = group[0];
         if (inactive.has(p.student_id) || !userOf.has(p.student_id)) continue;
-        const info = { amount: Number(p.amount), currency: p.currency, due_date: p.due_date!, course: p.course_id ? courseOf.get(p.course_id) ?? null : null, teacher };
-        const msg = (url: string) => (t: T) => ({ ...reminderText(info, t), url, tag: `payment-${p.id}` });
+        const info = { amount: Number(p.amount), currency: p.currency, due_date: p.due_date!, course: p.course_id ? courseOf.get(p.course_id) ?? null : null, teacher, others: group.length - 1 };
+        const msg = (url: string) => (t: T) => ({ ...reminderText(info, t), url, tag: `payment-${p.student_id}` });
         const pushed = (await pushToUsers(db, [userOf.get(p.student_id)], msg("/student"))).sent
           + (await pushToUsers(db, parentsOf.get(p.student_id) ?? [], msg("/parent"))).sent;
         let mailed = 0;
@@ -206,8 +207,10 @@ async function paymentReminders(db: SupabaseClient, now: Date, budget: Budget, o
         result.emailed += mailed;
         // A reminder nobody could get is not counted: it goes out once the family turns notifications on.
         if (!pushed && !mailed) { result.unreachable++; continue; }
-        const { error: upd } = await db.from("payments").update({ reminders_sent: (p.reminders_sent ?? 0) + 1, last_reminded_at: now.toISOString() }).eq("id", p.id).eq("teacher_id", teacherId);
-        if (upd) console.error("payment reminder not recorded", p.id, upd.message);
+        // Every payment named in the message counts as reminded, so the family hears once a week.
+        const updates = await Promise.all(group.map(g => db.from("payments")
+          .update({ reminders_sent: (g.reminders_sent ?? 0) + 1, last_reminded_at: now.toISOString() }).eq("id", g.id).eq("teacher_id", teacherId)));
+        for (const u of updates) if (u.error) console.error("payment reminder not recorded", u.error.message);
       }
     } catch (e) {
       result.failed++;
