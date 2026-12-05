@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check, ChevronLeft, ChevronRight, Plus, Video } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Palmtree, Plus, Video } from "lucide-react";
 import { DemoNotice, PageHeader, Panel, Pill } from "@/components/ui";
 import { TeacherRequests } from "@/components/LessonRequests";
 import { loadLessonRequests } from "@/lib/data/requests";
@@ -14,11 +14,14 @@ import { safeNext } from "@/lib/auth-errors";
 import { addDays, dateKey, dayRange, formatDayHeading, formatShortDay, formatTime, isDateKey, minutesInTz, startOfWeek } from "@/lib/time";
 import { WeekGrid, type WeekDay } from "@/components/WeekGrid";
 import { colorVar } from "@/lib/colors";
+import { TimeOffPanel, periodLabel } from "@/components/TimeOffPanel";
+import { loadTimeOff } from "@/lib/data/timeoff";
+import { periodsBetween } from "@/lib/timeoff";
 
 const statusLabel = { scheduled: "Programată", completed: "Finalizată", cancelled: "Anulată", no_show: "Absent" } as const;
 const statusTone = { scheduled: "blue", completed: "green", cancelled: "gray", no_show: "red" } as const;
 
-type Params = { date?: string; new?: string; lesson?: string; course?: string; back?: string; time?: string; close?: string };
+type Params = { date?: string; new?: string; lesson?: string; course?: string; back?: string; time?: string; close?: string; off?: string };
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<Params> }) {
   const [ws, t] = await Promise.all([loadWorkspace(), getT()]);
@@ -29,7 +32,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   // A lesson that has started (or was closed already) gets the closing form: attendance, notes, homework.
   const closing = selected && (sp.close === "1" || selected.status === "completed" || selected.status === "no_show"
     || (selected.status === "scheduled" && new Date(selected.starts_at) <= now));
-  const [attendance, requests] = await Promise.all([closing && selected ? loadAttendance(ws, [selected.id]) : [], loadLessonRequests(ws)]);
+  const [attendance, requests, timeOff] = await Promise.all([closing && selected ? loadAttendance(ws, [selected.id]) : [], loadLessonRequests(ws), loadTimeOff(ws)]);
   const key = isDateKey(sp.date) ? sp.date : selected ? dateKey(new Date(selected.starts_at), ws.timezone) : today;
   const monday = startOfWeek(key);
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
@@ -40,11 +43,13 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const live = ws.mode === "live";
   const back = safeNext(sp.back, "") || undefined;
   const self = `/calendar${key === today ? "" : `?date=${key}`}`;
+  const weekOff = periodsBetween(timeOff, days[0], days[6]);
   const week: WeekDay[] = days.map(day => {
     const { start, end } = dayRange(day, ws.timezone);
     const { weekday, day: num } = formatShortDay(day, t.locale);
+    const off = weekOff.find(p => day >= p.starts_on && day <= p.ends_on);
     return {
-      key: day, weekday, num, isToday: day === today,
+      key: day, weekday, num, isToday: day === today, off: off ? off.note ?? "" : null,
       slots: lessonsBetween(weekWs, start, end).map(l => ({
         ...toSlot(ws, l, now, cur?.id ?? null, t),
         startMin: minutesInTz(l.starts_at, ws.timezone),
@@ -63,11 +68,24 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             <Link href={`/calendar?date=${addDays(monday, -7)}`} aria-label={t("Săptămâna anterioară")} className="tf-btn-ghost px-3"><ChevronLeft className="h-4 w-4" /></Link>
             <Link href="/calendar" className="tf-btn-ghost">{t("Astăzi")}</Link>
             <Link href={`/calendar?date=${addDays(monday, 7)}`} aria-label={t("Săptămâna următoare")} className="tf-btn-ghost px-3"><ChevronRight className="h-4 w-4" /></Link>
+            <Link href={`/calendar?off=1${key === today ? "" : `&date=${key}`}`} className="tf-btn-ghost"><Palmtree className="h-4 w-4" /> {t("Zile libere")}</Link>
             <Link href={`/calendar?new=1&date=${key}`} className="tf-btn"><Plus className="h-4 w-4" /> {t("Lecție nouă")}</Link>
           </div>
         } />
 
       <TeacherRequests ws={ws} requests={requests} t={t} />
+
+      {sp.off && (
+        <Panel title={t("Zile libere și vacanțe")} closeHref={self}>
+          <TimeOffPanel periods={timeOff} today={today} demo={!live} t={t} />
+        </Panel>
+      )}
+      {!sp.off && weekOff.length > 0 && (
+        <Link href={`/calendar?off=1${key === today ? "" : `&date=${key}`}`} className="mb-4 flex items-center gap-3 rounded-card border border-[#f5d9a8] bg-[#fff8ea] px-4 py-3 text-[12px] text-[#8a5a00] hover:shadow-card dark:border-[#5a4520] dark:bg-[#3a2e17] dark:text-[#f3d49a]">
+          <Palmtree className="h-4 w-4 shrink-0" />
+          <span className="min-w-0 flex-1"><b>{t("Zile libere")}:</b> {weekOff.map(p => `${periodLabel(p, t.locale)}${p.note ? ` (${p.note})` : ""}`).join(", ")}</span>
+        </Link>
+      )}
 
       {sp.new && (
         <Panel title={t("Programează o lecție")} closeHref={self}>
@@ -114,12 +132,15 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
       {/* Phones and tablets: one card per day. */}
       <div className="grid gap-3 lg:hidden">
-        {week.map(({ key: day, slots, weekday, num, isToday }) => {
+        {week.map(({ key: day, slots, weekday, num, isToday, off }) => {
           return (
             <div key={day} className={`min-w-0 rounded-card bg-soft p-3 ${slots.length === 0 ? "flex items-center gap-3" : ""} ${isToday ? "ring-1 ring-primary/25" : ""}`}>
               <div className={`flex items-center justify-between px-1 ${slots.length === 0 ? "flex-1" : "mb-3"}`}>
                 <Link href={`/dashboard?date=${day}`} className={`-my-2 inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg px-1 text-[11px] font-bold hover:bg-soft ${isToday ? "text-primary" : "text-muted"}`}>{weekday}</Link>
-                <span className={`grid h-7 w-7 place-items-center rounded-full text-[12px] font-extrabold ${isToday ? "bg-primary text-white" : "text-ink"}`}>{num}</span>
+                <span className="flex items-center gap-1.5">
+                  {off != null && <span className="rounded-full bg-[#fff1d6] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#8a5a00]">{t("Liber")}</span>}
+                  <span className={`grid h-7 w-7 place-items-center rounded-full text-[12px] font-extrabold ${isToday ? "bg-primary text-white" : "text-ink"}`}>{num}</span>
+                </span>
               </div>
               <div className={slots.length === 0 ? "w-24 shrink-0" : "space-y-2"}>
                 {slots.map(s => {

@@ -10,6 +10,8 @@ export interface WeekDay {
   weekday: string;
   num: number;
   isToday: boolean;
+  /** Set when the day is in one of the teacher's periods off (migration 0043): the note, or "". */
+  off?: string | null;
   slots: Array<Slot & { startMin: number; endMin: number }>;
 }
 
@@ -56,6 +58,7 @@ export function WeekGrid({ days, nowMin, selectedId, t, tz }: { days: WeekDay[];
           <Link key={d.key} href={`/dashboard?date=${d.key}`} className="flex items-center justify-center gap-2 border-l border-line py-3 hover:bg-soft">
             <span className={`text-[11px] font-bold ${d.isToday ? "text-primary" : "text-muted"}`}>{d.weekday}</span>
             <span className={`grid h-7 w-7 place-items-center rounded-full text-[13px] font-extrabold ${d.isToday ? "bg-primary text-white" : "text-ink"}`}>{d.num}</span>
+            {d.off != null && <span title={d.off || t("Zi liberă")} className="rounded-full bg-[#fff1d6] px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#8a5a00]">{t("Liber")}</span>}
           </Link>
         ))}
       </div>
@@ -71,7 +74,8 @@ export function WeekGrid({ days, nowMin, selectedId, t, tz }: { days: WeekDay[];
           {days.map(d => {
             const place = lanes(d.slots);
             return (
-              <div key={d.key} className={`group/day relative border-l border-line ${d.isToday ? "bg-primary/[0.03]" : ""}`}>
+              <div key={d.key} className={`group/day relative border-l border-line ${d.isToday ? "bg-primary/[0.03]" : ""}`}
+                style={d.off != null ? { backgroundImage: "repeating-linear-gradient(135deg, rgb(245 166 35 / 0.08) 0 8px, transparent 8px 16px)" } : undefined}>
                 {hours.map(h => (
                   <Link key={h} href={`/calendar?new=1&date=${d.key}&time=${String(h).padStart(2, "0")}:00`}
                     aria-label={t("Adaugă lecție · {day}", { day: `${d.weekday} ${d.num}, ${String(h).padStart(2, "0")}:00` })}

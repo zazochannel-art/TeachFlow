@@ -127,9 +127,9 @@ export const loadWorkspace = cache(async (): Promise<Workspace> => {
   const [role, profile, teacherProfile, subscription, students, courses, enrollments, lessons, counts, homework, messages, payments] = await Promise.all([
     loadRole(supabase, userId),
     supabase.from("profiles").select("full_name, avatar_url, preferred_language, timezone").eq("id", userId).maybeSingle(),
-    // hidden_features (0042) only once that migration is applied.
+    // weekly_summary and payment_reminders (0043) only once that migration is applied.
     withFallback(cols => supabase.from("teacher_profiles").select(cols).eq("user_id", userId).maybeSingle(),
-      `${TEACHER_COLS}, hidden_features`, TEACHER_COLS),
+      `${TEACHER_COLS}, hidden_features, weekly_summary, payment_reminders`, `${TEACHER_COLS}, hidden_features`),
     supabase.from("subscriptions").select("plan_code, status, current_period_end").eq("teacher_id", userId).maybeSingle(),
     // billing_mode (0042) only once that migration is applied.
     withFallback(cols => readAll<Student>((from, to) => supabase.from("students").select(cols).eq("teacher_id", userId).order("full_name").order("id").range(from, to) as unknown as PromiseLike<Rows<Student>>, 20_000),

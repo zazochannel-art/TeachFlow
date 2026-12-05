@@ -51,7 +51,9 @@ export default async function SettingsPage() {
               currency: ws.teacherProfile?.currency ?? "MDL",
               email_reminders: ws.teacherProfile?.email_reminders,
               parent_reports: ws.teacherProfile?.parent_reports,
-              gamification: extras?.gamification
+              gamification: extras?.gamification,
+              weekly_summary: ws.teacherProfile?.weekly_summary,
+              payment_reminders: ws.teacherProfile?.payment_reminders
             }}
           />
         </Card>

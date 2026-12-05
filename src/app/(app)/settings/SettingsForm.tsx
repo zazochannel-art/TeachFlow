@@ -16,6 +16,9 @@ interface Values {
   parent_reports?: boolean;
   /** undefined until migration 0015 is applied. */
   gamification?: boolean;
+  /** undefined until migration 0043 is applied. */
+  weekly_summary?: boolean;
+  payment_reminders?: boolean;
 }
 
 export function SettingsForm({ values, demo }: { values: Values; demo: boolean }) {
@@ -91,6 +94,29 @@ export function SettingsForm({ values, demo }: { values: Values; demo: boolean }
             </span>
           </label>
         </div>
+      )}
+      {values.weekly_summary !== undefined && (
+        <>
+          <input type="hidden" name="has_weekly" value="1" />
+          <div className="sm:col-span-2">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-soft p-4">
+              <input type="checkbox" name="weekly_summary" defaultChecked={values.weekly_summary} className="mt-0.5 h-4 w-4 accent-primary" />
+              <span>
+                <span className="block text-[13px] font-bold text-ink">{t("Rezumatul săptămânii, duminica")}</span>
+                <span className="mt-0.5 block text-[12px] text-muted">{t("Duminică seara primești o notificare cu lecțiile ținute, temele de verificat, plățile neachitate și lecțiile de săptămâna viitoare. Pe email, doar dacă trimiterea emailurilor este configurată.")}</span>
+              </span>
+            </label>
+          </div>
+          <div className="sm:col-span-2">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-soft p-4">
+              <input type="checkbox" name="payment_reminders" defaultChecked={values.payment_reminders} className="mt-0.5 h-4 w-4 accent-primary" />
+              <span>
+                <span className="block text-[13px] font-bold text-ink">{t("Memento automat pentru plățile restante")}</span>
+                <span className="mt-0.5 block text-[12px] text-muted">{t("Când o plată trece de scadență, elevul și părinții primesc un memento politicos (ziua, între 10 și 20). Cel mult 3 mementouri, la o săptămână distanță.")}</span>
+              </span>
+            </label>
+          </div>
+        </>
       )}
       {state.error && <p role="alert" className="text-[12px] font-semibold text-[#c03a3a] sm:col-span-2">{t(state.error)}</p>}
       <div className="sm:col-span-2">

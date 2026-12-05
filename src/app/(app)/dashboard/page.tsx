@@ -45,6 +45,7 @@ function greeting(now: Date, tz: string, t: T, name: string) {
 }
 import { getT } from "@/lib/i18n/server";
 import { WeekPulse } from "@/components/WeekPulse";
+import { WeekSummaryCard } from "@/components/WeekSummaryCard";
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   const [ws, t] = await Promise.all([loadWorkspace(), getT()]);
@@ -75,6 +76,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         )}
         <WeekPulse ws={ws} now={now} t={t} greeting={hello} />
         <DashboardStats ws={ws} now={now} t={t} />
+        <WeekSummaryCard ws={ws} now={now} t={t} />
         <NextLessonHero lesson={hero} greeting="" />
         <SectionTitle action={cards.length > 4 ? <Link href="/courses" className="text-[11px] font-bold text-primary">{t("Vezi toate")}</Link> : undefined}>
           {t("Cursurile și grupele tale")}

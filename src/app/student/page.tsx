@@ -31,6 +31,8 @@ import { demoProgress, loadPortalProgress } from "@/lib/data/progress";
 import { ProgressSummary } from "@/components/ProgressView";
 import { loadMyRecordings } from "@/lib/data/recordings";
 import { formatDuration } from "@/lib/recording/model";
+import { loadPortalTimeOff } from "@/lib/data/timeoff";
+import { PortalTimeOff } from "@/components/PortalTimeOff";
 
 const hwLabel = { assigned: "De făcut", submitted: "Predată", reviewed: "Verificată" } as const;
 const hwTone = { assigned: "amber", submitted: "blue", reviewed: "green" } as const;
@@ -57,7 +59,7 @@ export default async function StudentHome() {
   // the teacher's corrected photos are signed afterwards, only when there are any.
   const hwFiles = [...todo, ...done].flatMap(h => [...storedFiles(h.attachments), ...storedFiles(h.submission_files)]);
   const sign = (list: typeof hwFiles) => (files ? signFiles(list) : Promise.resolve(demo ? demoFileLinks(list) : {} as Record<string, string>));
-  const [corrections, topics, myReviews, hwLinks, progress, recordings, agreements] = await Promise.all([
+  const [corrections, topics, myReviews, hwLinks, progress, recordings, agreements, timeOff] = await Promise.all([
     loadCorrections(done.map(h => h.id), demo),
     loadTopics(p.links.map(l => l.studentId), demo),
     loadMyReviews(p.userId, demo),
@@ -65,7 +67,9 @@ export default async function StudentHome() {
     p.mode === "demo" ? Promise.resolve(demoProgress(p, tz)) : loadPortalProgress(p.links, tz),
     p.mode === "live" ? loadMyRecordings(5) : Promise.resolve([]),
     // Migration 0040: an adult student accepts the teacher's agreement here.
-    loadMyAgreements(demo && p.links[0] ? { studentId: p.links[0].studentId, studentName: p.name } : null)
+    loadMyAgreements(demo && p.links[0] ? { studentId: p.links[0].studentId, studentName: p.name } : null),
+    // Migration 0043: the teacher's coming days off.
+    loadPortalTimeOff(today, demo)
   ]);
   const correctedList = Object.values(corrections).flat();
   const links = correctedList.length ? { ...hwLinks, ...(await sign(correctedList)) } : hwLinks;
@@ -107,6 +111,8 @@ export default async function StudentHome() {
           </div>
         </div>
 
+        <PortalTimeOff periods={timeOff} today={today} t={t}
+          teacherName={multiTeacher ? id => p.links.find(l => l.teacherId === id)?.teacherName ?? null : undefined} />
         {agreements.some(a => !a.accepted_at) && <div className="mt-6"><PortalAgreements rows={agreements} demo={demo} pendingOnly timezone={tz} /></div>}
 
         <section style={colorVar(next ? colorOf(p, next.course_id) : "#5269e8")} className="tf-c-tile tf-rise mt-6 rounded-card p-5 shadow-lift sm:p-6">

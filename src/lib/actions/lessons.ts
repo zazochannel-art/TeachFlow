@@ -96,6 +96,15 @@ export async function saveLesson(_: FormState, formData: FormData): Promise<Form
     }
   }
 
+  // A lesson on one of the teacher's days off (migration 0043): ask first, too.
+  if (v.confirm !== "1") {
+    const days = rows.map(r => dateKey(new Date(r.starts_at), tz)).sort();
+    const { data: off } = await ctx.supabase.from("teacher_time_off").select("starts_on, ends_on")
+      .eq("teacher_id", ctx.userId).lte("starts_on", days[days.length - 1]).gte("ends_on", days[0]).limit(50);
+    const hit = days.find(d => (off ?? []).some(o => d >= (o.starts_on as string) && d <= (o.ends_on as string)));
+    if (hit) return { warn: t("{date} este în zilele tale libere. Bifează „Salvează oricum” dacă vrei totuși lecția.", { date: formatDate(`${hit}T12:00:00Z`, "UTC", t.locale) }) };
+  }
+
   let saved: Array<{ id: string }> = [];
   if (v.id) {
     const results = await Promise.all(rows.map(({ id, ...r }) => ctx.supabase.from("lessons").update(r).eq("id", id!).eq("teacher_id", ctx.userId)));
