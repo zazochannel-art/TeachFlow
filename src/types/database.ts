@@ -26,6 +26,9 @@ export interface TeacherProfile {
   parent_reports?: boolean;
   /** Migration 0042: modules the teacher hid from the menu (FeatureKey values). */
   hidden_features?: string[];
+  /** Migration 0043: the Sunday summary and the reminders for overdue payments (both off by default). */
+  weekly_summary?: boolean;
+  payment_reminders?: boolean;
 }
 
 /** How a student pays (migration 0042): monthly bills, lesson packages only, or by hand. */

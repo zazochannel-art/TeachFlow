@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { clip, pushConfigured, pushToUsers, serviceClient } from "./server";
 import { formatDate, formatTime, DEFAULT_TZ } from "@/lib/time";
 import type { T } from "@/lib/i18n/core";
+import { eachLimit } from "@/lib/concurrency";
 import { currentPackages, readPackages, remaining } from "@/lib/data/packages";
 
 /**
@@ -220,3 +221,58 @@ export function notifyBoardPdf(lessonId: string) {
     }));
   });
 }
+
+/**
+ * The teacher saved a period off (migration 0043): every active student and their parents hear
+ * about it, with how many of their own lessons were cancelled or moved (and the first new time).
+ */
+export function notifyTimeOff(teacherId: string, timeOffId: string, changes: { moved: Array<{ id: string; from: string; to: string }>; cancelled: string[] }) {
+  later(async db => {
+    const { data: off } = await db.from("teacher_time_off").select("starts_on, ends_on, note").eq("id", timeOffId).maybeSingle();
+    if (!off) return;
+    const tz = await teacherTz(db, teacherId);
+    const [{ data: students }, { data: parents }] = await Promise.all([
+      db.from("students").select("id, user_id").eq("teacher_id", teacherId).eq("status", "active").limit(2000),
+      db.from("parent_links").select("student_id, user_id").eq("teacher_id", teacherId).limit(4000)
+    ]);
+    const ids = [...changes.moved.map(m => m.id), ...changes.cancelled];
+    const { data: lessons } = ids.length ? await db.from("lessons").select("id, student_id, course_id").in("id", ids) : { data: [] };
+    const courseIds = [...new Set((lessons ?? []).filter(l => !l.student_id && l.course_id).map(l => l.course_id as string))];
+    const { data: en } = courseIds.length
+      ? await db.from("course_enrollments").select("course_id, student_id").in("course_id", courseIds).eq("status", "active")
+      : { data: [] };
+    const movedTo = new Map(changes.moved.map(m => [m.id, m.to]));
+    const mine = new Map<string, { moved: string[]; cancelled: number }>();
+    const add = (sid: string, lessonId: string) => {
+      const e = mine.get(sid) ?? { moved: [], cancelled: 0 };
+      const to = movedTo.get(lessonId);
+      if (to) e.moved.push(to); else e.cancelled++;
+      mine.set(sid, e);
+    };
+    for (const l of lessons ?? []) {
+      if (l.student_id) add(l.student_id as string, l.id as string);
+      else for (const e of en ?? []) if (e.course_id === l.course_id) add(e.student_id as string, l.id as string);
+    }
+    const build = (sid: string, url: string) => (t: T) => {
+      const span = off.starts_on === off.ends_on ? fmtDay(off.starts_on, t) : `${fmtDay(off.starts_on, t)} – ${fmtDay(off.ends_on, t)}`;
+      const e = mine.get(sid);
+      const parts = [off.note ? clip(off.note as string, 60) : ""];
+      if (e?.cancelled) parts.push(t.n("{n} lecție anulată|{n} lecții anulate|{n} de lecții anulate", e.cancelled));
+      if (e?.moved.length) {
+        const first = [...e.moved].sort()[0];
+        parts.push(t.n("{n} lecție mutată|{n} lecții mutate|{n} de lecții mutate", e.moved.length)
+          + ` (${formatDate(first, tz, t.locale)}, ${formatTime(first, tz, t.locale)}${e.moved.length > 1 ? "…" : ""})`);
+      }
+      return { title: t("Profesorul nu predă: {span}", { span }), body: clip(parts.filter(Boolean).join(" · ") || t("Lecțiile reîncep după această perioadă.")), url, tag: `time-off-${timeOffId}` };
+    };
+    const parentsOf = new Map<string, string[]>();
+    for (const p of parents ?? []) parentsOf.set(p.student_id as string, [...(parentsOf.get(p.student_id as string) ?? []), p.user_id as string]);
+    await eachLimit(students ?? [], 6, async s => {
+      const sid = s.id as string;
+      await pushToUsers(db, [s.user_id as string | null], build(sid, "/student"));
+      await pushToUsers(db, parentsOf.get(sid) ?? [], build(sid, "/parent"));
+    });
+  });
+}
+
+const fmtDay = (key: string, t: T) => formatDate(`${key}T12:00:00Z`, "UTC", t.locale);

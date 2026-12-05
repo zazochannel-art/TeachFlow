@@ -25,7 +25,10 @@ const settingsSchema = z.object({
   parent_reports: z.literal("on").optional(),
   has_reports: z.literal("1").optional(),
   gamification: z.literal("on").optional(),
-  has_gamification: z.literal("1").optional()
+  has_gamification: z.literal("1").optional(),
+  weekly_summary: z.literal("on").optional(),
+  payment_reminders: z.literal("on").optional(),
+  has_weekly: z.literal("1").optional()
 });
 
 export async function updateSettings(_: FormState, formData: FormData): Promise<FormState> {
@@ -53,7 +56,9 @@ export async function updateSettings(_: FormState, formData: FormData): Promise<
       // Migration 0013 adds the monthly parent report switch.
       ...(v.has_reports ? { parent_reports: v.parent_reports === "on" } : {}),
       // Migration 0015 adds points and badges for students.
-      ...(v.has_gamification ? { gamification: v.gamification === "on" } : {})
+      ...(v.has_gamification ? { gamification: v.gamification === "on" } : {}),
+      // Migration 0043: the Sunday summary and the overdue payment reminders.
+      ...(v.has_weekly ? { weekly_summary: v.weekly_summary === "on", payment_reminders: v.payment_reminders === "on" } : {})
     }).eq("user_id", userId)
   ]);
   if (p.error || t.error) return { error: (p.error ?? t.error)!.message };

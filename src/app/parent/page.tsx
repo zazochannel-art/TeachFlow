@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { loadPortalTimeOff } from "@/lib/data/timeoff";
+import { PortalTimeOff } from "@/components/PortalTimeOff";
 import { CalendarDays, ClipboardCheck, ListChecks, MessageCircle, Wallet, FileText, FileDown } from "lucide-react";
 import { loadMyQuizAssignments } from "@/lib/data/quizzes";
 import { percent } from "@/lib/quiz";
@@ -66,7 +68,7 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
   const quizzes = quizData.assignments.filter(a => a.student_id === child.studentId).slice(0, 10);
   const demo = p.mode === "demo";
   // Migration 0039: corrected photos, progress per topic, and this parent's review of the teacher.
-  const [corrections, topics, myReviews, agreements, progress] = await Promise.all([
+  const [corrections, topics, myReviews, agreements, progress, timeOff] = await Promise.all([
     loadCorrections(homework.filter(h => h.status !== "assigned").slice(0, 15).map(h => h.id), demo),
     loadTopics([child.studentId], demo),
     loadMyReviews(p.userId, demo),
@@ -74,7 +76,9 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
     loadMyAgreements(demo ? { studentId: child.studentId, studentName: child.name } : null),
     p.mode === "demo"
       ? Promise.resolve(demoProgress({ homework, lessons }, tz))
-      : loadPortalProgress([{ studentId: child.studentId, teacherId: child.teacherId }], tz)
+      : loadPortalProgress([{ studentId: child.studentId, teacherId: child.teacherId }], tz),
+    // Migration 0043: the teacher's coming days off.
+    loadPortalTimeOff(today, demo)
   ]);
   const corrected = Object.values(corrections).flat();
   // Signing needs the corrected photos; skipped when there are none.
@@ -94,6 +98,8 @@ export default async function ParentHome({ searchParams }: { searchParams: Promi
             </div>
             <Link href={`/parent/messages${q}`} className="tf-btn-ghost w-full sm:w-auto"><MessageCircle className="h-4 w-4" /> {t("Scrie profesorului")}{unread > 0 && <span className="ml-1 rounded-full bg-primary px-1.5 text-[10px] font-extrabold text-white">{unread}</span>}</Link>
           </div>
+
+          <PortalTimeOff periods={timeOff.filter(o => demo || o.teacher_id === child.teacherId)} today={today} t={t} />
 
           <div className="mt-8"><SectionTitle>{t("Pe scurt · ultimele 30 de zile")}</SectionTitle></div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
