@@ -11,6 +11,7 @@ import { CARD_STYLE_COOKIE, DEFAULT_CARD_STYLE, cardStyleClass, isCardStyle } fr
 import { Toaster } from "@/components/fx/Toaster";
 import { ErrorReporter } from "@/components/ErrorReporter";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { NoZoom } from "@/components/NoZoom";
 import "./globals.css";
 
 const body = Manrope({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], variable: "--font-body", display: "swap" });
@@ -32,10 +33,15 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * viewport-fit=cover makes env(safe-area-inset-*) report the notch and the home bar, so the bottom
  * menu and the call controls stay clear of them when TeachFlow is opened from the home screen.
+ * The page always fits the phone's width and cannot be zoomed (maximumScale 1 also stops iPhone
+ * zooming in when a field gets focus); NoZoom handles iPhone Safari, which ignores userScalable.
  */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  minimumScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
   themeColor: "#0a0a0a"
 };
@@ -55,7 +61,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={lang} className={`${body.variable} ${head.variable}${theme === "dark" ? " dark" : ""}${accent}${pageBg ? ` ${pageBg}` : ""}${cards ? ` ${cards}` : ""}`} suppressHydrationWarning>
       <head>{theme === "system" && <script nonce={nonce} dangerouslySetInnerHTML={{ __html: SYSTEM_THEME_SCRIPT }} />}</head>
-      <body><I18nProvider lang={lang} dict={DICTS[lang]}>{children}<Toaster /></I18nProvider><ErrorReporter /><ServiceWorker /></body>
+      <body><I18nProvider lang={lang} dict={DICTS[lang]}>{children}<Toaster /></I18nProvider><ErrorReporter /><ServiceWorker /><NoZoom /></body>
     </html>
   );
 }
