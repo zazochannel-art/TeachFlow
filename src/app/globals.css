@@ -41,6 +41,10 @@
 @layer base {
   * { box-sizing: border-box; }
   html, body { min-height: 100%; }
+  /* Phones: the page is exactly the screen width (nothing can push it sideways) and cannot be
+     pinch- or double-tap-zoomed; one-finger scrolling still works everywhere. */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: pan-x pan-y; overflow-x: clip; }
+  body { overflow-x: clip; }
   body {
     margin: 0;
     background: var(--color-canvas);

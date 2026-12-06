@@ -96,7 +96,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </section>
 
       <div className="flex min-w-0 flex-col xl:col-start-1 xl:row-start-2">
-        <div className="grid gap-7 md:grid-cols-2 md:gap-6">
+        <div className="grid grid-cols-1 gap-7 md:grid-cols-2 md:gap-6">
           <section id="notificari" className="scroll-mt-6">
             <SectionTitle>{t("Notificări")}</SectionTitle>
             <div className="tf-stagger space-y-3">
